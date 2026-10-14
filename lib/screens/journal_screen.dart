@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'dart:ui';
 import '../services/journal_service.dart';
 import '../services/language_service.dart';
+import '../theme/app_theme.dart';
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key});
@@ -147,21 +148,7 @@ class _JournalScreenState extends State<JournalScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: isDark
-                  ? [
-                      const Color(0xFF06141C),
-                      const Color(0xFF0E232D),
-                      const Color(0xFF081216),
-                    ]
-                  : [
-                      const Color(0xFFFAFDFB),
-                      const Color(0xFFF1F8F5),
-                      const Color(0xFFEAF1ED),
-                    ],
-            ),
+            gradient: AppDesign.scaffoldGradient(isDark: isDark),
           ),
           child: Stack(
             children: [
@@ -417,7 +404,7 @@ class _JournalScreenState extends State<JournalScreen>
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      const Color(0xFF0F766E).withOpacity(0.9),
+                      AppDesign.primaryDark.withOpacity(0.9),
                       const Color(0xFF134E4A).withOpacity(0.85),
                       const Color(0xFF1E293B),
                     ]
@@ -1193,7 +1180,7 @@ class _JournalScreenState extends State<JournalScreen>
               style: lang.getTextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white70 : const Color(0xFF0F766E),
+                color: isDark ? Colors.white70 : AppDesign.primaryDark,
               ),
             ),
           ),

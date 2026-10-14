@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'dart:ui';
 import '../services/tracking_service.dart';
 import '../services/language_service.dart';
+import '../theme/app_theme.dart';
 
 class TrackingScreen extends StatefulWidget {
   const TrackingScreen({super.key});
@@ -90,21 +91,7 @@ class _TrackingScreenState extends State<TrackingScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: isDark
-                  ? [
-                      const Color(0xFF071A18),
-                      const Color(0xFF102A27),
-                      const Color(0xFF06110F)
-                    ]
-                  : [
-                      const Color(0xFFF4FFFB),
-                      const Color(0xFFFFFAEE),
-                      const Color(0xFFEAF3FF)
-                    ],
-            ),
+            gradient: AppDesign.scaffoldGradient(isDark: isDark),
           ),
           child: Stack(
             children: [
@@ -120,8 +107,8 @@ class _TrackingScreenState extends State<TrackingScreen>
                     gradient: RadialGradient(
                       colors: [
                         (isDark
-                                ? const Color(0xFF14B8A6)
-                                : const Color(0xFF0D9488))
+                                ? AppDesign.accent
+                                : AppDesign.primary)
                             .withOpacity(isDark ? 0.12 : 0.09),
                         Colors.transparent,
                       ],
@@ -161,7 +148,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                       colors: [
                         (isDark
                                 ? const Color(0xFF6366F1)
-                                : const Color(0xFF14B8A6))
+                                : AppDesign.accent)
                             .withOpacity(isDark ? 0.10 : 0.07),
                         Colors.transparent,
                       ],
@@ -263,7 +250,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: (isDark ? Colors.black : const Color(0xFF0D9488))
+                    color: (isDark ? Colors.black : AppDesign.primary)
                         .withOpacity(isDark ? 0.28 : 0.10),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
@@ -348,19 +335,19 @@ class _TrackingScreenState extends State<TrackingScreen>
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      const Color(0xFF14B8A6),
-                      const Color(0xFF0F766E),
+                      AppDesign.accent,
+                      AppDesign.primaryDark,
                       const Color(0xFF1F2937)
                     ]
                   : [
-                      const Color(0xFF14B8A6),
-                      const Color(0xFF0D9488),
+                      AppDesign.accent,
+                      AppDesign.primary,
                       const Color(0xFFF59E0B)
                     ],
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0D9488).withOpacity(0.38),
+                color: AppDesign.primary.withOpacity(0.38),
                 blurRadius: 36,
                 offset: const Offset(0, 18),
               ),
@@ -901,7 +888,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                         borderRadius: BorderRadius.circular(13),
                         border: Border.all(
                           color: isToday
-                              ? const Color(0xFF0D9488)
+                              ? AppDesign.primary
                               : (isFuture
                                   ? Colors.transparent
                                   : _getStatusColor(status).withOpacity(0.28)),
@@ -924,7 +911,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                             : (isToday
                                 ? [
                                     BoxShadow(
-                                        color: const Color(0xFF0D9488)
+                                        color: AppDesign.primary
                                             .withOpacity(0.3),
                                         blurRadius: 10,
                                         offset: const Offset(0, 3)),
@@ -1017,12 +1004,12 @@ class _TrackingScreenState extends State<TrackingScreen>
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.15)
-                : const Color(0xFF0D9488).withOpacity(0.2),
+                : AppDesign.primary.withOpacity(0.2),
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0D9488).withOpacity(isDark ? 0.1 : 0.08),
+              color: AppDesign.primary.withOpacity(isDark ? 0.1 : 0.08),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -1111,7 +1098,7 @@ class _TrackingScreenState extends State<TrackingScreen>
     return Consumer<TrackingService>(
       builder: (context, trackingService, child) {
         final isRecorded = trackingService.isTodayRecorded();
-        final accent = isRecorded ? successColor : const Color(0xFF0D9488);
+        final accent = isRecorded ? successColor : AppDesign.primary;
 
         return FloatingActionButton.extended(
           onPressed: () => _showStatusModal(lang, isDark),
@@ -1189,7 +1176,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                   offset: const Offset(0, 18),
                 ),
                 BoxShadow(
-                  color: const Color(0xFF0D9488).withOpacity(0.12),
+                  color: AppDesign.primary.withOpacity(0.12),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -1207,18 +1194,18 @@ class _TrackingScreenState extends State<TrackingScreen>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        const Color(0xFF0D9488).withOpacity(0.22),
-                        const Color(0xFF0D9488).withOpacity(0.10),
+                        AppDesign.primary.withOpacity(0.22),
+                        AppDesign.primary.withOpacity(0.10),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFF0D9488).withOpacity(0.3),
+                      color: AppDesign.primary.withOpacity(0.3),
                       width: 1.2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0D9488).withOpacity(0.18),
+                        color: AppDesign.primary.withOpacity(0.18),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -1229,7 +1216,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                     style: lang.getTextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0D9488),
+                      color: AppDesign.primary,
                     ),
                   ),
                 ),

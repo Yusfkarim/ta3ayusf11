@@ -272,7 +272,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           ),
         ),
       ),
-    );
+    ).whenComplete(emailController.dispose);
   }
 
   @override

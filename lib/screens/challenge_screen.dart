@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/challenge_service.dart';
 import '../services/language_service.dart';
+import '../theme/app_theme.dart';
 
 /// 90-Day Challenge Screen with RPG Game Design
 class ChallengeScreen extends StatefulWidget {
@@ -188,7 +189,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
       context: context,
       barrierDismissible: true, // Allow dismissing by tapping outside
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a2a4a),
+        backgroundColor: AppDesign.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
@@ -274,7 +275,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0a1628) : Colors.white,
+        backgroundColor: isDark ? AppDesign.darkBackground : AppDesign.surface,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -315,7 +316,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
-                      colors: [const Color(0xFF14B8A6).withOpacity(0.13), Colors.transparent],
+                      colors: [AppDesign.accent.withOpacity(0.13), Colors.transparent],
                     ),
                   ),
                 ),
@@ -349,7 +350,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     double radius = 24,
     Color? accent,
   }) {
-    final glow = accent ?? const Color(0xFF14B8A6);
+    final glow = accent ?? AppDesign.accent;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -476,7 +477,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
               const SizedBox(width: 10),
               _buildHeroMetric(Icons.star_rounded, '${_challengeService.totalXP}', 'XP', const Color(0xFFFFD700)),
               const SizedBox(width: 10),
-              _buildHeroMetric(Icons.flag_rounded, '${_challengeService.getCurrentStageNumber()}/18', _getStagesText(lang), const Color(0xFF14B8A6)),
+              _buildHeroMetric(Icons.flag_rounded, '${_challengeService.getCurrentStageNumber()}/18', _getStagesText(lang), AppDesign.accent),
             ],
           ),
             ],
@@ -606,7 +607,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
         padding: EdgeInsets.symmetric(horizontal: isSmall ? 12 : 16, vertical: isSmall ? 10 : 12),
         decoration: BoxDecoration(
           gradient: isActive
-              ? const LinearGradient(colors: [Color(0xFF14B8A6), Color(0xFF0D9488)])
+              ? LinearGradient(colors: [AppDesign.accent, AppDesign.primary])
               : null,
           color: isActive ? null : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
@@ -616,7 +617,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF14B8A6).withOpacity(0.35),
+                    color: AppDesign.accent.withOpacity(0.35),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -783,7 +784,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a2a4a),
+        backgroundColor: AppDesign.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
@@ -986,7 +987,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a2a4a),
+        backgroundColor: AppDesign.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('${_getDayText(lang)} $day', style: lang.getTextStyle(
           color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20,
@@ -1589,7 +1590,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     final challengeStartDate = DateTime.now().subtract(Duration(days: realDay - 1));
     return _challengeSurface(
       radius: 24,
-      accent: const Color(0xFF14B8A6),
+      accent: AppDesign.accent,
       padding: const EdgeInsets.all(18),
       child: Column(
         children: [
@@ -1854,7 +1855,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a2a4a),
+        backgroundColor: AppDesign.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(_getResetConfirmTitle(lang), style: lang.getTextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text(_getResetConfirmMsg(lang), style: lang.getTextStyle(color: Colors.white70)),
@@ -1982,7 +1983,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
             final isDone = remainingSeconds <= 0;
 
             return AlertDialog(
-              backgroundColor: const Color(0xFF1a2a4a),
+              backgroundColor: AppDesign.darkSurface,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               title: Row(
                 children: [
@@ -2040,7 +2041,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a2a4a),
+        backgroundColor: AppDesign.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(_getSelfMessageTitle(lang), style: lang.getTextStyle(color: Colors.white)),
         content: Column(
@@ -2074,7 +2075,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
           ),
         ],
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
   
   // Certificate Localization
@@ -2089,7 +2090,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
         backgroundColor: Colors.transparent,
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1a2a4a),
+            color: AppDesign.darkSurface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: Colors.amber, width: 2),
             boxShadow: [
@@ -2157,7 +2158,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> with TickerProviderSt
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a2a4a),
+        backgroundColor: AppDesign.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(_getRestartCompleteChallengeText(lang), style: lang.getTextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text(

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
 import '../services/language_service.dart';
 import 'home_screen.dart';
+import '../theme/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -126,7 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [const Color(0xFF11998e).withOpacity(0.75), const Color(0xFF38ef7d).withOpacity(0.85)],
+                  colors: [AppDesign.primary.withOpacity(0.85), AppDesign.primaryDark.withOpacity(0.95)],
                 ),
               ),
             ),
@@ -183,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   controller: _nameController,
                                   label: lang.fullName,
                                   icon: Icons.person_outlined,
-                                  gradientColors: [const Color(0xFF11998e), const Color(0xFF38ef7d)],
+                                  gradientColors: [AppDesign.primary, AppDesign.primaryDark],
                                   lang: lang,
                                   validator: (value) => value == null || value.isEmpty ? lang.enterName : null,
                                 ),
@@ -192,7 +193,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   controller: _emailController,
                                   label: lang.email,
                                   icon: Icons.email_outlined,
-                                  gradientColors: [const Color(0xFF38ef7d), const Color(0xFF11998e)],
+                                  gradientColors: [AppDesign.primaryDark, AppDesign.primary],
                                   lang: lang,
                                   keyboardType: TextInputType.emailAddress,
                                   textDirection: TextDirection.ltr,
@@ -207,7 +208,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   controller: _passwordController,
                                   label: lang.password,
                                   icon: Icons.lock_outlined,
-                                  gradientColors: [const Color(0xFF11998e), const Color(0xFF38ef7d)],
+                                  gradientColors: [AppDesign.primary, AppDesign.primaryDark],
                                   lang: lang,
                                   isPassword: true,
                                   obscureText: _obscurePassword,
@@ -224,7 +225,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   controller: _confirmPasswordController,
                                   label: lang.confirmPassword,
                                   icon: Icons.lock_outlined,
-                                  gradientColors: [const Color(0xFF38ef7d), const Color(0xFF11998e)],
+                                  gradientColors: [AppDesign.primaryDark, AppDesign.primary],
                                   lang: lang,
                                   isPassword: true,
                                   obscureText: _obscureConfirmPassword,
@@ -259,9 +260,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   height: 56,
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      gradient: const LinearGradient(colors: [Color(0xFF11998e), Color(0xFF38ef7d)]),
+                                      gradient: AppDesign.primaryGradient,
                                       borderRadius: BorderRadius.circular(16),
-                                      boxShadow: [BoxShadow(color: const Color(0xFF11998e).withOpacity(0.4), blurRadius: 15, offset: const Offset(0, 8))],
+                                      boxShadow: [BoxShadow(color: AppDesign.primary.withOpacity(0.4), blurRadius: 15, offset: const Offset(0, 8))],
                                     ),
                                     child: ElevatedButton(
                                       onPressed: _isLoading ? null : _register,
@@ -280,7 +281,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                     text: TextSpan(
                                       children: [
                                         TextSpan(text: '${lang.haveAccount} ', style: lang.getTextStyle(color: Colors.grey[600])),
-                                        TextSpan(text: lang.loginNow, style: lang.getTextStyle(color: const Color(0xFF11998e), fontWeight: FontWeight.bold)),
+                                        TextSpan(text: lang.loginNow, style: lang.getTextStyle(color: AppDesign.primary, fontWeight: FontWeight.bold)),
                                       ],
                                     ),
                                   ),

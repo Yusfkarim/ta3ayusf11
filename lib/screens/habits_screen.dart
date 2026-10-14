@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'dart:ui';
 import '../services/habits_service.dart';
 import '../services/language_service.dart';
+import '../theme/app_theme.dart';
 
 class HabitsScreen extends StatefulWidget {
   const HabitsScreen({super.key});
@@ -76,23 +77,7 @@ class _HabitsScreenState extends State<HabitsScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: isDark
-                  ? [
-                      const Color(0xFF04110F),
-                      const Color(0xFF0B2421),
-                      const Color(0xFF061412),
-                      const Color(0xFF020A09)
-                    ]
-                  : [
-                      const Color(0xFFEEFBF6),
-                      const Color(0xFFF5FAF0),
-                      const Color(0xFFFBF7EC),
-                      const Color(0xFFFFF3DD)
-                    ],
-            ),
+            gradient: AppDesign.scaffoldGradient(isDark: isDark),
           ),
           child: Stack(
             children: [
@@ -103,7 +88,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                 child: _buildAmbientOrb(
                   260,
                   isDark
-                      ? const Color(0xFF0D9488).withOpacity(0.22)
+                      ? AppDesign.primary.withOpacity(0.22)
                       : const Color(0xFF5EEAD4).withOpacity(0.35),
                 ),
               ),
@@ -154,16 +139,16 @@ class _HabitsScreenState extends State<HabitsScreen>
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF14B8A6), Color(0xFF0D9488), Color(0xFF0F766E)],
+                    colors: [AppDesign.accent, AppDesign.primary, AppDesign.primaryDark],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF0D9488).withOpacity(0.45),
+                      color: AppDesign.primary.withOpacity(0.45),
                       blurRadius: 24,
                       offset: const Offset(0, 10),
                     ),
                     BoxShadow(
-                      color: const Color(0xFF0F766E).withOpacity(0.25),
+                      color: AppDesign.primaryDark.withOpacity(0.25),
                       blurRadius: 40,
                       offset: const Offset(0, 18),
                     ),
@@ -202,7 +187,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                 size: 22,
               ),
               isDark,
-              const Color(0xFF0D9488),
+              AppDesign.primary,
             ),
           ),
           const SizedBox(width: 16),
@@ -300,12 +285,12 @@ class _HabitsScreenState extends State<HabitsScreen>
             boxShadow: [
               BoxShadow(
                 color:
-                    const Color(0xFF0F766E).withOpacity(isDark ? 0.40 : 0.30),
+                    AppDesign.primaryDark.withOpacity(isDark ? 0.40 : 0.30),
                 blurRadius: 38,
                 offset: const Offset(0, 22),
               ),
               BoxShadow(
-                color: const Color(0xFF14B8A6).withOpacity(isDark ? 0.22 : 0.16),
+                color: AppDesign.accent.withOpacity(isDark ? 0.22 : 0.16),
                 blurRadius: 60,
                 offset: const Offset(0, 40),
               ),
@@ -324,13 +309,13 @@ class _HabitsScreenState extends State<HabitsScreen>
                         colors: isDark
                             ? [
                                 const Color(0xFF0B3F3A),
-                                const Color(0xFF0F766E),
+                                AppDesign.primaryDark,
                                 const Color(0xFF115E5A),
                                 const Color(0xFF1F2937)
                               ]
                             : [
-                                const Color(0xFF0D9488),
-                                const Color(0xFF14B8A6),
+                                AppDesign.primary,
+                                AppDesign.accent,
                                 const Color(0xFF0EA5A0),
                                 const Color(0xFFF59E0B)
                               ],
@@ -599,7 +584,7 @@ class _HabitsScreenState extends State<HabitsScreen>
             color: isDark ? Colors.white10 : const Color(0xFFE0F2EF)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F766E).withOpacity(isDark ? 0.12 : 0.14),
+            color: AppDesign.primaryDark.withOpacity(isDark ? 0.12 : 0.14),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -623,7 +608,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                       ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF14B8A6), Color(0xFF0D9488), Color(0xFF0F766E)])
+                          colors: [AppDesign.accent, AppDesign.primary, AppDesign.primaryDark])
                       : LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -641,11 +626,11 @@ class _HabitsScreenState extends State<HabitsScreen>
                   boxShadow: !_showAddHabits
                       ? [
                           BoxShadow(
-                              color: const Color(0xFF0D9488).withOpacity(0.42),
+                              color: AppDesign.primary.withOpacity(0.42),
                               blurRadius: 18,
                               offset: const Offset(0, 7)),
                           BoxShadow(
-                              color: const Color(0xFF14B8A6).withOpacity(0.28),
+                              color: AppDesign.accent.withOpacity(0.28),
                               blurRadius: 28,
                               offset: const Offset(0, 12)),
                         ]
@@ -676,7 +661,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                       ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF14B8A6), Color(0xFF0D9488), Color(0xFF0F766E)])
+                          colors: [AppDesign.accent, AppDesign.primary, AppDesign.primaryDark])
                       : LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -694,11 +679,11 @@ class _HabitsScreenState extends State<HabitsScreen>
                   boxShadow: _showAddHabits
                       ? [
                           BoxShadow(
-                              color: const Color(0xFF0D9488).withOpacity(0.42),
+                              color: AppDesign.primary.withOpacity(0.42),
                               blurRadius: 18,
                               offset: const Offset(0, 7)),
                           BoxShadow(
-                              color: const Color(0xFF14B8A6).withOpacity(0.28),
+                              color: AppDesign.accent.withOpacity(0.28),
                               blurRadius: 28,
                               offset: const Offset(0, 12)),
                         ]
@@ -790,11 +775,11 @@ class _HabitsScreenState extends State<HabitsScreen>
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF0D9488).withOpacity(0.14),
+              color: AppDesign.primary.withOpacity(0.14),
               borderRadius: BorderRadius.circular(15),
             ),
             child: const Icon(Icons.auto_awesome_rounded,
-                color: Color(0xFF0D9488)),
+                color: AppDesign.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -840,7 +825,7 @@ class _HabitsScreenState extends State<HabitsScreen>
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0D9488).withOpacity(0.18),
+                  color: AppDesign.primary.withOpacity(0.18),
                   blurRadius: 34,
                   offset: const Offset(0, 16),
                 ),
@@ -1271,7 +1256,7 @@ class _HabitsScreenState extends State<HabitsScreen>
               decoration: BoxDecoration(
                 gradient: isSelected
                     ? const LinearGradient(
-                        colors: [Color(0xFF0D9488), Color(0xFF0F766E)])
+                        colors: [AppDesign.primary, AppDesign.primaryDark])
                     : null,
                 color: isSelected
                     ? null
@@ -1281,13 +1266,13 @@ class _HabitsScreenState extends State<HabitsScreen>
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0D9488)
+                      ? AppDesign.primary
                       : (isDark ? Colors.white10 : const Color(0xFFE0F2EF)),
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                            color: const Color(0xFF0D9488).withOpacity(0.22),
+                            color: AppDesign.primary.withOpacity(0.22),
                             blurRadius: 12,
                             offset: const Offset(0, 6))
                       ]
@@ -1358,7 +1343,7 @@ class _HabitsScreenState extends State<HabitsScreen>
             BoxShadow(
               color: isAdded
                   ? habit.color.withOpacity(0.22)
-                  : const Color(0xFF0F766E).withOpacity(isDark ? 0.05 : 0.07),
+                  : AppDesign.primaryDark.withOpacity(isDark ? 0.05 : 0.07),
               blurRadius: 16,
               offset: const Offset(0, 7),
             ),
@@ -1581,7 +1566,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF0D9488)),
+                      borderSide: const BorderSide(color: AppDesign.primary),
                     ),
                   ),
                   style: lang.getTextStyle(
@@ -1626,12 +1611,12 @@ class _HabitsScreenState extends State<HabitsScreen>
                             height: 36,
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFF0D9488).withOpacity(0.3)
+                                  ? AppDesign.primary.withOpacity(0.3)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                               border: isSelected
                                   ? Border.all(
-                                      color: const Color(0xFF0D9488), width: 2)
+                                      color: AppDesign.primary, width: 2)
                                   : null,
                             ),
                             child: Center(
@@ -1714,7 +1699,7 @@ class _HabitsScreenState extends State<HabitsScreen>
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0D9488),
+                backgroundColor: AppDesign.primary,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
               ),
@@ -1738,7 +1723,7 @@ class _HabitsScreenState extends State<HabitsScreen>
           ],
         ),
       ),
-    );
+    ).whenComplete(nameController.dispose);
   }
 
   void _showStatisticsSheet(LanguageService lang, bool isDark) {
@@ -1828,7 +1813,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                              colors: [AppDesign.primary, AppDesign.primaryDark],
                             ),
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -1880,7 +1865,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                               Icons.list_alt_rounded,
                               '$totalHabits',
                               activeHabitsText,
-                              const Color(0xFF0D9488)),
+                              AppDesign.primary),
                         ),
                       ],
                     ),

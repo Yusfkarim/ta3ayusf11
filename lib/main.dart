@@ -169,6 +169,9 @@ class MyApp extends StatelessWidget {
           title: langService.appName,
           debugShowCheckedModeBanner: false,
           theme: AppDesign.light,
+          darkTheme: AppDesign.dark,
+          themeMode:
+              langService.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           home: const AuthWrapper(),
         );
       },

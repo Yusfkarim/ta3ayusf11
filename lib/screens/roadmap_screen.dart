@@ -8,6 +8,7 @@ import '../services/roadmap_service.dart';
 import '../services/timer_service.dart';
 import '../services/language_service.dart';
 import 'package:provider/provider.dart';
+import '../theme/app_theme.dart';
 
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({super.key});
@@ -232,13 +233,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [const Color(0xFF071A22), const Color(0xFF102B35), const Color(0xFF081216)]
-                  : [const Color(0xFFFFFBF4), const Color(0xFFF2FFFC), const Color(0xFFEAF5FF)],
-            ),
+            gradient: AppDesign.scaffoldGradient(isDark: isDark),
           ),
           child: DefaultTextStyle(
             style: const TextStyle(decoration: TextDecoration.none),
@@ -252,7 +247,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(colors: [
-                        const Color(0xFF0D9488).withOpacity(isDark ? 0.08 : 0.12), Colors.transparent,
+                        AppDesign.primary.withOpacity(isDark ? 0.08 : 0.12), Colors.transparent,
                       ]),
                     ),
                   ),
@@ -264,7 +259,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(colors: [
-                        const Color(0xFF0F766E).withOpacity(isDark ? 0.06 : 0.1), Colors.transparent,
+                        AppDesign.primaryDark.withOpacity(isDark ? 0.06 : 0.1), Colors.transparent,
                       ]),
                     ),
                   ),
@@ -274,7 +269,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                   child: FadeTransition(
                     opacity: _fadeAnimation,
                     child: _isLoading
-                        ? Center(child: CircularProgressIndicator(color: const Color(0xFF0D9488)))
+                        ? Center(child: CircularProgressIndicator(color: AppDesign.primary))
                         : Column(
                             children: [
                               _buildHeader(lang),
@@ -330,7 +325,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                     offset: const Offset(0, 5),
                   ),
                   BoxShadow(
-                    color: const Color(0xFF0D9488).withOpacity(isDark ? 0.08 : 0.08),
+                    color: AppDesign.primary.withOpacity(isDark ? 0.08 : 0.08),
                     blurRadius: 18,
                     offset: const Offset(0, 2),
                   ),
@@ -355,7 +350,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0D9488).withOpacity(0.10),
+                    color: AppDesign.primary.withOpacity(0.10),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -394,9 +389,9 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
         shape: BoxShape.circle,
         gradient: const LinearGradient(
           begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+          colors: [AppDesign.primary, AppDesign.primaryDark],
         ),
-        boxShadow: [BoxShadow(color: const Color(0xFF0D9488).withOpacity(0.25), blurRadius: 16, spreadRadius: 2)],
+        boxShadow: [BoxShadow(color: AppDesign.primary.withOpacity(0.25), blurRadius: 16, spreadRadius: 2)],
       ),
       child: Center(
         child: Text(
@@ -464,7 +459,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
           end: Alignment.bottomRight,
           colors: [
             currentStage.color.withOpacity(isDark ? 0.42 : 0.82),
-            const Color(0xFF0D9488).withOpacity(isDark ? 0.22 : 0.92),
+            AppDesign.primary.withOpacity(isDark ? 0.22 : 0.92),
             const Color(0xFF102B35).withOpacity(isDark ? 0.92 : 0.86),
           ],
         ),
@@ -637,7 +632,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
         border: Border.all(color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D9488).withOpacity(isDark ? 0.10 : 0.08),
+            color: AppDesign.primary.withOpacity(isDark ? 0.10 : 0.08),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -654,11 +649,11 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0D9488).withOpacity(0.15),
+                  color: AppDesign.primary.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text('${(progress * 100).toInt()}%',
-                  style: GoogleFonts.cairo(color: const Color(0xFF0D9488), fontSize: 13, fontWeight: FontWeight.bold)),
+                  style: GoogleFonts.cairo(color: AppDesign.primary, fontSize: 13, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -674,8 +669,8 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                     height: 6,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
-                      boxShadow: [BoxShadow(color: const Color(0xFF0D9488).withOpacity(0.4), blurRadius: 6)],
+                      gradient: LinearGradient(colors: [AppDesign.primary, AppDesign.primaryDark]),
+                      boxShadow: [BoxShadow(color: AppDesign.primary.withOpacity(0.4), blurRadius: 6)],
                     ),
                   ),
                 ),
@@ -693,7 +688,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
               ),
               Container(width: 1, height: 36, color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.08)),
               _buildStatItem(
-                Icons.check_circle_outline, const Color(0xFF0D9488),
+                Icons.check_circle_outline, AppDesign.primary,
                 '$completedTasks/$totalTasks',
                 _t(lang, 'مهمة', 'ئەرک', 'Tasks'), lang,
               ),
@@ -767,7 +762,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
         border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.05)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D9488).withOpacity(isDark ? 0.08 : 0.06),
+            color: AppDesign.primary.withOpacity(isDark ? 0.08 : 0.06),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -778,7 +773,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
         children: [
           Row(
             children: [
-              Icon(Icons.bar_chart_rounded, color: const Color(0xFF0D9488), size: 18),
+              Icon(Icons.bar_chart_rounded, color: AppDesign.primary, size: 18),
               const SizedBox(width: 8),
               Text(
                 _t(lang, 'التقدم الأسبوعي', 'پێشکەوتنی هەفتانە', 'Weekly Progress'),
@@ -812,11 +807,11 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
                             gradient: LinearGradient(
                               begin: Alignment.bottomCenter, end: Alignment.topCenter,
                               colors: isToday
-                                  ? [const Color(0xFF0D9488), const Color(0xFF0F766E)]
-                                  : [const Color(0xFF0D9488).withOpacity(isDark ? 0.4 : 0.25), const Color(0xFF0F766E).withOpacity(isDark ? 0.2 : 0.15)],
+                                  ? [AppDesign.primary, AppDesign.primaryDark]
+                                  : [AppDesign.primary.withOpacity(isDark ? 0.4 : 0.25), AppDesign.primaryDark.withOpacity(isDark ? 0.2 : 0.15)],
                             ),
                             boxShadow: isToday
-                                ? [BoxShadow(color: const Color(0xFF0D9488).withOpacity(0.3), blurRadius: 6)]
+                                ? [BoxShadow(color: AppDesign.primary.withOpacity(0.3), blurRadius: 6)]
                                 : null,
                           ),
                         ),
@@ -932,7 +927,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
           colors: isPreviousCompleted
               ? [const Color(0xFF4CAF50).withOpacity(0.6), const Color(0xFF4CAF50).withOpacity(0.2)]
               : isUnlocked
-                  ? [const Color(0xFF0D9488).withOpacity(0.5), const Color(0xFF0D9488).withOpacity(0.15)]
+                  ? [AppDesign.primary.withOpacity(0.5), AppDesign.primary.withOpacity(0.15)]
                   : [
                       isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.1),
                       isDark ? Colors.white.withOpacity(0.03) : Colors.black.withOpacity(0.03)
@@ -980,7 +975,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> with TickerProviderStateM
             ),
             boxShadow: [
               BoxShadow(
-                color: (isCurrent ? stage.color : const Color(0xFF0D9488)).withOpacity(isCurrent ? 0.22 : 0.08),
+                color: (isCurrent ? stage.color : AppDesign.primary).withOpacity(isCurrent ? 0.22 : 0.08),
                 blurRadius: isCurrent ? 32 : 16,
                 offset: const Offset(0, 10),
               ),
@@ -1280,8 +1275,8 @@ class _ConfettiOverlayState extends State<_ConfettiOverlay> with SingleTickerPro
       size: 4 + _random.nextDouble() * 8,
       color: [
         const Color(0xFFFFD700), const Color(0xFFFF6B6B), const Color(0xFF4CAF50),
-        const Color(0xFF0D9488), const Color(0xFFFF9800), const Color(0xFF9C27B0),
-        const Color(0xFF14B8A6), const Color(0xFF0D9488),
+        AppDesign.primary, const Color(0xFFFF9800), const Color(0xFF9C27B0),
+        AppDesign.accent, AppDesign.primary,
       ][_random.nextInt(8)],
     ));
   }

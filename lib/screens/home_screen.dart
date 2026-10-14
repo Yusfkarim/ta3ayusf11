@@ -35,6 +35,7 @@ import '../services/analytics_service.dart';
 import '../services/announcements_service.dart';
 import '../services/notification_service.dart';
 import 'package:flutter/foundation.dart';
+import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -951,7 +952,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         builder: (context) => Scaffold(
           backgroundColor: isDark ? const Color(0xFF0a1628) : Colors.grey[100],
           appBar: AppBar(
-            backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
             elevation: 0,
             leading: IconButton(
               icon: Icon(
@@ -1130,7 +1131,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 colors: isDark
                                     ? [
                                         const Color(0xFF2a3a5a),
-                                        const Color(0xFF1a2a4a),
+                                        AppDesign.darkSurface,
                                       ]
                                     : [Colors.white, Colors.grey[50]!],
                               ),
@@ -1321,7 +1322,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         builder: (context, setModalState) => Container(
           height: MediaQuery.of(context).size.height * 0.85,
           decoration: BoxDecoration(
-            color: lang.isDarkMode ? const Color(0xFF1a2a4a) : Colors.white,
+            color: lang.isDarkMode ? AppDesign.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: const EdgeInsets.all(20),
@@ -1495,7 +1496,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         textDirection: lang.textDirection,
         child: Container(
           decoration: BoxDecoration(
-            color: lang.isDarkMode ? const Color(0xFF1a2a4a) : Colors.white,
+            color: lang.isDarkMode ? AppDesign.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           padding: const EdgeInsets.all(24),
@@ -1517,10 +1518,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4facfe).withOpacity(0.2),
+                      color: AppDesign.primary.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.timer, color: Color(0xFF4facfe)),
+                    child: const Icon(Icons.timer, color: AppDesign.primary),
                   ),
                   const SizedBox(width: 12),
                   Text(
@@ -1537,7 +1538,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               _buildSettingsOption(
                 icon: Icons.calendar_today_rounded,
                 title: lang.setCustomDateTime,
-                color: const Color(0xFF4facfe),
+                color: AppDesign.primary,
                 lang: lang,
                 onTap: () async {
                   // Don't pop yet - we need the context for pickers
@@ -1551,8 +1552,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     builder: (context, child) => Theme(
                       data: Theme.of(context).copyWith(
                         colorScheme: const ColorScheme.dark(
-                          primary: Color(0xFF4facfe),
-                          surface: Color(0xFF1a2a4a),
+                          primary: AppDesign.primary,
+                          surface: AppDesign.darkSurface,
                         ),
                       ),
                       child: child!,
@@ -1575,8 +1576,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     builder: (context, child) => Theme(
                       data: Theme.of(context).copyWith(
                         colorScheme: const ColorScheme.dark(
-                          primary: Color(0xFF4facfe),
-                          surface: Color(0xFF1a2a4a),
+                          primary: AppDesign.primary,
+                          surface: AppDesign.darkSurface,
                         ),
                       ),
                       child: child!,
@@ -1702,7 +1703,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 maxHeight: MediaQuery.of(context).size.height * 0.75,
               ),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+                color: isDark ? AppDesign.darkSurface : Colors.white,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(28),
                 ),
@@ -1771,7 +1772,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: isSelected
-                                    ? const Color(0xFF4facfe)
+                                    ? AppDesign.primary
                                     : (isDark
                                         ? Colors.white12
                                         : Colors.grey[300]!),
@@ -1781,7 +1782,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                   ? [
                                       BoxShadow(
                                         color: const Color(
-                                          0xFF4facfe,
+                                          0xFF0D9488,
                                         ).withOpacity(0.3),
                                         blurRadius: 10,
                                         spreadRadius: 1,
@@ -1918,7 +1919,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         return Directionality(
           textDirection: lang.textDirection,
           child: AlertDialog(
-            backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
@@ -2145,7 +2146,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         textDirection: lang.textDirection,
         child: AlertDialog(
           backgroundColor:
-              lang.isDarkMode ? const Color(0xFF1a2a4a) : Colors.white,
+              lang.isDarkMode ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -2530,7 +2531,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                     color: isDark
-                                        ? const Color(0xFF1a2a4a)
+                                        ? AppDesign.darkSurface
                                         : Colors.white,
                                     child: Padding(
                                       padding: EdgeInsets.all(iconPadding / 2),
@@ -3336,7 +3337,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF1a2a4a), const Color(0xFF0d1a2d)]
+              ? [AppDesign.darkSurface, AppDesign.darkBackground]
               : [Colors.white, const Color(0xFFF8F9FA)],
         ),
         borderRadius: BorderRadius.circular(24),

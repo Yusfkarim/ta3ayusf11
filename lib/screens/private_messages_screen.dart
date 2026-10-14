@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/language_service.dart';
 import '../services/private_message_service.dart';
 import 'private_chat_screen.dart';
+import '../theme/app_theme.dart';
 
 class PrivateMessagesScreen extends StatefulWidget {
   const PrivateMessagesScreen({super.key});
@@ -140,7 +141,7 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            color: isDark ? AppDesign.darkSurface : Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -276,7 +277,7 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
         title: Text(
           _getDeleteConvTitle(lang),
           style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
@@ -311,7 +312,7 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),

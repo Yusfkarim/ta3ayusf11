@@ -4,6 +4,7 @@ import '../services/language_service.dart';
 import '../services/group_service.dart';
 import '../services/auth_service.dart';
 import 'group_chat_screen.dart';
+import '../theme/app_theme.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -329,7 +330,7 @@ class _GroupsScreenState extends State<GroupsScreen> with SingleTickerProviderSt
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -536,7 +537,7 @@ class _GroupsScreenState extends State<GroupsScreen> with SingleTickerProviderSt
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
@@ -607,7 +608,7 @@ class _GroupsScreenState extends State<GroupsScreen> with SingleTickerProviderSt
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Container(
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+              color: isDark ? AppDesign.darkSurface : Colors.white,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             ),
             padding: const EdgeInsets.all(24),

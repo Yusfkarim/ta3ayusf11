@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../services/language_service.dart';
 import '../services/posts_service.dart';
 import '../widgets/user_avatar.dart';
+import '../theme/app_theme.dart';
 
 class CommunityPostsScreen extends StatefulWidget {
   const CommunityPostsScreen({super.key});
@@ -153,7 +154,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
 
   PreferredSizeWidget _buildAppBar(LanguageService lang, bool isDark) {
     return AppBar(
-      backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+      backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
       elevation: 0,
       leading: IconButton(
         icon: Icon(Icons.arrow_back_ios_new, color: isDark ? Colors.white : Colors.black87),
@@ -276,7 +277,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: post.isPinned 
               ? Border.all(color: const Color(0xFFFFD700), width: 2)
@@ -454,7 +455,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         return Container(
           padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.of(context).padding.bottom + 12),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            color: isDark ? AppDesign.darkSurface : Colors.white,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.1),
@@ -599,7 +600,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
@@ -720,7 +721,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           _getAddLikesText(lang),
@@ -773,7 +774,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           _getEditText(lang),
@@ -823,7 +824,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           _getDeleteText(lang),

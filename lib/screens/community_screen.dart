@@ -16,6 +16,7 @@ import 'private_messages_screen.dart';
 import 'private_chat_screen.dart';
 import 'zego_call_screen.dart';
 import '../services/call_room_service.dart';
+import '../theme/app_theme.dart';
 
 class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key});
@@ -470,7 +471,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                  gradient: AppDesign.primaryGradient,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(Icons.videocam, color: Colors.white, size: 16),
@@ -523,10 +524,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [const Color(0xFF4facfe).withOpacity(0.15), const Color(0xFF00f2fe).withOpacity(0.15)],
+                      colors: [AppDesign.primary.withOpacity(0.15), AppDesign.accent.withOpacity(0.15)],
                     ),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF4facfe).withOpacity(0.4)),
+                    border: Border.all(color: AppDesign.primary.withOpacity(0.4)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -538,7 +539,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                                gradient: AppDesign.primaryGradient,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(Icons.videocam, color: Colors.white, size: 14),
@@ -614,7 +615,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            border: Border(top: BorderSide(color: const Color(0xFF4facfe).withOpacity(0.2))),
+                            border: Border(top: BorderSide(color: AppDesign.primary.withOpacity(0.2))),
                           ),
                           child: Row(
                             children: [
@@ -670,11 +671,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                                  gradient: AppDesign.primaryGradient,
                                   borderRadius: BorderRadius.circular(16),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF4facfe).withOpacity(0.3),
+                                      color: AppDesign.primary.withOpacity(0.3),
                                       blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),
@@ -720,7 +721,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1a2a4a) : Colors.amber.shade50,
+                      color: isDark ? AppDesign.darkSurface : Colors.amber.shade50,
                       border: Border(bottom: BorderSide(color: Colors.amber.withOpacity(0.3))),
                     ),
                     child: Row(
@@ -901,7 +902,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1a2a4a) : Colors.grey[100],
+                      color: isDark ? AppDesign.darkSurface : Colors.grey[100],
                       border: Border(
                         left: BorderSide(color: Colors.blue, width: 4),
                         bottom: BorderSide(color: isDark ? Colors.white12 : Colors.grey[300]!),
@@ -950,7 +951,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+                    color: isDark ? AppDesign.darkSurface : Colors.white,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.05),
@@ -1041,15 +1042,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
                               decoration: BoxDecoration(
                                 color: _isUploadingAudio 
                                     ? Colors.grey.withOpacity(0.15)
-                                    : const Color(0xFF4facfe).withOpacity(0.15),
+                                    : AppDesign.primary.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(25),
                               ),
                               child: _isUploadingAudio
                                   ? const SizedBox(
                                       width: 24, height: 24,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF4facfe)),
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: AppDesign.primary),
                                     )
-                                  : const Icon(Icons.mic, color: Color(0xFF4facfe), size: 24),
+                                  : const Icon(Icons.mic, color: AppDesign.primary, size: 24),
                             ),
                           ),
                         if (!isMuted) const SizedBox(width: 8),
@@ -1138,20 +1139,20 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4facfe).withOpacity(0.15),
+                    color: AppDesign.primary.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF4facfe).withOpacity(0.3)),
+                    border: Border.all(color: AppDesign.primary.withOpacity(0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.reply, size: 12, color: Color(0xFF4facfe)),
+                      const Icon(Icons.reply, size: 12, color: AppDesign.primary),
                       const SizedBox(width: 4),
                       Text(
                         lang.currentLanguage == AppLanguage.kurdish ? '${message.senderName} ڕیپلەی بۆ تۆی کرد' :
                         lang.currentLanguage == AppLanguage.arabic ? '${message.senderName} رد عليك' :
                         '${message.senderName} replied to you',
-                        style: lang.getTextStyle(fontSize: 10, color: const Color(0xFF4facfe), fontWeight: FontWeight.w600),
+                        style: lang.getTextStyle(fontSize: 10, color: AppDesign.primary, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -1226,7 +1227,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   gradient: isOwnMessage
                       ? const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)])
                       : null,
-                  color: isOwnMessage ? null : (isDark ? const Color(0xFF1a2a4a) : Colors.white),
+                  color: isOwnMessage ? null : (isDark ? AppDesign.darkSurface : Colors.white),
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(20),
                     topRight: const Radius.circular(20),
@@ -1302,7 +1303,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         child: WebAudioPlayerWidget(
                           audioUrl: message.audioUrl!,
                           durationSeconds: message.audioDuration ?? 0,
-                          activeColor: isOwnMessage ? Colors.white : const Color(0xFF4facfe),
+                          activeColor: isOwnMessage ? Colors.white : AppDesign.primary,
                           inactiveColor: isOwnMessage ? Colors.white54 : Colors.grey,
                         ),
                       )
@@ -1428,7 +1429,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           maxHeight: MediaQuery.of(context).size.height * 0.7,
         ),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
@@ -1711,7 +1712,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getEditMessageText(lang),
@@ -1755,7 +1756,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getDeleteMessageText(lang),
@@ -1794,7 +1795,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           maxHeight: MediaQuery.of(context).size.height * 0.8,
         ),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
@@ -1892,7 +1893,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         maxChildSize: 0.9,
         builder: (context, scrollController) => Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            color: isDark ? AppDesign.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           padding: const EdgeInsets.all(20),
@@ -2424,7 +2425,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(
             children: [

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/language_service.dart';
 import '../services/commitment_service.dart';
 import '../services/auth_service.dart';
+import '../theme/app_theme.dart';
 
 class CommitmentScreen extends StatefulWidget {
   const CommitmentScreen({super.key});
@@ -234,12 +235,17 @@ class _CommitmentScreenState extends State<CommitmentScreen>
 
   @override
   void dispose() {
-    // Auto-save when leaving the screen if there's unsaved text
+    // Auto-save when leaving the screen if there's unsaved text.
+    // Avoid Provider.of here — looking up ancestors during dispose can crash.
     if (_letterController.text.trim().isNotEmpty && _isWritingMode) {
-      _commitmentService.addLetter(
-        _letterController.text.trim(),
-        _getUserName(Provider.of<LanguageService>(context, listen: false)),
-      );
+      final user = _authService.currentUser;
+      final String name;
+      if (user == null || user.isAnonymous) {
+        name = 'Guest';
+      } else {
+        name = user.displayName ?? user.email?.split('@').first ?? 'Guest';
+      }
+      _commitmentService.addLetter(_letterController.text.trim(), name);
     }
     _fadeController.dispose();
     _letterController.dispose();
@@ -252,7 +258,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
     final isDark = lang.isDarkMode;
 
     // Colors
-    const purpleColor = Color(0xFF0F766E);
+    const purpleColor = AppDesign.primaryDark;
     const amberColor = Color(0xFFF59E0B);
 
     // Translations
@@ -314,26 +320,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: const [0.0, 0.25, 0.55, 0.8, 1.0],
-              colors: isDark
-                  ? [
-                      const Color(0xFF020A09),
-                      const Color(0xFF051614),
-                      const Color(0xFF0E2823),
-                      const Color(0xFF102A27),
-                      const Color(0xFF0B1F1B),
-                    ]
-                  : [
-                      const Color(0xFFEFFFF8),
-                      const Color(0xFFF4FFFB),
-                      const Color(0xFFFFF7E8),
-                      const Color(0xFFEAF3FF),
-                      const Color(0xFFDFF1F4),
-                    ],
-            ),
+            gradient: AppDesign.scaffoldGradient(isDark: isDark),
           ),
           child: Stack(
             children: [
@@ -342,7 +329,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                 top: -90,
                 left: -70,
                 child: _buildSoftOrb(
-                    isDark ? amberColor : const Color(0xFF0D9488),
+                    isDark ? amberColor : AppDesign.primary,
                     isDark ? 0.18 : 0.22,
                     280),
               ),
@@ -436,7 +423,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                                                     amberColor.withOpacity(0.65),
                                                   ]
                                                 : [
-                                                    const Color(0xFF0F766E),
+                                                    AppDesign.primaryDark,
                                                     purpleColor,
                                                     purpleColor.withOpacity(0.85),
                                                   ],
@@ -557,7 +544,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                   BoxShadow(
                     color: isDark
                         ? Colors.black.withOpacity(0.4)
-                        : const Color(0xFF0F766E).withOpacity(0.10),
+                        : AppDesign.primaryDark.withOpacity(0.10),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -655,7 +642,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                 width: 1),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F766E)
+                color: AppDesign.primaryDark
                     .withOpacity(isDark ? 0.28 : 0.20),
                 blurRadius: 38,
                 spreadRadius: 2,
@@ -678,7 +665,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                   top: -40,
                   right: -40,
                   child: _buildSoftOrb(
-                      const Color(0xFF14B8A6),
+                      AppDesign.accent,
                       isDark ? 0.16 : 0.22,
                       160),
                 ),
@@ -703,19 +690,19 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                           end: Alignment.bottomRight,
                           colors: isDark
                               ? [
-                                  const Color(0xFF0F766E),
+                                  AppDesign.primaryDark,
                                   const Color(0xFF115E59),
                                   const Color(0xFF1F2937)
                                 ]
                               : [
-                                  const Color(0xFF0D9488),
-                                  const Color(0xFF0F766E),
-                                  const Color(0xFF14B8A6)
+                                  AppDesign.primary,
+                                  AppDesign.primaryDark,
+                                  AppDesign.accent
                                 ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF0F766E)
+                            color: AppDesign.primaryDark
                                 .withOpacity(isDark ? 0.4 : 0.35),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
@@ -850,7 +837,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide(
-                                color: const Color(0xFF0D9488)
+                                color: AppDesign.primary
                                     .withOpacity(isDark ? 0.6 : 0.7),
                                 width: 2,
                               ),
@@ -979,9 +966,9 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      Color(0xFF0D9488),
-                                      Color(0xFF0F766E),
-                                      Color(0xFF14B8A6)
+                                      AppDesign.primary,
+                                      AppDesign.primaryDark,
+                                      AppDesign.accent
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(14),
@@ -991,14 +978,14 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF0D9488)
+                                      color: AppDesign.primary
                                           .withOpacity(0.45),
                                       blurRadius: 18,
                                       spreadRadius: 1,
                                       offset: const Offset(0, 6),
                                     ),
                                     BoxShadow(
-                                      color: const Color(0xFF14B8A6)
+                                      color: AppDesign.accent
                                           .withOpacity(0.25),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
@@ -1081,7 +1068,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                 width: 1),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F766E)
+                color: AppDesign.primaryDark
                     .withOpacity(isDark ? 0.30 : 0.22),
                 blurRadius: 44,
                 spreadRadius: 2,
@@ -1109,7 +1096,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                   top: -50,
                   left: -50,
                   child: _buildSoftOrb(
-                      const Color(0xFF14B8A6),
+                      AppDesign.accent,
                       isDark ? 0.14 : 0.18,
                       180),
                 ),
@@ -1130,13 +1117,13 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              const Color(0xFF0D9488),
-                              const Color(0xFF0F766E),
+                              AppDesign.primary,
+                              AppDesign.primaryDark,
                               const Color(0xFFF59E0B)
                             ]),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF0F766E)
+                            color: AppDesign.primaryDark
                                 .withOpacity(isDark ? 0.5 : 0.4),
                             blurRadius: 22,
                             offset: const Offset(0, 8),
@@ -1204,7 +1191,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
                                 : lang.currentLanguage == AppLanguage.kurdish
                                     ? 'دەستکاری'
                                     : 'Edit',
-                            color: const Color(0xFF0D9488),
+                            color: AppDesign.primary,
                             onTap: () => _startEdit(lang, letter),
                           ),
                           const SizedBox(width: 12),
@@ -1292,7 +1279,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
               height: 86,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                    colors: [Color(0xFF0D9488), Color(0xFFF59E0B)]),
+                    colors: [AppDesign.primary, Color(0xFFF59E0B)]),
                 borderRadius: BorderRadius.circular(28),
               ),
               child: const Icon(Icons.edit_document,
@@ -1909,7 +1896,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
   }
 
   Widget _buildOrnament(bool isDark) {
-    const purpleColor = Color(0xFF6A1B9A);
+    const purpleColor = AppDesign.primaryDark;
     const amberColor = Color(0xFFFFB300);
 
     return Row(
@@ -1957,7 +1944,7 @@ class _CommitmentScreenState extends State<CommitmentScreen>
   }
 
   Widget _buildCornerDecoration(bool isDark, bool isLeft) {
-    const purpleColor = Color(0xFF6A1B9A);
+    const purpleColor = AppDesign.primaryDark;
     const amberColor = Color(0xFFFFB300);
 
     return Transform.rotate(

@@ -14,6 +14,8 @@ import '../services/web_audio_recorder.dart';
 import 'group_settings_screen.dart';
 import 'zego_call_screen.dart';
 import '../services/call_room_service.dart';
+import '../theme/app_theme.dart';
+
 class GroupChatScreen extends StatefulWidget {
   final String groupId;
 
@@ -326,10 +328,10 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF4facfe).withOpacity(0.15),
+              color: AppDesign.primary.withOpacity(0.15),
               borderRadius: BorderRadius.circular(25),
             ),
-            child: const Icon(Icons.mic, color: Color(0xFF4facfe), size: 24),
+            child: const Icon(Icons.mic, color: AppDesign.primary, size: 24),
           ),
         ),
         const SizedBox(width: 8),
@@ -431,7 +433,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
           child: Scaffold(
             backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
             appBar: AppBar(
-              backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+              backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
               elevation: 1,
               leading: IconButton(
                 onPressed: () => Navigator.pop(context),
@@ -559,7 +561,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   icon: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                      gradient: AppDesign.primaryGradient,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(Icons.videocam, color: Colors.white, size: 18),
@@ -629,10 +631,10 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [const Color(0xFF4facfe).withOpacity(0.2), const Color(0xFF00f2fe).withOpacity(0.2)],
+                          colors: [AppDesign.primary.withOpacity(0.2), AppDesign.accent.withOpacity(0.2)],
                         ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF4facfe).withOpacity(0.5)),
+                        border: Border.all(color: AppDesign.primary.withOpacity(0.5)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -644,7 +646,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                                    gradient: AppDesign.primaryGradient,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: const Icon(Icons.videocam, color: Colors.white, size: 18),
@@ -720,7 +722,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                               decoration: BoxDecoration(
-                                border: Border(top: BorderSide(color: const Color(0xFF4facfe).withOpacity(0.3))),
+                                border: Border(top: BorderSide(color: AppDesign.primary.withOpacity(0.3))),
                               ),
                               child: Row(
                                 children: [
@@ -776,7 +778,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                     decoration: BoxDecoration(
-                                      gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                                      gradient: AppDesign.primaryGradient,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Row(
@@ -875,14 +877,14 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF4facfe).withOpacity(0.15),
+                                  color: AppDesign.primary.withOpacity(0.15),
                                   border: Border(
-                                    bottom: BorderSide(color: const Color(0xFF4facfe).withOpacity(0.3)),
+                                    bottom: BorderSide(color: AppDesign.primary.withOpacity(0.3)),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.push_pin, color: Color(0xFF4facfe), size: 18),
+                                    const Icon(Icons.push_pin, color: AppDesign.primary, size: 18),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
@@ -893,7 +895,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                             style: lang.getTextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
-                                              color: const Color(0xFF4facfe),
+                                              color: AppDesign.primary,
                                             ),
                                           ),
                                           ConstrainedBox(
@@ -977,9 +979,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1a2a4a) : Colors.grey[100],
+                      color: isDark ? AppDesign.darkSurface : Colors.grey[100],
                       border: Border(
-                        top: BorderSide(color: const Color(0xFF4facfe).withOpacity(0.5)),
+                        top: BorderSide(color: AppDesign.primary.withOpacity(0.5)),
                       ),
                     ),
                     child: Row(
@@ -988,7 +990,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           width: 4,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF4facfe),
+                            color: AppDesign.primary,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -1003,7 +1005,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 style: lang.getTextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF4facfe),
+                                  color: AppDesign.primary,
                                 ),
                               ),
                               Text(
@@ -1032,7 +1034,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+                    color: isDark ? AppDesign.darkSurface : Colors.white,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.05),
@@ -1093,7 +1095,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   gradient: isOwnMessage
                       ? const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)])
                       : null,
-                  color: isOwnMessage ? null : (isDark ? const Color(0xFF1a2a4a) : Colors.white),
+                  color: isOwnMessage ? null : (isDark ? AppDesign.darkSurface : Colors.white),
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(20),
                     topRight: const Radius.circular(20),
@@ -1172,7 +1174,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                             borderRadius: BorderRadius.circular(8),
                             border: Border(
                               left: BorderSide(
-                                color: const Color(0xFF4facfe),
+                                color: AppDesign.primary,
                                 width: 3,
                               ),
                             ),
@@ -1185,7 +1187,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 style: lang.getTextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF4facfe),
+                                  color: AppDesign.primary,
                                 ),
                               ),
                               Text(
@@ -1205,7 +1207,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       WebAudioPlayerWidget(
                         audioUrl: message.audioUrl!,
                         durationSeconds: message.audioDuration ?? 0,
-                        activeColor: isOwnMessage ? Colors.white : (isDark ? const Color(0xFF4facfe) : const Color(0xFF0D9488)),
+                        activeColor: isOwnMessage ? Colors.white : (isDark ? AppDesign.primary : const Color(0xFF0D9488)),
                         inactiveColor: isOwnMessage ? Colors.white38 : Colors.grey,
                       )
                     else
@@ -1265,7 +1267,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
@@ -1339,7 +1341,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               _buildOptionItem(
                 icon: Icons.reply,
                 title: _getReplyText(lang),
-                color: const Color(0xFF4facfe),
+                color: AppDesign.primary,
                 isDark: isDark,
                 lang: lang,
                 onTap: () {
@@ -1432,7 +1434,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getEditMessageText(lang),
@@ -1479,7 +1481,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getDeleteMessageText(lang),

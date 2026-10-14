@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/language_service.dart';
 import '../services/tips_service.dart';
+import '../theme/app_theme.dart';
 
 class TipsScreen extends StatefulWidget {
   const TipsScreen({super.key});
@@ -116,21 +117,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [
-                      const Color(0xFF160B12),
-                      const Color(0xFF2A1020),
-                      const Color(0xFF071A22)
-                    ]
-                  : [
-                      const Color(0xFFFFF1F2),
-                      const Color(0xFFFFFBEB),
-                      const Color(0xFFF0FDFA)
-                    ],
-            ),
+            gradient: AppDesign.scaffoldGradient(isDark: isDark),
           ),
           child: Stack(
             children: [
@@ -144,7 +131,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
                 bottom: -110,
                 left: -80,
                 child: _buildGlowOrb(
-                    const Color(0xFF0D9488), isDark ? 0.13 : 0.14, 280),
+                    AppDesign.primary, isDark ? 0.13 : 0.14, 280),
               ),
               Positioned(
                 top: 130,
@@ -307,7 +294,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
           colors: isDark
               ? [
                   const Color(0xFFFF4757).withOpacity(0.36),
-                  const Color(0xFF0D9488).withOpacity(0.24)
+                  AppDesign.primary.withOpacity(0.24)
                 ]
               : [const Color(0xFFFF4757), const Color(0xFFF97316)],
         ),
@@ -484,7 +471,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-              colors: [Color(0xFFFF4757), Color(0xFF0D9488)]),
+              colors: [Color(0xFFFF4757), AppDesign.primary]),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(

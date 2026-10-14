@@ -17,6 +17,7 @@ import 'login_screen.dart';
 import 'content_management_screen.dart';
 import 'app_lock_screen.dart';
 import 'webview_screen.dart';
+import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -281,7 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return Directionality(
             textDirection: lang.textDirection,
             child: AlertDialog(
-              backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+              backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               title: Row(children: [
                 Container(
@@ -340,7 +341,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(deleteController.dispose);
   }
 
   void _showLogoutDialog(LanguageService lang) {
@@ -349,7 +350,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
-          backgroundColor: lang.isDarkMode ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: lang.isDarkMode ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(children: [
             Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.red.withOpacity(0.2), borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.logout_rounded, color: Colors.red)),
@@ -377,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: BoxDecoration(
-          color: langService.isDarkMode ? const Color(0xFF1a2a4a) : Colors.white,
+          color: langService.isDarkMode ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.all(24),
@@ -407,7 +408,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          gradient: isSelected ? const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]) : null,
+          gradient: isSelected ? AppDesign.primaryGradient : null,
           color: isSelected ? null : (langService.isDarkMode ? Colors.white.withOpacity(0.1) : Colors.grey[100]),
           borderRadius: BorderRadius.circular(16),
         ),
@@ -431,7 +432,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: lang.isDarkMode ? const Color(0xFF1a2a4a) : Colors.white,
+          backgroundColor: lang.isDarkMode ? AppDesign.darkSurface : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(_getDisableLockTitle(lang), style: lang.getTextStyle(color: lang.isDarkMode ? Colors.white : Colors.black87)),
           content: Text(_getDisableLockConfirm(lang), style: lang.getTextStyle(color: lang.isDarkMode ? Colors.white70 : Colors.black54)),
@@ -597,7 +598,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         textDirection: lang.textDirection,
         child: Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            color: isDark ? AppDesign.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           padding: const EdgeInsets.all(24),
@@ -666,7 +667,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF071A22) : const Color(0xFFF1F5F9),
+        backgroundColor: isDark ? AppDesign.darkBackground : AppDesign.background,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -709,20 +710,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? [const Color(0xFF0F766E), const Color(0xFF1E293B)]
-                          : [
-                              const Color(0xFF059669),
-                              const Color(0xFF10B981),
-                            ],
-                    ),
+                    gradient: AppDesign.primaryGradient,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF059669).withOpacity(0.3),
+                        color: AppDesign.primary.withOpacity(0.3),
                         blurRadius: 24,
                         offset: const Offset(0, 12),
                       ),
@@ -815,7 +807,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildSettingsItem(
-                      icon: _buildGradientIcon(Icons.translate_rounded, [const Color(0xFF4facfe), const Color(0xFF00f2fe)]),
+                      icon: _buildGradientIcon(Icons.translate_rounded, [AppDesign.primary, AppDesign.primaryDark]),
                       title: lang.language,
                       subtitle: lang.languageName,
                       onTap: _showLanguageDialog,
@@ -845,7 +837,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             decoration: const BoxDecoration(
                               color: Colors.transparent,
                             ),
-                            child: _buildGradientIcon(Icons.format_size_rounded, [const Color(0xFF14B8A6), const Color(0xFF0F766E)]),
+                            child: _buildGradientIcon(Icons.format_size_rounded, [AppDesign.accent, AppDesign.primaryDark]),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -872,7 +864,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('${(lang.textScale * 100).round()}%', style: lang.getTextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: const Color(0xFF14B8A6))),
+                            child: Text('${(lang.textScale * 100).round()}%', style: lang.getTextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppDesign.accent)),
                           ),
                           // Increase button
                           GestureDetector(
@@ -1062,7 +1054,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.75,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+          color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Directionality(
@@ -1084,8 +1076,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       width: 100, height: 100,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
-                        boxShadow: [BoxShadow(color: const Color(0xFF4facfe).withOpacity(0.4), blurRadius: 20)],
+                        gradient: AppDesign.primaryGradient,
+                        boxShadow: [BoxShadow(color: AppDesign.primary.withOpacity(0.4), blurRadius: 20)],
                       ),
                       child: _isUploadingImage
                           ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
@@ -1107,9 +1099,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF4facfe),
+                            color: AppDesign.primary,
                             shape: BoxShape.circle,
-                            border: Border.all(color: isDark ? const Color(0xFF1a2a4a) : Colors.white, width: 3),
+                            border: Border.all(color: isDark ? AppDesign.darkSurface : Colors.white, width: 3),
                           ),
                           child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
                         ),
@@ -1118,7 +1110,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(_getChangePhotoText(lang), style: lang.getTextStyle(fontSize: 12, color: const Color(0xFF4facfe))),
+              Text(_getChangePhotoText(lang), style: lang.getTextStyle(fontSize: 12, color: AppDesign.primary)),
               const SizedBox(height: 24),
               
               // User ID
@@ -1127,31 +1119,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 24),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0D9488).withOpacity(0.15),
+                    color: AppDesign.primary.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF0D9488).withOpacity(0.3)),
+                    border: Border.all(color: AppDesign.primary.withOpacity(0.3)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.badge_outlined, size: 18, color: Color(0xFF0D9488)),
+                      const Icon(Icons.badge_outlined, size: 18, color: AppDesign.primary),
                       const SizedBox(width: 8),
                       Text(_getUserIdLabel(lang), style: lang.getTextStyle(fontSize: 13, color: isDark ? Colors.white70 : Colors.black54)),
                       const SizedBox(width: 8),
-                      Text(_userId!, style: lang.getTextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: const Color(0xFF0D9488))),
+                      Text(_userId!, style: lang.getTextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppDesign.primary)),
                       const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () {
                           Clipboard.setData(ClipboardData(text: _userId!));
-                          _showSnackBar(_getCopiedMessage(lang), const Color(0xFF0D9488));
+                          _showSnackBar(_getCopiedMessage(lang), AppDesign.primary);
                         },
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0D9488).withOpacity(0.2),
+                            color: AppDesign.primary.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Icons.copy, size: 16, color: Color(0xFF0D9488)),
+                          child: const Icon(Icons.copy, size: 16, color: AppDesign.primary),
                         ),
                       ),
                     ],
@@ -1172,7 +1164,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     filled: true,
                     fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF4facfe))),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppDesign.primary)),
                   ),
                 ),
               ),
@@ -1190,10 +1182,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4facfe),
+                      backgroundColor: AppDesign.primary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 8,
-                      shadowColor: const Color(0xFF4facfe).withOpacity(0.4),
+                      shadowColor: AppDesign.primary.withOpacity(0.4),
                     ),
                     child: _isLoading
                         ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
@@ -1218,15 +1210,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 4,
             height: 18,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF059669), Color(0xFF10B981)],
-              ),
+              gradient: AppDesign.primaryGradient,
               borderRadius: BorderRadius.circular(2),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF059669).withOpacity(0.3),
+                  color: AppDesign.primary.withOpacity(0.3),
                   blurRadius: 4,
                 ),
               ],
@@ -1248,24 +1236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // Helper: Card Decoration
   BoxDecoration _getCardDecoration(bool isDark) {
-    return BoxDecoration(
-      color: isDark ? const Color(0xFF102028) : Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(
-        color: isDark
-            ? Colors.white.withOpacity(0.06)
-            : const Color(0xFFE2E8F0),
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: isDark
-              ? Colors.black.withOpacity(0.15)
-              : Colors.black.withOpacity(0.04),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ],
-    );
+    return AppDesign.cardDecoration(isDark: isDark);
   }
 
   // Helper: Divider
@@ -1317,16 +1288,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildAboutSection(LanguageService lang, bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark 
-              ? [const Color(0xFF1a2a4a), const Color(0xFF0d1a2d)]
-              : [Colors.white, const Color(0xFFFAFAFA)],
-        ),
+        gradient: AppDesign.scaffoldGradient(isDark: isDark),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? const Color(0xFF0D9488).withOpacity(0.3) : Colors.grey.withOpacity(0.2),
+          color: isDark ? AppDesign.primary.withOpacity(0.3) : Colors.grey.withOpacity(0.2),
           width: 1.5,
         ),
         boxShadow: isDark ? null : [
@@ -1341,7 +1306,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF14B8A6)]),
+              gradient: AppDesign.primaryGradient,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 22),
@@ -1362,18 +1327,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: isDark 
-                      ? [const Color(0xFF0D9488).withOpacity(0.2), const Color(0xFF14B8A6).withOpacity(0.2)]
-                      : [const Color(0xFF0D9488).withOpacity(0.1), const Color(0xFF14B8A6).withOpacity(0.1)],
+                      ? [AppDesign.primary.withOpacity(0.2), AppDesign.accent.withOpacity(0.2)]
+                      : [AppDesign.primary.withOpacity(0.1), AppDesign.accent.withOpacity(0.1)],
                 ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF0D9488).withOpacity(0.3)),
+                border: Border.all(color: AppDesign.primary.withOpacity(0.3)),
               ),
               child: Text(
                 'بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ',
                 style: lang.getTextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0D9488),
+                  color: AppDesign.primary,
                 ),
                 textAlign: TextAlign.center,
               ),
