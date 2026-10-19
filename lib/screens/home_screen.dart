@@ -2907,8 +2907,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               MaterialPageRoute(
                                 builder: (context) => const WebViewScreen(
                                   title: 'مجتمع لا أبرح',
-                                    url:
-                                        'https://8erfuc-dkveergqr-arcadawebapps7.vercel.app/',
+                                    url: 'https://ta3afi.space-z.ai',
                                 ),
                               ),
                             ),
