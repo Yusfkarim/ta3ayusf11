@@ -20,7 +20,12 @@ import "../widgets/user_avatar.dart";
 /// A user may edit or delete only their own messages (long-press); the
 /// backend enforces ownership, so other users' messages can only be copied.
 class PublicChatScreen extends StatefulWidget {
-  const PublicChatScreen({super.key});
+  /// Optional overrides for tests: a fake [PublicChatService] and the
+  /// current user's id, so the screen can be pumped without Firebase.
+  const PublicChatScreen({super.key, this.chatService, this.currentUserId});
+
+  final PublicChatService? chatService;
+  final String? currentUserId;
 
   @override
   State<PublicChatScreen> createState() => _PublicChatScreenState();
@@ -32,7 +37,8 @@ class _ChatRow {
   final String? dateLabel;
 
   /// True when the next (newer) message is from the same sender on the same
-  /// day: the bubble is grouped (tighter spacing, avatar/name hidden).
+  /// day: the bubble is grouped (tighter spacing only; the sender name and
+  /// avatar stay visible on every message so senders never blur together).
   final bool compact;
 
   const _ChatRow.message(this.message, {this.compact = false})
@@ -45,14 +51,15 @@ class _ChatRow {
 }
 
 class _PublicChatScreenState extends State<PublicChatScreen> {
-  final _service = PublicChatService();
-  final _authService = AuthService();
+  late final PublicChatService _service;
+  AuthService? _authService;
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
 
   List<PublicChatMessage> _messages = [];
   StreamSubscription<List<PublicChatMessage>>? _messagesSubscription;
   StreamSubscription<bool>? _isOwnerSubscription;
+  StreamSubscription<bool>? _isBlockedSubscription;
   Timer? _healthTimer;
 
   /// Message being replied to; shows the quoted bar above the input.
@@ -60,6 +67,9 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
 
   /// True when the current user is a chat owner (moderator).
   bool _isOwner = false;
+
+  /// True when the current user is blocked from the public chat.
+  bool _isBlocked = false;
 
   /// Ids already shown: rows with these ids never animate again.
   final Set<String> _seenMessageIds = {};
@@ -93,17 +103,25 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _service = widget.chatService ?? PublicChatService();
+    if (widget.currentUserId == null) _authService = AuthService();
     _isOwner = _service.isOwner;
     _isOwnerSubscription = _service.isOwnerStream.listen((value) {
       if (!mounted) return;
       setState(() => _isOwner = value);
+    });
+    _isBlocked = _service.isBlocked;
+    _isBlockedSubscription = _service.isBlockedStream.listen((value) {
+      if (!mounted) return;
+      setState(() => _isBlocked = value);
     });
     _messagesSubscription = _service.messagesStream.listen((messages) {
       if (!mounted) return;
       final isNearBottom = _isNearBottom;
       final grew = messages.length > _messages.length;
       final lastIsOwn = messages.isNotEmpty &&
-          messages.last.userId == _authService.currentUser?.uid;
+          messages.last.userId ==
+              (widget.currentUserId ?? _authService?.currentUser?.uid);
       // Entrance animation: only messages that arrive after the first load
       // animate in; the initial history and paged-in older messages do not.
       final freshIds = messages
@@ -157,6 +175,15 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
         _scrollToBottom();
       } catch (e) {
         if (!mounted) return;
+        // A blocked user gets 403 from history: surface the blocked
+        // notice (and disable the input) instead of a generic error.
+        if (e is PublicChatException && e.isForbidden) {
+          setState(() {
+            _isLoading = false;
+            _isBlocked = true;
+          });
+          return;
+        }
         setState(() {
           _isLoading = false;
           _error = e.toString();
@@ -372,22 +399,28 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
 
   Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
-    if (text.isEmpty || _isSending) return;
+    if (text.isEmpty || _isSending || _isBlocked) return;
     setState(() => _isSending = true);
     try {
       await _service.sendMessage(text, replyToId: _replyTarget?.id);
       _messageController.clear();
       if (mounted) setState(() => _replyTarget = null);
       _scrollToBottom();
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_getSendFailedText(
-            Provider.of<LanguageService>(context, listen: false),
-          )),
-        ),
-      );
+      final lang = Provider.of<LanguageService>(context, listen: false);
+      // A blocked user gets 403 from send: surface the blocked notice
+      // (and disable the input) instead of a generic send failure.
+      if (e is PublicChatException && e.isForbidden) {
+        setState(() => _isBlocked = true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_getBlockedNoticeText(lang))),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_getSendFailedText(lang))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
@@ -459,6 +492,20 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _deleteMessage(message, lang);
+                  },
+                ),
+              ],
+              // Admin-only, never on the admin's own messages.
+              if (_isOwner && !isOwnMessage) ...[
+                ListTile(
+                  leading: const Icon(Icons.block, color: Colors.red),
+                  title: Text(
+                    _getBlockUserText(lang),
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _blockUser(message, lang);
                   },
                 ),
               ],
@@ -570,12 +617,61 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
     }
   }
 
+  /// Admin-only: blocks the author of [message] from the public chat.
+  /// Asks for confirmation first; the server enforces the admin role.
+  Future<void> _blockUser(
+    PublicChatMessage message,
+    LanguageService lang,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(_getBlockUserText(lang)),
+          content: Text(_getBlockUserConfirmText(lang)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(_getCancelText(lang)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(
+                _getBlockUserText(lang),
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+    try {
+      await _service.blockUser(message.userId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_getUserBlockedText(lang))),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      final forbidden = e is PublicChatException && e.isForbidden;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            forbidden ? _getNotAllowedText(lang) : _getBlockFailedText(lang),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _highlightTimer?.cancel();
     _healthTimer?.cancel();
     _messagesSubscription?.cancel();
     _isOwnerSubscription?.cancel();
+    _isBlockedSubscription?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     _service.dispose();
@@ -586,7 +682,8 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
   Widget build(BuildContext context) {
     final lang = Provider.of<LanguageService>(context);
     final isDark = lang.isDarkMode;
-    final currentUserId = _authService.currentUser?.uid ?? "";
+    final currentUserId =
+        widget.currentUserId ?? _authService?.currentUser?.uid ?? "";
 
     return Directionality(
       textDirection: lang.textDirection,
@@ -671,6 +768,8 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
         ),
         body: Column(
           children: [
+            _buildMenOnlyBanner(isDark),
+            if (_isBlocked) _buildBlockedBanner(lang, isDark),
             Expanded(child: _buildBody(lang, isDark, currentUserId)),
             _buildReplyBar(lang, isDark),
             Container(
@@ -690,6 +789,7 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
                     Expanded(
                       child: TextField(
                         controller: _messageController,
+                        enabled: !_isBlocked,
                         textDirection: lang.textDirection,
                         minLines: 1,
                         maxLines: 4,
@@ -719,7 +819,7 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
-                      onTap: _isSending ? null : _sendMessage,
+                      onTap: (_isSending || _isBlocked) ? null : _sendMessage,
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: AppDesign.pillButtonDecoration(
@@ -743,6 +843,52 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// "Men only" header banner shown at the top of the public chat.
+  Widget _buildMenOnlyBanner(bool isDark) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      color: isDark
+          ? Colors.white.withValues(alpha: 0.06)
+          : const Color(0xFFF97316).withValues(alpha: 0.08),
+      child: const Text(
+        'فقط للرجال',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: Color(0xFFF97316),
+        ),
+      ),
+    );
+  }
+
+  /// Notice shown to a blocked user; the input below is disabled too.
+  Widget _buildBlockedBanner(LanguageService lang, bool isDark) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      color:
+          isDark ? Colors.red.withValues(alpha: 0.2) : Colors.red.withValues(alpha: 0.08),
+      child: Row(
+        children: [
+          const Icon(Icons.block, color: Colors.red, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _getBlockedNoticeText(lang),
+              style: lang.getTextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Colors.red,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1094,6 +1240,14 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
     );
   }
 
+  /// Display name for the current user's own messages: their profile
+  /// name when known, otherwise the localized word for "You".
+  String _ownDisplayName(LanguageService lang) {
+    final name = _authService?.currentUser?.displayName;
+    if (name != null && name.isNotEmpty) return name;
+    return _getYouText(lang);
+  }
+
   Widget _buildMessageBubble(
     PublicChatMessage message,
     bool isOwnMessage,
@@ -1106,13 +1260,17 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
       key: messageKey,
       onLongPress: () => _showMessageOptions(message, isOwnMessage, lang),
       child: Padding(
-        padding: EdgeInsets.only(bottom: compact ? 4 : 12),
+        // Every message gets clear breathing room from the next one, even
+        // consecutive messages from the same sender.
+        padding: EdgeInsets.only(bottom: compact ? 8 : 16),
         child: Row(
           mainAxisAlignment:
               isOwnMessage ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (!isOwnMessage && !compact) ...[
+            // The sender avatar is shown on every message from another
+            // user, not just the first of a group.
+            if (!isOwnMessage) ...[
               UserAvatar(
                 userId: message.userId,
                 userName: message.userName,
@@ -1123,8 +1281,6 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
                 textColor: Colors.grey,
               ),
               const SizedBox(width: 8),
-            ] else if (!isOwnMessage && compact) ...[
-              const SizedBox(width: 40),
             ],
             Flexible(
               child: ConstrainedBox(
@@ -1149,6 +1305,13 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
                       bottomLeft: Radius.circular(isOwnMessage ? 20 : 4),
                       bottomRight: Radius.circular(isOwnMessage ? 4 : 20),
                     ),
+                    border: isOwnMessage
+                        ? null
+                        : Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.grey[300]!,
+                          ),
                     boxShadow: AppDesign.cardShadow,
                   ),
                   child: Column(
@@ -1156,17 +1319,21 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
                         ? CrossAxisAlignment.end
                         : CrossAxisAlignment.start,
                     children: [
-                      if (!isOwnMessage && !compact) ...[
-                        Text(
-                          message.userName,
-                          style: lang.getTextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white70 : Colors.grey[600]!,
-                          ),
+                      // The sender name is shown on every message so
+                      // different users' messages never blur together.
+                      Text(
+                        isOwnMessage
+                            ? _ownDisplayName(lang)
+                            : message.userName,
+                        style: lang.getTextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: isOwnMessage
+                              ? Colors.white70
+                              : (isDark ? Colors.white70 : Colors.grey[600]!),
                         ),
-                        const SizedBox(height: 4),
-                      ],
+                      ),
+                      const SizedBox(height: 4),
                       if (message.replyTo != null) ...[
                         _buildReplyPreview(
                           message.replyTo!,
@@ -1465,6 +1632,72 @@ class _PublicChatScreenState extends State<PublicChatScreen> {
         return "دەستکاریکراوە";
       case AppLanguage.english:
         return "edited";
+    }
+  }
+
+  String _getBlockUserText(LanguageService lang) {
+    switch (lang.currentLanguage) {
+      case AppLanguage.arabic:
+        return 'حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بلۆککردنی بەکارهێنەر';
+      case AppLanguage.english:
+        return 'Block user';
+    }
+  }
+
+  String _getBlockUserConfirmText(LanguageService lang) {
+    switch (lang.currentLanguage) {
+      case AppLanguage.arabic:
+        return 'هل أنت متأكد من حظر هذا المستخدم من الدردشة العامة؟';
+      case AppLanguage.kurdish:
+        return 'دڵنیایت لە بلۆککردنی ئەم بەکارهێنەرە لە چاتی گشتی؟';
+      case AppLanguage.english:
+        return 'Are you sure you want to block this user from the public chat?';
+    }
+  }
+
+  String _getUserBlockedText(LanguageService lang) {
+    switch (lang.currentLanguage) {
+      case AppLanguage.arabic:
+        return 'تم حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەر بلۆک کرا';
+      case AppLanguage.english:
+        return 'User blocked';
+    }
+  }
+
+  String _getBlockFailedText(LanguageService lang) {
+    switch (lang.currentLanguage) {
+      case AppLanguage.arabic:
+        return 'تعذر حظر المستخدم، حاول مجددا.';
+      case AppLanguage.kurdish:
+        return 'نەتوانرا بەکارهێنەر بلۆک بکرێت، دووبارە هەوڵبدەرەوە.';
+      case AppLanguage.english:
+        return 'Could not block the user, please try again.';
+    }
+  }
+
+  String _getBlockedNoticeText(LanguageService lang) {
+    switch (lang.currentLanguage) {
+      case AppLanguage.arabic:
+        return 'تم حظرك من الدردشة العامة ولا يمكنك إرسال الرسائل.';
+      case AppLanguage.kurdish:
+        return 'تۆ لە چاتی گشتی بلۆک کراویت و ناتوانیت پەیام بنێریت.';
+      case AppLanguage.english:
+        return 'You are blocked from the public chat and cannot send messages.';
+    }
+  }
+
+  String _getYouText(LanguageService lang) {
+    switch (lang.currentLanguage) {
+      case AppLanguage.arabic:
+        return 'أنت';
+      case AppLanguage.kurdish:
+        return 'تۆ';
+      case AppLanguage.english:
+        return 'You';
     }
   }
 

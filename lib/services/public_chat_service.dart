@@ -96,6 +96,33 @@ class PublicChatMessage {
   }
 }
 
+/// A user blocked from the public chat by an admin.
+///
+/// Mirrors the JSON the backend returns from
+/// `GET /api/public-chat/admin/blocked`:
+/// `{user_id, blocked_by, blocked_at (ISO or null)}`.
+class PublicChatBlockedUser {
+  final String userId;
+  final String blockedBy;
+  final DateTime? blockedAt;
+
+  const PublicChatBlockedUser({
+    required this.userId,
+    required this.blockedBy,
+    this.blockedAt,
+  });
+
+  factory PublicChatBlockedUser.fromJson(Map<String, dynamic> json) {
+    return PublicChatBlockedUser(
+      userId: json["user_id"]?.toString() ?? "",
+      blockedBy: json["blocked_by"]?.toString() ?? "",
+      blockedAt: json["blocked_at"] == null
+          ? null
+          : DateTime.tryParse(json["blocked_at"].toString()),
+    );
+  }
+}
+
 /// Thrown when the backend refuses an action (e.g. 403: not your message).
 class PublicChatException implements Exception {
   final int statusCode;
@@ -142,6 +169,24 @@ class PublicChatService {
     if (!_isOwnerController.isClosed) _isOwnerController.add(value);
   }
 
+  final _isBlockedController = StreamController<bool>.broadcast();
+
+  /// Emits whenever the current user's blocked state is (re)confirmed.
+  Stream<bool> get isBlockedStream => _isBlockedController.stream;
+
+  bool _isBlocked = false;
+
+  /// Whether the current user is blocked from the public chat (admin-set,
+  /// enforced server-side). Set from GET /me, with the WS hello event as a
+  /// secondary source when it carries the flag.
+  bool get isBlocked => _isBlocked;
+
+  void _setIsBlocked(bool value) {
+    if (_isBlocked == value) return;
+    _isBlocked = value;
+    if (!_isBlockedController.isClosed) _isBlockedController.add(value);
+  }
+
   /// Asks the backend for the current user's role (GET /me).
   Future<void> fetchMe() async {
     final token = await _getToken();
@@ -154,6 +199,7 @@ class PublicChatService {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         _setIsOwner(data["isOwner"] == true);
+        _setIsBlocked(data["isBlocked"] == true);
       }
     } catch (_) {
       // Role stays as-is; the WS hello event is the primary source.
@@ -201,6 +247,12 @@ class PublicChatService {
       headers: {"Authorization": "Bearer $token"},
     );
     if (res.statusCode != 200) {
+      if (res.statusCode == 403) {
+        throw PublicChatException(
+          res.statusCode,
+          "Blocked from the public chat (${res.statusCode})",
+        );
+      }
       throw Exception("Failed to load history (${res.statusCode})");
     }
     final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -337,6 +389,73 @@ class PublicChatService {
     _removeMessage(id);
   }
 
+  /// Blocks [userId] from the public chat (admin only). The server enforces
+  /// the admin role (403 for non-admins, 400 for a bad user id).
+  Future<void> blockUser(String userId) async {
+    final token = await _getToken();
+    if (token == null) {
+      throw Exception("Not signed in");
+    }
+    final res = await http.post(
+      Uri.parse("$baseUrl/api/public-chat/admin/block"),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({"user_id": userId}),
+    );
+    if (res.statusCode != 200) {
+      throw PublicChatException(
+        res.statusCode,
+        "Failed to block user (${res.statusCode})",
+      );
+    }
+  }
+
+  /// Unblocks [userId] (admin only).
+  Future<void> unblockUser(String userId) async {
+    final token = await _getToken();
+    if (token == null) {
+      throw Exception("Not signed in");
+    }
+    final res = await http.post(
+      Uri.parse("$baseUrl/api/public-chat/admin/unblock"),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({"user_id": userId}),
+    );
+    if (res.statusCode != 200) {
+      throw PublicChatException(
+        res.statusCode,
+        "Failed to unblock user (${res.statusCode})",
+      );
+    }
+  }
+
+  /// Lists the users currently blocked from the public chat (admin only).
+  Future<List<PublicChatBlockedUser>> fetchBlockedUsers() async {
+    final token = await _getToken();
+    if (token == null) {
+      throw Exception("Not signed in");
+    }
+    final res = await http.get(
+      Uri.parse("$baseUrl/api/public-chat/admin/blocked"),
+      headers: {"Authorization": "Bearer $token"},
+    );
+    if (res.statusCode != 200) {
+      throw PublicChatException(
+        res.statusCode,
+        "Failed to load blocked users (${res.statusCode})",
+      );
+    }
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    return (data["blocked"] as List? ?? [])
+        .map((e) => PublicChatBlockedUser.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   /// Opens the live WebSocket. On connect the server sends
   /// `{type: "hello", isOwner}` then
   /// `{type: "history", messages: [last 50, chronological]}` and then
@@ -359,6 +478,9 @@ class PublicChatService {
           final data = jsonDecode(event as String) as Map<String, dynamic>;
           if (data["type"] == "hello") {
             _setIsOwner(data["isOwner"] == true);
+            if (data.containsKey("isBlocked")) {
+              _setIsBlocked(data["isBlocked"] == true);
+            }
           } else if (data["type"] == "history") {
             final list = (data["messages"] as List? ?? [])
                 .map(
@@ -468,5 +590,6 @@ class PublicChatService {
     await disconnect();
     await _messagesController.close();
     await _isOwnerController.close();
+    await _isBlockedController.close();
   }
 }
