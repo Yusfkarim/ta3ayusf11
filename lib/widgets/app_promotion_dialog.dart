@@ -1,4 +1,4 @@
-import 'dart:ui';
+import '../theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 
@@ -33,9 +33,11 @@ class AppPromotionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color cardColor = isDark ? const Color(0xFF1E1E2E) : Colors.white;
-    final Color textColor = isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111827);
-    final Color subtitleColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF374151);
+    final Color cardColor = isDark ? const Color(0xFF1C1917) : Colors.white;
+    final Color textColor =
+        isDark ? const Color(0xFFF3F4F6) : const Color(0xFF1C1917);
+    final Color subtitleColor =
+        isDark ? const Color(0xFF9CA3AF) : const Color(0xFF44403C);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -57,20 +59,7 @@ class AppPromotionDialog extends StatelessWidget {
                       color: app.primary.withOpacity(0.14),
                       width: 1.2,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.30),
-                        blurRadius: 38,
-                        offset: const Offset(0, 18),
-                        spreadRadius: -8,
-                      ),
-                      BoxShadow(
-                        color: app.primary.withOpacity(0.16),
-                        blurRadius: 60,
-                        offset: const Offset(0, 26),
-                        spreadRadius: -14,
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: SingleChildScrollView(
                     child: Column(
@@ -117,7 +106,8 @@ class AppPromotionDialog extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
-                            color: app.softTint.withOpacity(isDark ? 0.16 : 1.0),
+                            color:
+                                app.softTint.withOpacity(isDark ? 0.16 : 1.0),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                               color: app.primary.withOpacity(0.35),
@@ -148,13 +138,7 @@ class AppPromotionDialog extends StatelessWidget {
                           margin: const EdgeInsets.symmetric(horizontal: 24),
                           height: 1,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                app.primary.withOpacity(0.28),
-                                Colors.transparent,
-                              ],
-                            ),
+                            color: app.primary.withOpacity(0.28),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -171,11 +155,10 @@ class AppPromotionDialog extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Container(
-                                        margin:
-                                            const EdgeInsets.only(top: 1.5),
+                                        margin: const EdgeInsets.only(top: 1.5),
                                         decoration: BoxDecoration(
-                                          color: app.softTint.withOpacity(
-                                              isDark ? 0.20 : 1.0),
+                                          color: app.softTint
+                                              .withOpacity(isDark ? 0.20 : 1.0),
                                           shape: BoxShape.circle,
                                         ),
                                         padding: const EdgeInsets.all(3),
@@ -215,13 +198,7 @@ class AppPromotionDialog extends StatelessWidget {
                                 end: Alignment.bottomCenter,
                                 colors: [app.primary, app.primaryDark],
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: app.primary.withOpacity(0.38),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
+                              boxShadow: AppDesign.cardShadow,
                             ),
                             child: Material(
                               color: Colors.transparent,
@@ -293,13 +270,7 @@ class AppPromotionDialog extends StatelessWidget {
                         end: Alignment.bottomRight,
                         colors: [app.primary, app.primaryDark],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: app.primary.withOpacity(0.45),
-                          blurRadius: 26,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
+                      boxShadow: AppDesign.cardShadow,
                     ),
                     child: Container(
                       padding: const EdgeInsets.all(3),

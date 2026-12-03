@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:ui';
 import '../services/habits_service.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
@@ -77,41 +76,11 @@ class _HabitsScreenState extends State<HabitsScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: AppDesign.scaffoldGradient(isDark: isDark),
+            color: isDark ? AppDesign.darkBackground : AppDesign.background,
           ),
           child: Stack(
             children: [
               // Ambient radial glow orbs for depth
-              Positioned(
-                top: -60,
-                left: -80,
-                child: _buildAmbientOrb(
-                  260,
-                  isDark
-                      ? AppDesign.primary.withOpacity(0.22)
-                      : const Color(0xFF5EEAD4).withOpacity(0.35),
-                ),
-              ),
-              Positioned(
-                top: 120,
-                right: -100,
-                child: _buildAmbientOrb(
-                  300,
-                  isDark
-                      ? const Color(0xFF0EA5E9).withOpacity(0.16)
-                      : const Color(0xFF7DD3FC).withOpacity(0.32),
-                ),
-              ),
-              Positioned(
-                bottom: -80,
-                left: 40,
-                child: _buildAmbientOrb(
-                  240,
-                  isDark
-                      ? const Color(0xFFF59E0B).withOpacity(0.12)
-                      : const Color(0xFFFCD34D).withOpacity(0.28),
-                ),
-              ),
               SafeArea(
                 child: FadeTransition(
                   opacity: _fadeAnimation,
@@ -139,20 +108,9 @@ class _HabitsScreenState extends State<HabitsScreen>
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [AppDesign.accent, AppDesign.primary, AppDesign.primaryDark],
+                    colors: [AppDesign.accent, AppDesign.primaryDark],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppDesign.primary.withOpacity(0.45),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                    BoxShadow(
-                      color: AppDesign.primaryDark.withOpacity(0.25),
-                      blurRadius: 40,
-                      offset: const Offset(0, 18),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: FloatingActionButton(
                   elevation: 0,
@@ -182,7 +140,9 @@ class _HabitsScreenState extends State<HabitsScreen>
             onTap: () => Navigator.pop(context),
             child: _buildGlassButton(
               Icon(
-                lang.isRTL ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+                lang.isRTL
+                    ? Icons.arrow_forward_rounded
+                    : Icons.arrow_back_rounded,
                 color: isDark ? Colors.white70 : const Color(0xFF064E3B),
                 size: 22,
               ),
@@ -282,91 +242,14 @@ class _HabitsScreenState extends State<HabitsScreen>
           margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color:
-                    AppDesign.primaryDark.withOpacity(isDark ? 0.40 : 0.30),
-                blurRadius: 38,
-                offset: const Offset(0, 22),
-              ),
-              BoxShadow(
-                color: AppDesign.accent.withOpacity(isDark ? 0.22 : 0.16),
-                blurRadius: 60,
-                offset: const Offset(0, 40),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(30),
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: isDark
-                            ? [
-                                const Color(0xFF0B3F3A),
-                                AppDesign.primaryDark,
-                                const Color(0xFF115E5A),
-                                const Color(0xFF1F2937)
-                              ]
-                            : [
-                                AppDesign.primary,
-                                AppDesign.accent,
-                                const Color(0xFF0EA5A0),
-                                const Color(0xFFF59E0B)
-                              ],
-                      ),
-                    ),
-                  ),
-                ),
                 // Inner glow orbs
-                Positioned(
-                  top: -40,
-                  right: -28,
-                  child: _buildAmbientOrb(
-                    120,
-                    Colors.white.withOpacity(0.20),
-                  ),
-                ),
-                Positioned(
-                  bottom: -60,
-                  left: -30,
-                  child: _buildAmbientOrb(
-                    150,
-                    Colors.white.withOpacity(0.12),
-                  ),
-                ),
-                Positioned(
-                  top: 40,
-                  left: 120,
-                  child: _buildAmbientOrb(
-                    90,
-                    const Color(0xFF5EEAD4).withOpacity(0.18),
-                  ),
-                ),
                 // Top shine overlay
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 80,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withOpacity(0.22),
-                          Colors.white.withOpacity(0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -479,33 +362,11 @@ class _HabitsScreenState extends State<HabitsScreen>
     );
   }
 
-  Widget _buildAmbientOrb(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withOpacity(0)],
-        ),
-      ),
-    );
-  }
-
   Widget _buildGlassButton(Widget child, bool isDark, Color accent) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  Colors.white.withOpacity(0.14),
-                  Colors.white.withOpacity(0.06),
-                ]
-              : [Colors.white, Colors.white.withOpacity(0.85)],
-        ),
+        color: isDark ? AppDesign.darkSurface : AppDesign.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark
@@ -513,20 +374,7 @@ class _HabitsScreenState extends State<HabitsScreen>
               : accent.withOpacity(0.18),
           width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withOpacity(0.35)
-                : Colors.black.withOpacity(0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: accent.withOpacity(isDark ? 0.22 : 0.14),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: child,
     );
@@ -535,37 +383,31 @@ class _HabitsScreenState extends State<HabitsScreen>
   Widget _buildProgressMetric(
       LanguageService lang, IconData icon, String value, String label) {
     return Expanded(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withOpacity(0.18)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, color: Colors.white, size: 16),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    '$value $label',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: lang.getTextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withOpacity(0.18)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 16),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                '$value $label',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: lang.getTextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -581,19 +423,8 @@ class _HabitsScreenState extends State<HabitsScreen>
             : Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-            color: isDark ? Colors.white10 : const Color(0xFFE0F2EF)),
-        boxShadow: [
-          BoxShadow(
-            color: AppDesign.primaryDark.withOpacity(isDark ? 0.12 : 0.14),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+            color: isDark ? Colors.white10 : const Color(0xFFFFEDD5)),
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Row(
         children: [
@@ -608,7 +439,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                       ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [AppDesign.accent, AppDesign.primary, AppDesign.primaryDark])
+                          colors: [AppDesign.accent, AppDesign.primaryDark])
                       : LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -623,18 +454,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                                 ],
                         ),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: !_showAddHabits
-                      ? [
-                          BoxShadow(
-                              color: AppDesign.primary.withOpacity(0.42),
-                              blurRadius: 18,
-                              offset: const Offset(0, 7)),
-                          BoxShadow(
-                              color: AppDesign.accent.withOpacity(0.28),
-                              blurRadius: 28,
-                              offset: const Offset(0, 12)),
-                        ]
-                      : null,
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Text(
                   myHabitsText,
@@ -644,7 +464,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                     fontWeight: FontWeight.w800,
                     color: !_showAddHabits
                         ? Colors.white
-                        : (isDark ? Colors.white60 : const Color(0xFF53736E)),
+                        : (isDark ? Colors.white60 : const Color(0xFF78716C)),
                   ),
                 ),
               ),
@@ -661,7 +481,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                       ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [AppDesign.accent, AppDesign.primary, AppDesign.primaryDark])
+                          colors: [AppDesign.accent, AppDesign.primaryDark])
                       : LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -676,18 +496,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                                 ],
                         ),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: _showAddHabits
-                      ? [
-                          BoxShadow(
-                              color: AppDesign.primary.withOpacity(0.42),
-                              blurRadius: 18,
-                              offset: const Offset(0, 7)),
-                          BoxShadow(
-                              color: AppDesign.accent.withOpacity(0.28),
-                              blurRadius: 28,
-                              offset: const Offset(0, 12)),
-                        ]
-                      : null,
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Text(
                   addHabitsText,
@@ -697,7 +506,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                     fontWeight: FontWeight.w800,
                     color: _showAddHabits
                         ? Colors.white
-                        : (isDark ? Colors.white60 : const Color(0xFF53736E)),
+                        : (isDark ? Colors.white60 : const Color(0xFF78716C)),
                   ),
                 ),
               ),
@@ -767,7 +576,7 @@ class _HabitsScreenState extends State<HabitsScreen>
             : Colors.white.withOpacity(0.88),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-            color: isDark ? Colors.white10 : const Color(0xFFE0F2EF)),
+            color: isDark ? Colors.white10 : const Color(0xFFFFEDD5)),
       ),
       child: Row(
         children: [
@@ -788,7 +597,7 @@ class _HabitsScreenState extends State<HabitsScreen>
               style: lang.getTextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white70 : const Color(0xFF31524D),
+                color: isDark ? Colors.white70 : const Color(0xFF57534E),
               ),
             ),
           ),
@@ -823,13 +632,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                     : [Colors.white, const Color(0xFFE6FFFA)],
               ),
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppDesign.primary.withOpacity(0.18),
-                  blurRadius: 34,
-                  offset: const Offset(0, 16),
-                ),
-              ],
+              boxShadow: AppDesign.cardShadow,
             ),
             child: const Text('🎯', style: TextStyle(fontSize: 50)),
           ),
@@ -872,8 +675,8 @@ class _HabitsScreenState extends State<HabitsScreen>
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  const Color(0xFF14252C),
-                  const Color(0xFF0C1B20),
+                  const Color(0xFF1C1917),
+                  const Color(0xFF1C1917),
                 ]
               : [
                   Colors.white,
@@ -883,61 +686,24 @@ class _HabitsScreenState extends State<HabitsScreen>
         border: Border.all(
           color: isCompleted
               ? habitInfo.color.withOpacity(0.5)
-              : (isDark ? Colors.white.withOpacity(0.08) : const Color(0xFFE2E8F0)),
+              : (isDark
+                  ? Colors.white.withOpacity(0.08)
+                  : const Color(0xFFEDE3D0)),
           width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isCompleted
-                ? habitInfo.color.withOpacity(0.22)
-                : const Color(0xFF059669).withOpacity(isDark ? 0.08 : 0.10),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.30 : 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
             // Top accent line
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 4,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      habitInfo.color.withOpacity(isCompleted ? 0.95 : 0.4),
-                      habitInfo.color.withOpacity(isCompleted ? 0.5 : 0.12),
-                    ],
-                  ),
-                  boxShadow: isCompleted
-                      ? [
-                          BoxShadow(
-                            color: habitInfo.color.withOpacity(0.5),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-              ),
-            ),
             // Content
             Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: () => habitsService.toggleHabitCompletion(userHabit.habitId),
+                onTap: () =>
+                    habitsService.toggleHabitCompletion(userHabit.habitId),
                 onLongPress: () => _showDeleteDialog(
                     lang, isDark, userHabit.habitId, habitInfo, habitsService),
                 child: Padding(
@@ -948,12 +714,6 @@ class _HabitsScreenState extends State<HabitsScreen>
                       Stack(
                         alignment: Alignment.center,
                         children: [
-                          Positioned.fill(
-                            child: _buildAmbientOrb(
-                              70,
-                              habitInfo.color.withOpacity(isCompleted ? 0.30 : 0.14),
-                            ),
-                          ),
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
                             width: 56,
@@ -977,29 +737,23 @@ class _HabitsScreenState extends State<HabitsScreen>
                                               Colors.white.withOpacity(0.03)
                                             ]
                                           : [
-                                              const Color(0xFFF8FAFC),
-                                              const Color(0xFFF1F5F9)
+                                              const Color(0xFFFFF7ED),
+                                              const Color(0xFFFFF7ED)
                                             ],
                                     ),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
-                                color: habitInfo.color.withOpacity(isCompleted ? 0.4 : 0.12),
+                                color: habitInfo.color
+                                    .withOpacity(isCompleted ? 0.4 : 0.12),
                                 width: 1.5,
                               ),
-                              boxShadow: isCompleted
-                                  ? [
-                                      BoxShadow(
-                                        color: habitInfo.color.withOpacity(0.25),
-                                        blurRadius: 14,
-                                        offset: const Offset(0, 6),
-                                      ),
-                                    ]
-                                  : null,
+                              boxShadow: AppDesign.cardShadow,
                             ),
                             child: Center(
                               child: Text(
                                 habitInfo.emoji,
-                                style: TextStyle(fontSize: isCompleted ? 28 : 24),
+                                style:
+                                    TextStyle(fontSize: isCompleted ? 28 : 24),
                               ),
                             ),
                           ),
@@ -1037,12 +791,12 @@ class _HabitsScreenState extends State<HabitsScreen>
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                       colors: (userHabit.currentStreak > 0
-                                              ? Colors.orange
-                                              : Colors.grey)
-                                          .withOpacity(0.14)
-                                          .withOpacity(1)
-                                          .toString()
-                                          .isNotEmpty
+                                                  ? Colors.orange
+                                                  : Colors.grey)
+                                              .withOpacity(0.14)
+                                              .withOpacity(1)
+                                              .toString()
+                                              .isNotEmpty
                                           ? [
                                               (userHabit.currentStreak > 0
                                                       ? Colors.orange
@@ -1081,7 +835,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                                           fontWeight: FontWeight.w700,
                                           color: isDark
                                               ? Colors.white54
-                                              : const Color(0xFF64748B),
+                                              : const Color(0xFF78716C),
                                         ),
                                       ),
                                     ],
@@ -1104,27 +858,21 @@ class _HabitsScreenState extends State<HabitsScreen>
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    habitInfo.color,
-                                    habitInfo.color.withOpacity(0.7),
-                                  ])
+                                      habitInfo.color,
+                                      habitInfo.color.withOpacity(0.7),
+                                    ])
                               : null,
                           color: isCompleted ? null : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isCompleted
                                 ? habitInfo.color
-                                : (isDark ? Colors.white24 : const Color(0xFFE2E8F0)),
+                                : (isDark
+                                    ? Colors.white24
+                                    : const Color(0xFFEDE3D0)),
                             width: 2,
                           ),
-                          boxShadow: isCompleted
-                              ? [
-                                  BoxShadow(
-                                    color: habitInfo.color.withOpacity(0.4),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : null,
+                          boxShadow: AppDesign.cardShadow,
                         ),
                         child: isCompleted
                             ? const Icon(Icons.check_rounded,
@@ -1168,7 +916,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                   ? null
                   : (isDark
                       ? Colors.white.withOpacity(0.10)
-                      : const Color(0xFFE8F4F2)),
+                      : const Color(0xFFFFF7ED)),
               borderRadius: BorderRadius.circular(999),
               border: isToday
                   ? Border.all(
@@ -1267,16 +1015,9 @@ class _HabitsScreenState extends State<HabitsScreen>
                 border: Border.all(
                   color: isSelected
                       ? AppDesign.primary
-                      : (isDark ? Colors.white10 : const Color(0xFFE0F2EF)),
+                      : (isDark ? Colors.white10 : const Color(0xFFFFEDD5)),
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                            color: AppDesign.primary.withOpacity(0.22),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6))
-                      ]
-                    : null,
+                boxShadow: AppDesign.cardShadow,
               ),
               child: Text(
                 name,
@@ -1285,7 +1026,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected
                       ? Colors.white
-                      : (isDark ? Colors.white70 : const Color(0xFF53736E)),
+                      : (isDark ? Colors.white70 : const Color(0xFF78716C)),
                 ),
               ),
             ),
@@ -1336,18 +1077,10 @@ class _HabitsScreenState extends State<HabitsScreen>
           border: Border.all(
             color: isAdded
                 ? habit.color
-                : (isDark ? Colors.white10 : const Color(0xFFE8F4F2)),
+                : (isDark ? Colors.white10 : const Color(0xFFFFF7ED)),
             width: 2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isAdded
-                  ? habit.color.withOpacity(0.22)
-                  : AppDesign.primaryDark.withOpacity(isDark ? 0.05 : 0.07),
-              blurRadius: 16,
-              offset: const Offset(0, 7),
-            ),
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1369,7 +1102,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                   fontWeight: isAdded ? FontWeight.w900 : FontWeight.w700,
                   color: isAdded
                       ? habit.color
-                      : (isDark ? Colors.white70 : const Color(0xFF49615D)),
+                      : (isDark ? Colors.white70 : const Color(0xFF57534E)),
                 ),
               ),
             ),
@@ -1397,7 +1130,7 @@ class _HabitsScreenState extends State<HabitsScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1C1917) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           languageCode == 'arabic'
@@ -1437,7 +1170,7 @@ class _HabitsScreenState extends State<HabitsScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1C1917) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Delete Custom Habit?',
@@ -1529,7 +1262,7 @@ class _HabitsScreenState extends State<HabitsScreen>
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+          backgroundColor: isDark ? const Color(0xFF1C1917) : Colors.white,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
@@ -1552,8 +1285,8 @@ class _HabitsScreenState extends State<HabitsScreen>
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: isDark
-                        ? const Color(0xFF122129).withOpacity(0.72)
-                        : const Color(0xFFF8FAFC),
+                        ? const Color(0xFF1C1917).withOpacity(0.72)
+                        : const Color(0xFFFFF7ED),
                     labelText: habitNameLabel,
                     labelStyle: lang.getTextStyle(
                       fontSize: 14,
@@ -1571,7 +1304,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                   ),
                   style: lang.getTextStyle(
                     fontSize: 16,
-                    color: isDark ? Colors.white : const Color(0xFF263238),
+                    color: isDark ? Colors.white : const Color(0xFF292524),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -1659,7 +1392,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                     isExpanded: true,
                     underline: const SizedBox(),
                     dropdownColor:
-                        isDark ? const Color(0xFF1A1A2E) : Colors.white,
+                        isDark ? const Color(0xFF1C1917) : Colors.white,
                     items: HabitsList.categories
                         .map((c) => DropdownMenuItem(
                               value: c,
@@ -1707,7 +1440,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                 if (nameController.text.isNotEmpty) {
                   Provider.of<HabitsService>(context, listen: false)
                       .createCustomHabit(nameController.text, selectedEmoji,
-                          Colors.teal, selectedCategory);
+                          AppDesign.primary, selectedCategory);
                   Navigator.pop(context);
                 }
               },
@@ -1780,7 +1513,7 @@ class _HabitsScreenState extends State<HabitsScreen>
             maxHeight: MediaQuery.of(context).size.height * 0.85,
           ),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+            color: isDark ? const Color(0xFF1C1917) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Consumer<HabitsService>(
@@ -1813,7 +1546,10 @@ class _HabitsScreenState extends State<HabitsScreen>
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [AppDesign.primary, AppDesign.primaryDark],
+                              colors: [
+                                AppDesign.primary,
+                                AppDesign.primaryDark
+                              ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -2067,14 +1803,7 @@ class _HabitsScreenState extends State<HabitsScreen>
         color: isDark ? color.withOpacity(0.15) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withOpacity(0.3)),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                    color: color.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4))
-              ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Column(
         children: [

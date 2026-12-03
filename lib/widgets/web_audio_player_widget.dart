@@ -12,7 +12,7 @@ class WebAudioPlayerWidget extends StatefulWidget {
     super.key,
     required this.audioUrl,
     required this.durationSeconds,
-    this.activeColor = const Color(0xFF4facfe),
+    this.activeColor = const Color(0xFFFB923C),
     this.inactiveColor = Colors.grey,
   });
 
@@ -36,7 +36,7 @@ class _WebAudioPlayerWidgetState extends State<WebAudioPlayerWidget> {
 
   void _initAudio() {
     _audioPlayer.setSourceUrl(widget.audioUrl);
-    
+
     _audioPlayer.onPlayerStateChanged.listen((state) {
       if (mounted) {
         setState(() {
@@ -100,9 +100,9 @@ class _WebAudioPlayerWidgetState extends State<WebAudioPlayerWidget> {
     final displaySeconds = _isPlaying || _position.inMilliseconds > 0
         ? _position
         : Duration(seconds: widget.durationSeconds);
-        
+
     final isWhiteBg = widget.activeColor.value == 0xFFFFFFFF;
-    final iconColor = isWhiteBg ? const Color(0xFF0D9488) : Colors.white;
+    final iconColor = isWhiteBg ? const Color(0xFFF97316) : Colors.white;
 
     return Container(
       width: 200,
@@ -124,8 +124,10 @@ class _WebAudioPlayerWidgetState extends State<WebAudioPlayerWidget> {
               ),
               child: _isLoading && !_isPlaying
                   ? SizedBox(
-                      width: 20, height: 20, 
-                      child: CircularProgressIndicator(strokeWidth: 2, color: iconColor),
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: iconColor),
                     )
                   : Icon(
                       _isPlaying ? Icons.pause : Icons.play_arrow,
@@ -144,7 +146,8 @@ class _WebAudioPlayerWidgetState extends State<WebAudioPlayerWidget> {
                   height: 20,
                   child: SliderTheme(
                     data: SliderThemeData(
-                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                      thumbShape:
+                          const RoundSliderThumbShape(enabledThumbRadius: 6),
                       trackHeight: 4,
                       activeTrackColor: widget.activeColor,
                       inactiveTrackColor: widget.inactiveColor.withOpacity(0.3),
@@ -176,4 +179,3 @@ class _WebAudioPlayerWidgetState extends State<WebAudioPlayerWidget> {
     );
   }
 }
-

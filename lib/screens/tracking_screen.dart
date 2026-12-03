@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:ui';
 import '../services/tracking_service.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
@@ -23,7 +22,7 @@ class _TrackingScreenState extends State<TrackingScreen>
   static const Color successColor = Color(0xFF4CAF50);
   static const Color slipColor = Color(0xFFFFC107);
   static const Color relapseColor = Color(0xFFF44336);
-  static const Color unknownColor = Color(0xFF9E9E9E);
+  static const Color unknownColor = Color(0xFFA8A29E);
 
   @override
   void initState() {
@@ -91,7 +90,7 @@ class _TrackingScreenState extends State<TrackingScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: AppDesign.scaffoldGradient(isDark: isDark),
+            color: isDark ? AppDesign.darkBackground : AppDesign.background,
           ),
           child: Stack(
             children: [
@@ -106,9 +105,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        (isDark
-                                ? AppDesign.accent
-                                : AppDesign.primary)
+                        (isDark ? AppDesign.accent : AppDesign.primary)
                             .withOpacity(isDark ? 0.12 : 0.09),
                         Colors.transparent,
                       ],
@@ -146,9 +143,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        (isDark
-                                ? const Color(0xFF6366F1)
-                                : AppDesign.accent)
+                        (isDark ? const Color(0xFF8B5CF6) : AppDesign.accent)
                             .withOpacity(isDark ? 0.10 : 0.07),
                         Colors.transparent,
                       ],
@@ -238,7 +233,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                         ]
                       : [
                           Colors.white,
-                          const Color(0xFFE8F4F2),
+                          const Color(0xFFFFF7ED),
                         ],
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -248,22 +243,12 @@ class _TrackingScreenState extends State<TrackingScreen>
                       : Colors.white.withOpacity(0.9),
                   width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: (isDark ? Colors.black : AppDesign.primary)
-                        .withOpacity(isDark ? 0.28 : 0.10),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.white.withOpacity(isDark ? 0.04 : 0.7),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: Icon(
-                lang.isRTL ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+                lang.isRTL
+                    ? Icons.arrow_forward_rounded
+                    : Icons.arrow_back_rounded,
                 color: isDark ? Colors.white : const Color(0xFF064E3B),
                 size: 22,
               ),
@@ -334,29 +319,10 @@ class _TrackingScreenState extends State<TrackingScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isDark
-                  ? [
-                      AppDesign.accent,
-                      AppDesign.primaryDark,
-                      const Color(0xFF1F2937)
-                    ]
-                  : [
-                      AppDesign.accent,
-                      AppDesign.primary,
-                      const Color(0xFFF59E0B)
-                    ],
+                  ? [AppDesign.accent, const Color(0xFF292524)]
+                  : [AppDesign.accent, const Color(0xFFF59E0B)],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppDesign.primary.withOpacity(0.38),
-                blurRadius: 36,
-                offset: const Offset(0, 18),
-              ),
-              BoxShadow(
-                color: const Color(0xFFF59E0B).withOpacity(isDark ? 0.14 : 0.22),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Stack(
             children: [
@@ -410,8 +376,8 @@ class _TrackingScreenState extends State<TrackingScreen>
                             value: rate,
                             strokeWidth: 8,
                             backgroundColor: Colors.white.withOpacity(0.20),
-                            valueColor:
-                                const AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.white),
                           ),
                           Center(
                             child: Text(
@@ -548,32 +514,19 @@ class _TrackingScreenState extends State<TrackingScreen>
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  const Color(0xFF142029),
-                  const Color(0xFF0F1A22),
+                  const Color(0xFF1C1917),
+                  const Color(0xFF1C1917),
                 ]
               : [
                   Colors.white,
-                  const Color(0xFFF7FAF9),
+                  const Color(0xFFFFF7ED),
                 ],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark
-              ? color.withOpacity(0.20)
-              : color.withOpacity(0.22),
+          color: isDark ? color.withOpacity(0.20) : color.withOpacity(0.22),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(isDark ? 0.16 : 0.12),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.22 : 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Stack(
         children: [
@@ -585,21 +538,9 @@ class _TrackingScreenState extends State<TrackingScreen>
             child: Container(
               height: 2,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    color.withOpacity(0),
-                    color.withOpacity(0.8),
-                    color.withOpacity(0),
-                  ],
-                ),
+                color: color.withOpacity(0.8),
                 borderRadius: BorderRadius.circular(2),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withOpacity(0.5),
-                    blurRadius: 6,
-                    spreadRadius: 1,
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
             ),
           ),
@@ -641,13 +582,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                     color: color.withOpacity(isDark ? 0.3 : 0.24),
                     width: 1.2,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withOpacity(isDark ? 0.2 : 0.14),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Icon(icon, color: color, size: 26),
               ),
@@ -671,7 +606,8 @@ class _TrackingScreenState extends State<TrackingScreen>
                       style: lang.getTextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white60 : const Color(0xFF64748B),
+                        color:
+                            isDark ? Colors.white60 : const Color(0xFF78716C),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -756,8 +692,8 @@ class _TrackingScreenState extends State<TrackingScreen>
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      const Color(0xFF142029),
-                      const Color(0xFF0F1A22),
+                      const Color(0xFF1C1917),
+                      const Color(0xFF1C1917),
                     ]
                   : [
                       Colors.white,
@@ -770,19 +706,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                   ? Colors.white.withOpacity(0.08)
                   : const Color(0xFFD1FAE5),
             ),
-            boxShadow: [
-              BoxShadow(
-                color:
-                    const Color(0xFF059669).withOpacity(isDark ? 0.10 : 0.12),
-                blurRadius: 26,
-                offset: const Offset(0, 12),
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Column(
             children: [
@@ -880,9 +804,13 @@ class _TrackingScreenState extends State<TrackingScreen>
                                 end: Alignment.bottomRight,
                                 colors: [
                                   _getStatusColor(status).withOpacity(
-                                      status == DayStatus.unknown ? 0.10 : 0.26),
+                                      status == DayStatus.unknown
+                                          ? 0.10
+                                          : 0.26),
                                   _getStatusColor(status).withOpacity(
-                                      status == DayStatus.unknown ? 0.05 : 0.14),
+                                      status == DayStatus.unknown
+                                          ? 0.05
+                                          : 0.14),
                                 ],
                               ),
                         borderRadius: BorderRadius.circular(13),
@@ -894,29 +822,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                                   : _getStatusColor(status).withOpacity(0.28)),
                           width: isToday ? 2 : 1,
                         ),
-                        boxShadow: !isFuture && status != DayStatus.unknown
-                            ? [
-                                BoxShadow(
-                                    color: _getStatusColor(status)
-                                        .withOpacity(0.28),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4)),
-                                BoxShadow(
-                                    color: _getStatusColor(status)
-                                        .withOpacity(0.12),
-                                    blurRadius: 4,
-                                    spreadRadius: 1,
-                                    offset: Offset.zero),
-                              ]
-                            : (isToday
-                                ? [
-                                    BoxShadow(
-                                        color: AppDesign.primary
-                                            .withOpacity(0.3),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 3)),
-                                  ]
-                                : null),
+                        boxShadow: AppDesign.cardShadow,
                       ),
                       child: Center(
                         child: Text(
@@ -997,7 +903,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                   ]
                 : [
                     Colors.white,
-                    const Color(0xFFE8F4F2),
+                    const Color(0xFFFFF7ED),
                   ],
           ),
           shape: BoxShape.circle,
@@ -1007,17 +913,11 @@ class _TrackingScreenState extends State<TrackingScreen>
                 : AppDesign.primary.withOpacity(0.2),
             width: 1.2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppDesign.primary.withOpacity(isDark ? 0.1 : 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Icon(
           icon,
-          color: isDark ? Colors.white : const Color(0xFF12312E),
+          color: isDark ? Colors.white : const Color(0xFF1C1917),
           size: 20,
         ),
       ),
@@ -1064,13 +964,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                 ],
               ),
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: color.withOpacity(0.5),
-                  blurRadius: 4,
-                  spreadRadius: 0.5,
-                ),
-              ],
+              boxShadow: AppDesign.cardShadow,
             ),
           ),
           const SizedBox(width: 6),
@@ -1143,158 +1037,138 @@ class _TrackingScreenState extends State<TrackingScreen>
     showDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
-      builder: (context) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? [
-                        const Color(0xFF1A2230),
-                        const Color(0xFF141826),
-                      ]
-                    : [
-                        Colors.white,
-                        const Color(0xFFF7FAF9),
-                      ],
-              ),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withOpacity(0.08)
-                    : const Color(0xFFD1FAE5),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 36,
-                  offset: const Offset(0, 18),
-                ),
-                BoxShadow(
-                  color: AppDesign.primary.withOpacity(0.12),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [
+                      const Color(0xFF292524),
+                      const Color(0xFF1C1917),
+                    ]
+                  : [
+                      Colors.white,
+                      const Color(0xFFFFF7ED),
+                    ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Date display — premium pill
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppDesign.primary.withOpacity(0.22),
-                        AppDesign.primary.withOpacity(0.10),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppDesign.primary.withOpacity(0.3),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppDesign.primary.withOpacity(0.18),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withOpacity(0.08)
+                  : const Color(0xFFD1FAE5),
+            ),
+            boxShadow: AppDesign.cardShadow,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Date display — premium pill
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppDesign.primary.withOpacity(0.22),
+                      AppDesign.primary.withOpacity(0.10),
                     ],
                   ),
-                  child: Text(
-                    '${date.day}/${date.month}/${date.year}',
-                    style: lang.getTextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppDesign.primary,
-                    ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppDesign.primary.withOpacity(0.3),
+                    width: 1.2,
                   ),
+                  boxShadow: AppDesign.cardShadow,
                 ),
-                const SizedBox(height: 20),
-                // Question
-                Text(
-                  questionText,
+                child: Text(
+                  '${date.day}/${date.month}/${date.year}',
                   style: lang.getTextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 28),
-                // Status buttons
-                _buildStatusButton(
-                  lang,
-                  isDark,
-                  date,
-                  status: DayStatus.success,
-                  label: lang.currentLanguage == AppLanguage.arabic
-                      ? 'نجاح'
-                      : lang.currentLanguage == AppLanguage.kurdish
-                          ? 'سەرکەوتن'
-                          : 'Success',
-                  icon: Icons.check_circle_rounded,
-                  color: successColor,
-                  isSelected: currentStatus == DayStatus.success,
-                ),
-                const SizedBox(height: 12),
-                _buildStatusButton(
-                  lang,
-                  isDark,
-                  date,
-                  status: DayStatus.slip,
-                  label: lang.currentLanguage == AppLanguage.arabic
-                      ? 'زلة'
-                      : lang.currentLanguage == AppLanguage.kurdish
-                          ? 'زەلە'
-                          : 'Slip',
-                  icon: Icons.warning_rounded,
-                  color: slipColor,
-                  isSelected: currentStatus == DayStatus.slip,
-                ),
-                const SizedBox(height: 12),
-                _buildStatusButton(
-                  lang,
-                  isDark,
-                  date,
-                  status: DayStatus.relapse,
-                  label: lang.currentLanguage == AppLanguage.arabic
-                      ? 'انتكاسة'
-                      : lang.currentLanguage == AppLanguage.kurdish
-                          ? 'شکست'
-                          : 'Relapse',
-                  icon: Icons.heart_broken_rounded,
-                  color: relapseColor,
-                  isSelected: currentStatus == DayStatus.relapse,
-                ),
-                const SizedBox(height: 20),
-                // Cancel button
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    lang.currentLanguage == AppLanguage.arabic
-                        ? 'إلغاء'
-                        : lang.currentLanguage == AppLanguage.kurdish
-                            ? 'پاشگەزبوونەوە'
-                            : 'Cancel',
-                    style: lang.getTextStyle(
-                      fontSize: 14,
-                      color: isDark ? Colors.white54 : Colors.black45,
-                    ),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppDesign.primary,
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 20),
+              // Question
+              Text(
+                questionText,
+                style: lang.getTextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 28),
+              // Status buttons
+              _buildStatusButton(
+                lang,
+                isDark,
+                date,
+                status: DayStatus.success,
+                label: lang.currentLanguage == AppLanguage.arabic
+                    ? 'نجاح'
+                    : lang.currentLanguage == AppLanguage.kurdish
+                        ? 'سەرکەوتن'
+                        : 'Success',
+                icon: Icons.check_circle_rounded,
+                color: successColor,
+                isSelected: currentStatus == DayStatus.success,
+              ),
+              const SizedBox(height: 12),
+              _buildStatusButton(
+                lang,
+                isDark,
+                date,
+                status: DayStatus.slip,
+                label: lang.currentLanguage == AppLanguage.arabic
+                    ? 'زلة'
+                    : lang.currentLanguage == AppLanguage.kurdish
+                        ? 'زەلە'
+                        : 'Slip',
+                icon: Icons.warning_rounded,
+                color: slipColor,
+                isSelected: currentStatus == DayStatus.slip,
+              ),
+              const SizedBox(height: 12),
+              _buildStatusButton(
+                lang,
+                isDark,
+                date,
+                status: DayStatus.relapse,
+                label: lang.currentLanguage == AppLanguage.arabic
+                    ? 'انتكاسة'
+                    : lang.currentLanguage == AppLanguage.kurdish
+                        ? 'شکست'
+                        : 'Relapse',
+                icon: Icons.heart_broken_rounded,
+                color: relapseColor,
+                isSelected: currentStatus == DayStatus.relapse,
+              ),
+              const SizedBox(height: 20),
+              // Cancel button
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  lang.currentLanguage == AppLanguage.arabic
+                      ? 'إلغاء'
+                      : lang.currentLanguage == AppLanguage.kurdish
+                          ? 'پاشگەزبوونەوە'
+                          : 'Cancel',
+                  style: lang.getTextStyle(
+                    fontSize: 14,
+                    color: isDark ? Colors.white54 : Colors.black45,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1343,27 +1217,7 @@ class _TrackingScreenState extends State<TrackingScreen>
             color: color.withOpacity(isSelected ? 1.0 : 0.45),
             width: 2,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: color.withOpacity(0.5),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                    spreadRadius: 1,
-                  ),
-                  BoxShadow(
-                    color: color.withOpacity(0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: color.withOpacity(isDark ? 0.12 : 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

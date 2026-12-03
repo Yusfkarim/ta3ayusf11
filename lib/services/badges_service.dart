@@ -76,7 +76,7 @@ class BadgesService {
           nameAr: 'القلب الشجاع',
           nameKu: 'دڵی ئازا',
           icon: Icons.favorite,
-          color: Color(0xFF0F766E),
+          color: Color(0xFFEA580C),
           level: 'intermediate',
           artwork: 'badges/brave_heart.png'),
       const AchievementBadge(
@@ -85,7 +85,7 @@ class BadgesService {
           nameAr: 'الإرادة القوية',
           nameKu: 'ویستی بەهێز',
           icon: Icons.fitness_center,
-          color: Color(0xFF0D9488),
+          color: Color(0xFFF97316),
           level: 'intermediate',
           artwork: 'badges/strong_will.png'),
       const AchievementBadge(
@@ -112,7 +112,7 @@ class BadgesService {
           nameAr: 'أسطورة المئة',
           nameKu: 'ئەفسانەی سەد ڕۆژ',
           icon: Icons.workspace_premium,
-          color: Color(0xFF3F51B5),
+          color: Color(0xFF8B5CF6),
           level: 'advanced',
           artwork: 'badges/century_legend.png'),
     ];
@@ -125,7 +125,7 @@ class BadgesService {
           nameAr: 'المقاتل النبيل',
           nameKu: 'جەنگاوەری ئازا',
           icon: Icons.nights_stay,
-          color: const Color(0xFF2196F3),
+          color: const Color(0xFFF97316),
           level: 'advanced',
           artwork: 'badges/noble_fighter.png'),
       AchievementBadge(
@@ -134,7 +134,7 @@ class BadgesService {
           nameAr: 'إرادة حديدية',
           nameKu: 'ویستی ئاسنین',
           icon: Icons.psychology,
-          color: const Color(0xFF03A9F4),
+          color: const Color(0xFFFB923C),
           level: 'advanced',
           artwork: 'badges/iron_will.png'),
       AchievementBadge(
@@ -143,7 +143,7 @@ class BadgesService {
           nameAr: 'النهوض القوي',
           nameKu: 'هەستانەوەی بەهێز',
           icon: Icons.whatshot,
-          color: const Color(0xFF14B8A6),
+          color: const Color(0xFFFB923C),
           level: 'master',
           artwork: 'badges/rising_strong.png'),
       AchievementBadge(
@@ -152,7 +152,7 @@ class BadgesService {
           nameAr: 'مئتان يوم',
           nameKu: 'دوو سەد ڕۆژ',
           icon: Icons.star_border,
-          color: const Color(0xFF009688),
+          color: const Color(0xFFF97316),
           level: 'master',
           artwork: 'badges/double_century.png'),
       AchievementBadge(
@@ -215,7 +215,7 @@ class BadgesService {
           nameAr: 'ملك المحاربين',
           nameKu: 'پاشای جەنگاوەران',
           icon: Icons.home_work,
-          color: const Color(0xFF0F766E),
+          color: const Color(0xFFEA580C),
           level: 'legend',
           artwork: 'badges/warrior_king.png'),
       AchievementBadge(
@@ -224,7 +224,7 @@ class BadgesService {
           nameAr: 'أسطوري',
           nameKu: 'ئەفسانەیی',
           icon: Icons.auto_awesome,
-          color: const Color(0xFF0D9488),
+          color: const Color(0xFFF97316),
           level: 'legend',
           artwork: 'badges/legendary.png'),
       AchievementBadge(
@@ -251,7 +251,7 @@ class BadgesService {
           nameAr: 'الشعلة الأبدية',
           nameKu: 'گڕی هەتاهەتایی',
           icon: Icons.local_fire_department,
-          color: const Color(0xFF3F51B5),
+          color: const Color(0xFF8B5CF6),
           level: 'legend',
           artwork: 'badges/eternal_flame.png'),
       AchievementBadge(
@@ -260,7 +260,7 @@ class BadgesService {
           nameAr: 'نصف الألف',
           nameKu: 'نیوە هەزار',
           icon: Icons.star,
-          color: const Color(0xFF2196F3),
+          color: const Color(0xFFF97316),
           level: 'legend',
           artwork: 'badges/half_millennium.png'),
       AchievementBadge(
@@ -269,7 +269,7 @@ class BadgesService {
           nameAr: 'الطريق القويم',
           nameKu: 'ڕێگای ڕاست',
           icon: Icons.alt_route,
-          color: const Color(0xFF14B8A6),
+          color: const Color(0xFFFB923C),
           level: 'legend',
           artwork: 'badges/straight_path.png'),
       AchievementBadge(
@@ -278,7 +278,7 @@ class BadgesService {
           nameAr: 'القلب المبارك',
           nameKu: 'دڵی پیرۆز',
           icon: Icons.all_inclusive,
-          color: const Color(0xFF009688),
+          color: const Color(0xFFF97316),
           level: 'legend',
           artwork: 'badges/blessed_heart.png'),
       AchievementBadge(
@@ -369,9 +369,9 @@ class BadgesService {
   static Color _getColorForDays(int days) {
     if (days >= 1000) return const Color(0xFFFFD700); // Gold
     if (days >= 750) return const Color(0xFFE040FB); // Purple
-    if (days >= 500) return const Color(0xFF14B8A6); // Cyan
-    if (days >= 300) return const Color(0xFF2196F3); // Blue
-    return const Color(0xFF3F51B5); // Indigo
+    if (days >= 500) return const Color(0xFFFB923C); // Cyan
+    if (days >= 300) return const Color(0xFFF97316); // Blue
+    return const Color(0xFF8B5CF6); // Indigo
   }
 
   static String _getLevelForDays(int days) {

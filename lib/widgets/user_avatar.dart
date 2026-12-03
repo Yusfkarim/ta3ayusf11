@@ -35,11 +35,13 @@ class UserAvatar extends StatelessWidget {
       future: FirebaseFirestore.instance.collection('users').doc(userId).get(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-           return _buildInitials(); // Show initials while loading to prevent flickering
+          return _buildInitials(); // Show initials while loading to prevent flickering
         }
 
         String? fetchedUrl;
-        if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+        if (snapshot.hasData &&
+            snapshot.data != null &&
+            snapshot.data!.exists) {
           final data = snapshot.data!.data() as Map<String, dynamic>?;
           fetchedUrl = data?['photoURL'] ?? data?['photoUrl'];
         }
@@ -69,7 +71,7 @@ class UserAvatar extends StatelessWidget {
   }
 
   Widget _buildInitials() {
-    final bgColor = backgroundColor ?? const Color(0xFF0D9488);
+    final bgColor = backgroundColor ?? const Color(0xFFF97316);
     final txtColor = textColor ?? (useGradient ? Colors.white : bgColor);
 
     return Container(
@@ -78,9 +80,10 @@ class UserAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: useGradient ? null : bgColor.withOpacity(0.2),
-        gradient: useGradient 
-           ? const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF14B8A6)])
-           : null,
+        gradient: useGradient
+            ? const LinearGradient(
+                colors: [Color(0xFFF97316), Color(0xFFFB923C)])
+            : null,
       ),
       child: Center(
         child: Text(

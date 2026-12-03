@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -351,7 +352,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       case 3:
         return const Color(0xFFCD7F32); // Bronze
       default:
-        return const Color(0xFF4facfe);
+        return const Color(0xFFFB923C);
     }
   }
 
@@ -413,11 +414,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF292524) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.edit, color: const Color(0xFF4facfe)),
+            Icon(Icons.edit, color: const Color(0xFFFB923C)),
             const SizedBox(width: 8),
             Text(
               lang.currentLanguage == AppLanguage.kurdish
@@ -466,10 +467,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      const BorderSide(color: Color(0xFF4facfe), width: 2),
+                      const BorderSide(color: Color(0xFFFB923C), width: 2),
                 ),
                 prefixIcon:
-                    Icon(Icons.calendar_today, color: const Color(0xFF4facfe)),
+                    Icon(Icons.calendar_today, color: const Color(0xFFFB923C)),
               ),
             ),
           ],
@@ -495,7 +496,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4facfe),
+              backgroundColor: const Color(0xFFFB923C),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
             ),
@@ -548,7 +549,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
         maxChildSize: 0.95,
         builder: (context, scrollController) => Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0a1628) : Colors.white,
+            color: isDark ? const Color(0xFF1C1917) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
@@ -575,14 +576,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(colors: [
-                              highestBadge?.color ?? const Color(0xFF4facfe),
-                              const Color(0xFF00f2fe)
+                              highestBadge?.color ?? const Color(0xFFFB923C),
+                              const Color(0xFFF97316)
                             ]),
                           ),
                           child: CircleAvatar(
                             radius: 50,
                             backgroundColor:
-                                isDark ? const Color(0xFF1a2a4a) : Colors.white,
+                                isDark ? const Color(0xFF292524) : Colors.white,
                             backgroundImage: user['photoURL'] != null &&
                                     user['photoURL'].toString().isNotEmpty
                                 ? NetworkImage(user['photoURL'])
@@ -592,7 +593,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                 ? Icon(Icons.person,
                                     size: 50,
                                     color: highestBadge?.color ??
-                                        const Color(0xFF4facfe))
+                                        const Color(0xFFFB923C))
                                 : null,
                           ),
                         ),
@@ -607,7 +608,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: isDark
-                                      ? const Color(0xFF0a1628)
+                                      ? const Color(0xFF1C1917)
                                       : Colors.white,
                                   width: 2,
                                 ),
@@ -635,11 +636,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                               child: Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF4facfe),
+                                  color: const Color(0xFFFB923C),
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                       color: isDark
-                                          ? const Color(0xFF0a1628)
+                                          ? const Color(0xFF1C1917)
                                           : Colors.white,
                                       width: 2),
                                 ),
@@ -662,7 +663,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                           horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                              colors: [Color(0xFF4facfe), Color(0xFF00f2fe)]),
+                              colors: [Color(0xFFFB923C), Color(0xFFF97316)]),
                           borderRadius: BorderRadius.circular(20)),
                       child: Text(_getDaysLabel(totalDays, lang),
                           style: lang.getTextStyle(
@@ -835,11 +836,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF292524) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.camera_alt, color: Color(0xFF4facfe)),
+            const Icon(Icons.camera_alt, color: Color(0xFFFB923C)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -888,9 +889,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      const BorderSide(color: Color(0xFF4facfe), width: 2),
+                      const BorderSide(color: Color(0xFFFB923C), width: 2),
                 ),
-                prefixIcon: const Icon(Icons.link, color: Color(0xFF4facfe)),
+                prefixIcon: const Icon(Icons.link, color: Color(0xFFFB923C)),
               ),
             ),
           ],
@@ -940,7 +941,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4facfe),
+              backgroundColor: const Color(0xFFFB923C),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
             ),
@@ -968,7 +969,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       textDirection: lang.textDirection,
       child: Scaffold(
         backgroundColor:
-            isDark ? const Color(0xFF0a1628) : const Color(0xFFf5f5f5),
+            isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
         bottomNavigationBar: _buildBottomRankBar(lang, isDark),
         body: CustomScrollView(
           controller: _scrollController,
@@ -1023,7 +1024,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: const BoxDecoration(
-                    color: const Color(0xFF0F766E),
+                    color: const Color(0xFFEA580C),
                   ),
                   child: Stack(
                     children: [
@@ -1038,13 +1039,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                               decoration: BoxDecoration(
                                 color: Colors.white.withOpacity(0.2),
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 20,
-                                    spreadRadius: 5,
-                                  ),
-                                ],
+                                boxShadow: AppDesign.cardShadow,
                               ),
                               child: const Icon(Icons.emoji_events,
                                   color: Colors.white, size: 32),
@@ -1088,15 +1083,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFF0D9488)
+                                const Color(0xFFF97316)
                                     .withOpacity(isDark ? 0.3 : 0.15),
-                                const Color(0xFF0F766E)
+                                const Color(0xFFEA580C)
                                     .withOpacity(isDark ? 0.2 : 0.08),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: const Color(0xFF0D9488).withOpacity(0.3),
+                              color: const Color(0xFFF97316).withOpacity(0.3),
                             ),
                           ),
                           child: Row(
@@ -1105,11 +1100,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color:
-                                      const Color(0xFF0D9488).withOpacity(0.2),
+                                      const Color(0xFFF97316).withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(Icons.people,
-                                    color: Color(0xFF0D9488), size: 22),
+                                    color: Color(0xFFF97316), size: 22),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -1157,15 +1152,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFF00b894)
+                                const Color(0xFF10B981)
                                     .withOpacity(isDark ? 0.3 : 0.15),
-                                const Color(0xFF00cec9)
+                                const Color(0xFFFB923C)
                                     .withOpacity(isDark ? 0.2 : 0.08),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: const Color(0xFF00b894).withOpacity(0.3),
+                              color: const Color(0xFF10B981).withOpacity(0.3),
                             ),
                           ),
                           child: Row(
@@ -1174,11 +1169,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color:
-                                      const Color(0xFF00b894).withOpacity(0.2),
+                                      const Color(0xFF10B981).withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(Icons.play_circle_filled,
-                                    color: Color(0xFF00b894), size: 22),
+                                    color: Color(0xFF10B981), size: 22),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -1237,7 +1232,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                   controller: _tabController,
                   indicator: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                      colors: [Color(0xFFF97316), Color(0xFFEA580C)],
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1308,7 +1303,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             if (_isLoading)
               const SliverFillRemaining(
                 child: Center(
-                    child: CircularProgressIndicator(color: Color(0xFF4facfe))),
+                    child: CircularProgressIndicator(color: Color(0xFFFB923C))),
               )
             else if (_leaderboard.isEmpty)
               SliverFillRemaining(
@@ -1377,18 +1372,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                     end: Alignment.centerRight,
                                     colors: [
                                       rankColor.withOpacity(0.2),
-                                      rankColor.withOpacity(0.08),
                                       isDark
-                                          ? const Color(0xFF1a2a4a)
+                                          ? const Color(0xFF292524)
                                           : Colors.white,
                                     ],
-                                    stops: const [0.0, 0.3, 1.0],
                                   )
                                 : null,
                             color: isTopThree
                                 ? null
                                 : (isDark
-                                    ? const Color(0xFF1a2a4a)
+                                    ? const Color(0xFF292524)
                                     : Colors.white),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
@@ -1399,20 +1392,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                       : Colors.grey.withOpacity(0.15)),
                               width: isTopThree ? 2.5 : 1,
                             ),
-                            boxShadow: [
-                              if (isTopThree)
-                                BoxShadow(
-                                    color: rankColor.withOpacity(0.35),
-                                    blurRadius: 20,
-                                    spreadRadius: 0,
-                                    offset: const Offset(0, 6))
-                              else
-                                BoxShadow(
-                                    color: Colors.black
-                                        .withOpacity(isDark ? 0.3 : 0.08),
-                                    blurRadius: 15,
-                                    offset: const Offset(0, 4)),
-                            ],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                           child: Row(
                             children: [
@@ -1430,20 +1410,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                             rankColor
                                           ]
                                         : [
-                                            const Color(0xFF4facfe),
-                                            const Color(0xFF00f2fe)
+                                            const Color(0xFFFB923C),
+                                            const Color(0xFFF97316)
                                           ],
                                   ),
                                   borderRadius: BorderRadius.circular(16),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: (isTopThree
-                                                ? rankColor
-                                                : const Color(0xFF4facfe))
-                                            .withOpacity(0.5),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4)),
-                                  ],
+                                  boxShadow: AppDesign.cardShadow,
                                 ),
                                 child: Center(
                                   child: isTopThree
@@ -1467,18 +1439,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                   shape: BoxShape.circle,
                                   gradient: LinearGradient(colors: [
                                     rankColor,
-                                    const Color(0xFF4facfe)
+                                    const Color(0xFFFB923C)
                                   ]),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: rankColor.withOpacity(0.3),
-                                        blurRadius: 8)
-                                  ],
+                                  boxShadow: AppDesign.cardShadow,
                                 ),
                                 child: CircleAvatar(
                                   radius: 26,
                                   backgroundColor: isDark
-                                      ? const Color(0xFF1a2a4a)
+                                      ? const Color(0xFF292524)
                                       : Colors.white,
                                   backgroundImage: user['photoURL'] != null &&
                                           user['photoURL'].toString().isNotEmpty
@@ -1543,7 +1511,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               colors: [
-                                                const Color(0xFF14B8A6)
+                                                const Color(0xFFFB923C)
                                                     .withOpacity(0.25),
                                                 const Color(0xFF26A69A)
                                                     .withOpacity(0.25),
@@ -1552,7 +1520,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                             borderRadius:
                                                 BorderRadius.circular(6),
                                             border: Border.all(
-                                              color: const Color(0xFF14B8A6)
+                                              color: const Color(0xFFFB923C)
                                                   .withOpacity(0.4),
                                               width: 1,
                                             ),
@@ -1564,7 +1532,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                                               fontWeight: FontWeight.bold,
                                               color: isDark
                                                   ? const Color(0xFF4DD0E1)
-                                                  : const Color(0xFF00838F),
+                                                  : const Color(0xFFF97316),
                                             ),
                                           ),
                                         ),
@@ -1639,14 +1607,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
-            ),
-          ],
+          color: isDark ? const Color(0xFF292524) : Colors.white,
+          boxShadow: AppDesign.cardShadow,
         ),
         child: SafeArea(
           child: Row(
@@ -1689,7 +1651,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                    colors: [Color(0xFFF97316), Color(0xFFEA580C)],
                   ),
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -1724,16 +1686,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
         gradient: LinearGradient(
           colors: [
             rankColor.withOpacity(isDark ? 0.3 : 0.15),
-            isDark ? const Color(0xFF1a2a4a) : Colors.white,
+            isDark ? const Color(0xFF292524) : Colors.white,
           ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: SafeArea(
         child: Row(
@@ -1747,13 +1703,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                   colors: [rankColor, rankColor.withOpacity(0.7)],
                 ),
                 borderRadius: BorderRadius.circular(15),
-                boxShadow: [
-                  BoxShadow(
-                    color: rankColor.withOpacity(0.4),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: Text(
                 '#$rank',

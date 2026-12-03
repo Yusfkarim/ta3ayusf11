@@ -59,9 +59,10 @@ class _WebViewScreenState extends State<WebViewScreen> {
           ..style.border = 'none'
           ..style.width = '100%'
           ..style.height = '100%'
-          ..allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; camera; microphone'
+          ..allow =
+              'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; camera; microphone'
           ..allowFullscreen = true;
-        
+
         iframe.onLoad.listen((_) {
           if (mounted) {
             setState(() {
@@ -69,11 +70,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
             });
           }
         });
-        
+
         return iframe;
       },
     );
-    
+
     // Set loading to false after a timeout as backup
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted && _isLoading) {
@@ -92,13 +93,15 @@ class _WebViewScreenState extends State<WebViewScreen> {
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF292524) : Colors.white,
         appBar: AppBar(
-          backgroundColor: isDark ? const Color(0xFF0a1628) : Colors.white,
+          backgroundColor: isDark ? const Color(0xFF1C1917) : Colors.white,
           elevation: 0,
           leading: IconButton(
             icon: Icon(
-              lang.isRTL ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+              lang.isRTL
+                  ? Icons.arrow_forward_rounded
+                  : Icons.arrow_back_rounded,
               color: isDark ? Colors.white : Colors.black87,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -117,7 +120,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
                   child: LinearProgressIndicator(
                     backgroundColor: isDark ? Colors.white10 : Colors.grey[200],
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      isDark ? const Color(0xFF4facfe) : const Color(0xFF14B8A6),
+                      isDark
+                          ? const Color(0xFFFB923C)
+                          : const Color(0xFFFB923C),
                     ),
                   ),
                 )
@@ -156,7 +161,13 @@ class _WebViewScreenState extends State<WebViewScreen> {
         ),
         shouldOverrideUrlLoading: (controller, navigationAction) async {
           var uri = navigationAction.request.url;
-          if (uri != null && uri.scheme != "http" && uri.scheme != "https" && uri.scheme != "about" && uri.scheme != "data" && uri.scheme != "blob" && uri.scheme != "javascript") {
+          if (uri != null &&
+              uri.scheme != "http" &&
+              uri.scheme != "https" &&
+              uri.scheme != "about" &&
+              uri.scheme != "data" &&
+              uri.scheme != "blob" &&
+              uri.scheme != "javascript") {
             // If the scheme is unknown (like tg: or whatsapp:), try to launch it externally
             if (await canLaunchUrl(uri)) {
               await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -168,7 +179,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
         onPermissionRequest: (controller, request) async {
           // Handle permission requests from web pages (e.g., Telegram live streams)
           final resources = <PermissionResourceType>[];
-          
+
           for (final resource in request.resources) {
             if (resource == PermissionResourceType.MICROPHONE) {
               final status = await Permission.microphone.request();
@@ -185,14 +196,14 @@ class _WebViewScreenState extends State<WebViewScreen> {
               resources.add(resource);
             }
           }
-          
+
           if (resources.isNotEmpty) {
             return PermissionResponse(
               resources: resources,
               action: PermissionResponseAction.GRANT,
             );
           }
-          
+
           return PermissionResponse(
             resources: request.resources,
             action: PermissionResponseAction.DENY,
@@ -206,7 +217,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
         },
         onLoadStop: (controller, url) async {
           if (mounted) setState(() => _isLoading = false);
-          
+
           // Inject script to hide Lovable and Manus badges/branding
           await controller.evaluateJavascript(source: """
             (function() {
@@ -240,11 +251,41 @@ class _WebViewScreenState extends State<WebViewScreen> {
               };
               removeBadges();
               setInterval(removeBadges, 1000);
+
+              // Hide the floating side toolbar (menu / listen / notifications /
+              // dark-mode) that embedded sites render fixed to the right edge
+              // over the content. Same pattern as removeBadges above: runs on
+              // every WebView page because the toolbar can appear on any
+              // embedded site. Only matches narrow, tall, right-edge fixed
+              // containers with 3+ buttons and no inputs, so the site's own
+              // chat input bar, top bars and single round buttons are left alone.
+              var hideFloatingToolbar = function() {
+                var known = document.querySelectorAll('[class*=floating-toolbar], [class*=FloatingToolbar], [class*=quick-actions], [id*=floating-toolbar]');
+                known.forEach(function(el) { el.style.setProperty('display', 'none', 'important'); });
+                var all = document.querySelectorAll('body *');
+                for (var i = 0; i < all.length; i++) {
+                  var el = all[i];
+                  if (el.querySelector('input, textarea, select')) continue;
+                  var s = window.getComputedStyle(el);
+                  if (s.position !== 'fixed') continue;
+                  var r = el.getBoundingClientRect();
+                  if (r.width > 90 || r.height < 100) continue;
+                  if (r.right < window.innerWidth - 24) continue;
+                  if (r.top < 40) continue;
+                  var btns = el.querySelectorAll('button, a, [role=button]');
+                  if (btns.length < 3) continue;
+                  el.style.setProperty('display', 'none', 'important');
+                }
+              };
+              hideFloatingToolbar();
+              setInterval(hideFloatingToolbar, 1000);
             })();
           """);
 
           // Inject script to hide telegram search button if user is on telegram
-          if (url != null && (url.toString().contains('telegram.org') || url.toString().contains('t.me'))) {
+          if (url != null &&
+              (url.toString().contains('telegram.org') ||
+                  url.toString().contains('t.me'))) {
             await controller.evaluateJavascript(source: """
               var style = document.createElement('style');
               style.innerHTML = '.input-search, .search-input, .SearchInput, .chatlist-top .search, .header-search, .Header-search, button[title="Search"], div[title="Search"], .tgico-search, .input-wrapper input[placeholder="Search"], #search-input { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; position: absolute !important; }';
@@ -299,9 +340,15 @@ class _WebViewScreenState extends State<WebViewScreen> {
                             useShouldOverrideUrlLoading: true,
                             mediaPlaybackRequiresUserGesture: false,
                           ),
-                          shouldOverrideUrlLoading: (controller, navigationAction) async {
+                          shouldOverrideUrlLoading:
+                              (controller, navigationAction) async {
                             var uri = navigationAction.request.url;
-                            if (uri != null && uri.scheme != "http" && uri.scheme != "https" && uri.scheme != "about" && uri.scheme != "data" && uri.scheme != "blob") {
+                            if (uri != null &&
+                                uri.scheme != "http" &&
+                                uri.scheme != "https" &&
+                                uri.scheme != "about" &&
+                                uri.scheme != "data" &&
+                                uri.scheme != "blob") {
                               return NavigationActionPolicy.CANCEL;
                             }
                             return NavigationActionPolicy.ALLOW;

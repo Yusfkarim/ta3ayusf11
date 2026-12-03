@@ -17,7 +17,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
   final _postsService = PostsService();
   final _postController = TextEditingController();
   final _scrollController = ScrollController();
-  
+
   bool _isAdmin = false;
   bool _isBlocked = false;
   bool _isLoading = false;
@@ -36,9 +36,11 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     if (_scrollController.hasClients) {
       final maxScroll = _scrollController.position.maxScrollExtent;
       final currentScroll = _scrollController.offset;
-      
+
       // Load more when reaching near the bottom (200px threshold)
-      if (currentScroll >= maxScroll - 200 && !_isLoadingMore && _totalPostsCount >= _currentLimit) {
+      if (currentScroll >= maxScroll - 200 &&
+          !_isLoadingMore &&
+          _totalPostsCount >= _currentLimit) {
         _loadMorePosts();
       }
     }
@@ -50,7 +52,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
       _isLoadingMore = true;
       _currentLimit += 10;
     });
-    
+
     // We don't need to manually fetch as the StreamBuilder uses _currentLimit
     // but we need a small delay to prevent multiple triggers
     Future.delayed(const Duration(seconds: 1), () {
@@ -80,7 +82,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     if (content.isEmpty) return;
 
     _postController.clear();
-    
+
     _postsService.createPost(content).then((success) {
       if (success && mounted) {
         // Scroll to top to see the new post
@@ -101,13 +103,14 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+        backgroundColor:
+            isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
         appBar: _buildAppBar(lang, isDark),
         body: Column(
           children: [
             // Blocked banner
             if (_isBlocked) _buildBlockedBanner(lang, isDark),
-            
+
             // Posts list
             Expanded(
               child: StreamBuilder<List<CommunityPost>>(
@@ -126,7 +129,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
 
                   return ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 120),
+                    padding: const EdgeInsets.only(
+                        left: 16, right: 16, top: 16, bottom: 120),
                     itemCount: posts.length + (_isLoadingMore ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index == posts.length) {
@@ -143,7 +147,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                 },
               ),
             ),
-            
+
             // Create post input (if not blocked)
             if (!_isBlocked) _buildCreatePostSection(lang, isDark),
           ],
@@ -157,7 +161,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
       backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
       elevation: 0,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new, color: isDark ? Colors.white : Colors.black87),
+        icon: Icon(Icons.arrow_back_ios_new,
+            color: isDark ? Colors.white : Colors.black87),
         onPressed: () => Navigator.pop(context),
       ),
       title: Row(
@@ -165,10 +170,12 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF14B8A6)]),
+              gradient: const LinearGradient(
+                  colors: [Color(0xFFF97316), Color(0xFFFB923C)]),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.article_rounded, color: Colors.white, size: 20),
+            child: const Icon(Icons.article_rounded,
+                color: Colors.white, size: 20),
           ),
           const SizedBox(width: 12),
           Text(
@@ -181,46 +188,45 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
           ),
         ],
       ),
-      actions: _isAdmin ? [
-        // Admin panel button
-        GestureDetector(
-          onTap: () => _showBlockedUsersPanel(lang, isDark),
-          child: Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF14B8A6)]),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0D9488).withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.admin_panel_settings, color: Colors.white, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  lang.currentLanguage == AppLanguage.arabic 
-                      ? 'لوحة التحكم'
-                      : lang.currentLanguage == AppLanguage.kurdish 
-                          ? 'لوحەی کۆنترۆڵ' 
-                          : 'Admin',
-                  style: lang.getTextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+      actions: _isAdmin
+          ? [
+              // Admin panel button
+              GestureDetector(
+                onTap: () => _showBlockedUsersPanel(lang, isDark),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                        colors: [Color(0xFFF97316), Color(0xFFFB923C)]),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: AppDesign.cardShadow,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.admin_panel_settings,
+                          color: Colors.white, size: 18),
+                      const SizedBox(width: 6),
+                      Text(
+                        lang.currentLanguage == AppLanguage.arabic
+                            ? 'لوحة التحكم'
+                            : lang.currentLanguage == AppLanguage.kurdish
+                                ? 'لوحەی کۆنترۆڵ'
+                                : 'Admin',
+                        style: lang.getTextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ] : null,
+              ),
+            ]
+          : null,
     );
   }
 
@@ -279,18 +285,10 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         decoration: BoxDecoration(
           color: isDark ? AppDesign.darkSurface : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: post.isPinned 
+          border: post.isPinned
               ? Border.all(color: const Color(0xFFFFD700), width: 2)
               : null,
-          boxShadow: [
-            BoxShadow(
-              color: isDark 
-                  ? Colors.black.withOpacity(0.3)
-                  : Colors.black.withOpacity(0.08),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
-            ),
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,7 +347,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                   // Pin indicator
                   if (post.isPinned)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFD700).withOpacity(0.2),
                         borderRadius: BorderRadius.circular(8),
@@ -357,11 +356,13 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.push_pin, size: 14, color: Color(0xFFFFD700)),
+                          const Icon(Icons.push_pin,
+                              size: 14, color: Color(0xFFFFD700)),
                           const SizedBox(width: 4),
                           Text(
                             _getPinnedText(lang),
-                            style: lang.getTextStyle(fontSize: 11, color: const Color(0xFFFFD700)),
+                            style: lang.getTextStyle(
+                                fontSize: 11, color: const Color(0xFFFFD700)),
                           ),
                         ],
                       ),
@@ -377,7 +378,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                 style: lang.getTextStyle(
                   fontSize: 15,
                   height: 1.5,
-                  color: isDark ? Colors.white.withOpacity(0.9) : Colors.black87,
+                  color:
+                      isDark ? Colors.white.withOpacity(0.9) : Colors.black87,
                 ),
               ),
             ),
@@ -389,19 +391,20 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                   GestureDetector(
                     onTap: () {
                       _postsService.likePost(post.id).catchError((e) {
-                         if (mounted) {
-                           ScaffoldMessenger.of(context).showSnackBar(
-                             SnackBar(content: Text('Error liking post: $e')),
-                           );
-                         }
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Error liking post: $e')),
+                          );
+                        }
                       });
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: _postsService.hasUserLiked(post)
                             ? Colors.red.withOpacity(0.2)
-                            : (isDark 
+                            : (isDark
                                 ? Colors.white.withOpacity(0.1)
                                 : Colors.grey.shade100),
                         borderRadius: BorderRadius.circular(20),
@@ -413,12 +416,12 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            _postsService.hasUserLiked(post) 
-                                ? Icons.favorite 
+                            _postsService.hasUserLiked(post)
+                                ? Icons.favorite
                                 : Icons.favorite_border,
                             size: 18,
-                            color: _postsService.hasUserLiked(post) 
-                                ? Colors.red 
+                            color: _postsService.hasUserLiked(post)
+                                ? Colors.red
                                 : (isDark ? Colors.white38 : Colors.grey),
                           ),
                           const SizedBox(width: 6),
@@ -427,8 +430,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                             style: lang.getTextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: _postsService.hasUserLiked(post) 
-                                  ? Colors.red 
+                              color: _postsService.hasUserLiked(post)
+                                  ? Colors.red
                                   : (isDark ? Colors.white70 : Colors.black54),
                             ),
                           ),
@@ -451,18 +454,13 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
       builder: (context, snapshot) {
         final remaining = snapshot.data ?? 5;
         final canPost = remaining > 0;
-        
+
         return Container(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.of(context).padding.bottom + 12),
+          padding: EdgeInsets.fromLTRB(
+              16, 8, 16, MediaQuery.of(context).padding.bottom + 12),
           decoration: BoxDecoration(
             color: isDark ? AppDesign.darkSurface : Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                offset: const Offset(0, -5),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -470,21 +468,31 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
               // Remaining posts counter - Beautiful badge
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  gradient: canPost 
+                  gradient: canPost
                       ? LinearGradient(
-                          colors: isDark 
-                              ? [const Color(0xFF0D9488).withOpacity(0.2), const Color(0xFF14B8A6).withOpacity(0.2)]
-                              : [const Color(0xFF0D9488).withOpacity(0.15), const Color(0xFF14B8A6).withOpacity(0.15)],
+                          colors: isDark
+                              ? [
+                                  const Color(0xFFF97316).withOpacity(0.2),
+                                  const Color(0xFFFB923C).withOpacity(0.2)
+                                ]
+                              : [
+                                  const Color(0xFFF97316).withOpacity(0.15),
+                                  const Color(0xFFFB923C).withOpacity(0.15)
+                                ],
                         )
                       : LinearGradient(
-                          colors: [Colors.red.withOpacity(0.2), Colors.orange.withOpacity(0.2)],
+                          colors: [
+                            Colors.red.withOpacity(0.2),
+                            Colors.orange.withOpacity(0.2)
+                          ],
                         ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: canPost 
-                        ? const Color(0xFF0D9488).withOpacity(0.4)
+                    color: canPost
+                        ? const Color(0xFFF97316).withOpacity(0.4)
                         : Colors.red.withOpacity(0.5),
                     width: 1,
                   ),
@@ -495,17 +503,15 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                     Icon(
                       remaining >= 999 ? Icons.all_inclusive : Icons.edit_note,
                       size: 18,
-                      color: canPost 
-                          ? const Color(0xFF0D9488)
-                          : Colors.red,
+                      color: canPost ? const Color(0xFFF97316) : Colors.red,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       _getRemainingText(lang, remaining),
                       style: lang.getTextStyle(
                         fontSize: 13,
-                        color: canPost 
-                            ? (isDark ? Colors.white : const Color(0xFF0D9488))
+                        color: canPost
+                            ? (isDark ? Colors.white : const Color(0xFFF97316))
                             : Colors.red,
                         fontWeight: FontWeight.w600,
                       ),
@@ -526,24 +532,27 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                       decoration: InputDecoration(
-                        hintText: canPost 
+                        hintText: canPost
                             ? _getHintText(lang)
                             : _getLimitReachedText(lang),
                         hintStyle: lang.getTextStyle(
                           fontSize: 14,
-                          color: canPost 
+                          color: canPost
                               ? (isDark ? Colors.white38 : Colors.grey)
                               : Colors.red.withOpacity(0.7),
                         ),
                         filled: true,
-                        fillColor: isDark 
+                        fillColor: isDark
                             ? Colors.white.withOpacity(canPost ? 0.1 : 0.05)
-                            : (canPost ? Colors.grey.shade100 : Colors.red.shade50),
+                            : (canPost
+                                ? Colors.grey.shade100
+                                : Colors.red.shade50),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
                           borderSide: BorderSide.none,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                       ),
                     ),
                   ),
@@ -554,21 +563,18 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        gradient: canPost 
+                        gradient: canPost
                             ? const LinearGradient(
-                                colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                                colors: [Color(0xFFF97316), Color(0xFFFB923C)],
                               )
                             : LinearGradient(
-                                colors: [Colors.grey.shade400, Colors.grey.shade500],
+                                colors: [
+                                  Colors.grey.shade400,
+                                  Colors.grey.shade500
+                                ],
                               ),
                         shape: BoxShape.circle,
-                        boxShadow: canPost ? [
-                          BoxShadow(
-                            color: const Color(0xFF0D9488).withOpacity(0.4),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ] : null,
+                        boxShadow: AppDesign.cardShadow,
                       ),
                       child: _isLoading
                           ? const Padding(
@@ -645,7 +651,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
             _buildOptionItem(
               icon: Icons.edit,
               title: _getEditText(lang),
-              color: Colors.blue,
+              color: AppDesign.primary,
               isDark: isDark,
               lang: lang,
               onTap: () {
@@ -672,8 +678,10 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
               lang: lang,
               onTap: () {
                 Navigator.pop(context);
-                _postsService.blockUser(post.authorId, post.authorName).then((_) {
-                   if (mounted) {
+                _postsService
+                    .blockUser(post.authorId, post.authorName)
+                    .then((_) {
+                  if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(_getUserBlockedMessage(lang))),
                     );
@@ -716,7 +724,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     );
   }
 
-  void _showAddLikesDialog(CommunityPost post, LanguageService lang, bool isDark) {
+  void _showAddLikesDialog(
+      CommunityPost post, LanguageService lang, bool isDark) {
     final controller = TextEditingController(text: '1');
     showDialog(
       context: context,
@@ -733,12 +742,15 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
-          style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
           decoration: InputDecoration(
             hintText: _getLikesHintText(lang),
-            hintStyle: lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey),
+            hintStyle:
+                lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey),
             filled: true,
-            fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade100,
+            fillColor:
+                isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade100,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -748,7 +760,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(_getCancelText(lang), style: lang.getTextStyle(color: Colors.grey)),
+            child: Text(_getCancelText(lang),
+                style: lang.getTextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -759,10 +772,12 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0D9488),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              backgroundColor: const Color(0xFFF97316),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text(_getAddText(lang), style: lang.getTextStyle(color: Colors.white)),
+            child: Text(_getAddText(lang),
+                style: lang.getTextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -786,10 +801,12 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         content: TextField(
           controller: controller,
           maxLines: 5,
-          style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
           decoration: InputDecoration(
             filled: true,
-            fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade100,
+            fillColor:
+                isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade100,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -799,7 +816,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(_getCancelText(lang), style: lang.getTextStyle(color: Colors.grey)),
+            child: Text(_getCancelText(lang),
+                style: lang.getTextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -810,17 +828,20 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0D9488),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              backgroundColor: const Color(0xFFF97316),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text(_getSaveText(lang), style: lang.getTextStyle(color: Colors.white)),
+            child: Text(_getSaveText(lang),
+                style: lang.getTextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
   }
 
-  void _showDeleteConfirmation(CommunityPost post, LanguageService lang, bool isDark) {
+  void _showDeleteConfirmation(
+      CommunityPost post, LanguageService lang, bool isDark) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -835,12 +856,14 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         ),
         content: Text(
           _getDeleteConfirmText(lang),
-          style: lang.getTextStyle(color: isDark ? Colors.white70 : Colors.black54),
+          style: lang.getTextStyle(
+              color: isDark ? Colors.white70 : Colors.black54),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(_getCancelText(lang), style: lang.getTextStyle(color: Colors.grey)),
+            child: Text(_getCancelText(lang),
+                style: lang.getTextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -849,9 +872,11 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text(_getDeleteText(lang), style: lang.getTextStyle(color: Colors.white)),
+            child: Text(_getDeleteText(lang),
+                style: lang.getTextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -869,7 +894,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
         maxChildSize: 0.9,
         builder: (context, scrollController) => Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0a1628) : Colors.white,
+            color: isDark ? const Color(0xFF1C1917) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
@@ -916,7 +941,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                               content: Text(
                                 lang.currentLanguage == AppLanguage.arabic
                                     ? 'تم حذف $count منشورات'
-                                    : lang.currentLanguage == AppLanguage.kurdish
+                                    : lang.currentLanguage ==
+                                            AppLanguage.kurdish
                                         ? '$count پۆست سڕایەوە'
                                         : 'Deleted $count posts',
                               ),
@@ -925,16 +951,19 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                         }
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.red.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.red.withOpacity(0.5)),
+                          border:
+                              Border.all(color: Colors.red.withOpacity(0.5)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.delete_sweep, color: Colors.red, size: 18),
+                            const Icon(Icons.delete_sweep,
+                                color: Colors.red, size: 18),
                             const SizedBox(width: 6),
                             Text(
                               lang.currentLanguage == AppLanguage.arabic
@@ -967,7 +996,9 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                             Icon(
                               Icons.check_circle_outline,
                               size: 60,
-                              color: isDark ? Colors.white24 : Colors.grey.shade300,
+                              color: isDark
+                                  ? Colors.white24
+                                  : Colors.grey.shade300,
                             ),
                             const SizedBox(height: 12),
                             Text(
@@ -985,7 +1016,8 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                     final users = snapshot.data!;
                     return ListView.builder(
                       controller: scrollController,
-                      padding: const EdgeInsets.only(left: 16, right: 16, top: 0, bottom: 120),
+                      padding: const EdgeInsets.only(
+                          left: 16, right: 16, top: 0, bottom: 120),
                       itemCount: users.length,
                       itemBuilder: (context, index) {
                         final user = users[index];
@@ -993,7 +1025,7 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: isDark 
+                            color: isDark
                                 ? Colors.white.withOpacity(0.05)
                                 : Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(12),
@@ -1009,7 +1041,9 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                                 ),
                                 child: Center(
                                   child: Text(
-                                    user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
+                                    user.name.isNotEmpty
+                                        ? user.name[0].toUpperCase()
+                                        : '?',
                                     style: const TextStyle(
                                       color: Colors.red,
                                       fontWeight: FontWeight.bold,
@@ -1027,14 +1061,18 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
                                       style: lang.getTextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
-                                        color: isDark ? Colors.white : Colors.black87,
+                                        color: isDark
+                                            ? Colors.white
+                                            : Colors.black87,
                                       ),
                                     ),
                                     Text(
                                       _formatTime(user.blockedAt),
                                       style: lang.getTextStyle(
                                         fontSize: 11,
-                                        color: isDark ? Colors.white38 : Colors.grey,
+                                        color: isDark
+                                            ? Colors.white38
+                                            : Colors.grey,
                                       ),
                                     ),
                                   ],
@@ -1082,169 +1120,232 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
   // Localization helpers
   String _getTitle(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'منشورات المجتمع';
-      case AppLanguage.kurdish: return 'بڵاوکراوەکانی کۆمەڵگا';
-      case AppLanguage.english: return 'Community Posts';
+      case AppLanguage.arabic:
+        return 'منشورات المجتمع';
+      case AppLanguage.kurdish:
+        return 'بڵاوکراوەکانی کۆمەڵگا';
+      case AppLanguage.english:
+        return 'Community Posts';
     }
   }
 
   String _getBlockedMessage(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم حظرك من النشر';
-      case AppLanguage.kurdish: return 'تۆ بلۆککراویت لە بڵاوکردنەوە';
-      case AppLanguage.english: return 'You are blocked from posting';
+      case AppLanguage.arabic:
+        return 'تم حظرك من النشر';
+      case AppLanguage.kurdish:
+        return 'تۆ بلۆککراویت لە بڵاوکردنەوە';
+      case AppLanguage.english:
+        return 'You are blocked from posting';
     }
   }
 
   String _getEmptyMessage(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لا توجد منشورات بعد';
-      case AppLanguage.kurdish: return 'هیچ بڵاوکراوەیەک نییە';
-      case AppLanguage.english: return 'No posts yet';
+      case AppLanguage.arabic:
+        return 'لا توجد منشورات بعد';
+      case AppLanguage.kurdish:
+        return 'هیچ بڵاوکراوەیەک نییە';
+      case AppLanguage.english:
+        return 'No posts yet';
     }
   }
 
   String _getHintText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'اكتب منشورك هنا...';
-      case AppLanguage.kurdish: return 'بڵاوکراوەکەت لێرە بنووسە...';
-      case AppLanguage.english: return 'Write your post here...';
+      case AppLanguage.arabic:
+        return 'اكتب منشورك هنا...';
+      case AppLanguage.kurdish:
+        return 'بڵاوکراوەکەت لێرە بنووسە...';
+      case AppLanguage.english:
+        return 'Write your post here...';
     }
   }
 
   String _getEditedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return '(معدّل)';
-      case AppLanguage.kurdish: return '(دەستکاریکراو)';
-      case AppLanguage.english: return '(edited)';
+      case AppLanguage.arabic:
+        return '(معدّل)';
+      case AppLanguage.kurdish:
+        return '(دەستکاریکراو)';
+      case AppLanguage.english:
+        return '(edited)';
     }
   }
 
   String _getPinnedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'مثبّت';
-      case AppLanguage.kurdish: return 'چەسپاو';
-      case AppLanguage.english: return 'Pinned';
+      case AppLanguage.arabic:
+        return 'مثبّت';
+      case AppLanguage.kurdish:
+        return 'چەسپاو';
+      case AppLanguage.english:
+        return 'Pinned';
     }
   }
 
   String _getAddLikesText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إضافة إعجابات';
-      case AppLanguage.kurdish: return 'زیادکردنی لایک';
-      case AppLanguage.english: return 'Add Likes';
+      case AppLanguage.arabic:
+        return 'إضافة إعجابات';
+      case AppLanguage.kurdish:
+        return 'زیادکردنی لایک';
+      case AppLanguage.english:
+        return 'Add Likes';
     }
   }
 
   String _getPinText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تثبيت';
-      case AppLanguage.kurdish: return 'چەسپاندن';
-      case AppLanguage.english: return 'Pin';
+      case AppLanguage.arabic:
+        return 'تثبيت';
+      case AppLanguage.kurdish:
+        return 'چەسپاندن';
+      case AppLanguage.english:
+        return 'Pin';
     }
   }
 
   String _getUnpinText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء التثبيت';
-      case AppLanguage.kurdish: return 'لابردنی چەسپاندن';
-      case AppLanguage.english: return 'Unpin';
+      case AppLanguage.arabic:
+        return 'إلغاء التثبيت';
+      case AppLanguage.kurdish:
+        return 'لابردنی چەسپاندن';
+      case AppLanguage.english:
+        return 'Unpin';
     }
   }
 
   String _getEditText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تعديل';
-      case AppLanguage.kurdish: return 'دەستکاری';
-      case AppLanguage.english: return 'Edit';
+      case AppLanguage.arabic:
+        return 'تعديل';
+      case AppLanguage.kurdish:
+        return 'دەستکاری';
+      case AppLanguage.english:
+        return 'Edit';
     }
   }
 
   String _getDeleteText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف';
-      case AppLanguage.kurdish: return 'سڕینەوە';
-      case AppLanguage.english: return 'Delete';
+      case AppLanguage.arabic:
+        return 'حذف';
+      case AppLanguage.kurdish:
+        return 'سڕینەوە';
+      case AppLanguage.english:
+        return 'Delete';
     }
   }
 
   String _getBlockUserText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حظر المستخدم';
-      case AppLanguage.kurdish: return 'بلۆککردنی بەکارهێنەر';
-      case AppLanguage.english: return 'Block User';
+      case AppLanguage.arabic:
+        return 'حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بلۆککردنی بەکارهێنەر';
+      case AppLanguage.english:
+        return 'Block User';
     }
   }
 
   String _getUserBlockedMessage(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم حظر المستخدم بنجاح';
-      case AppLanguage.kurdish: return 'بەکارهێنەر سەرکەوتوانە بلۆککرا';
-      case AppLanguage.english: return 'User blocked successfully';
+      case AppLanguage.arabic:
+        return 'تم حظر المستخدم بنجاح';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەر سەرکەوتوانە بلۆککرا';
+      case AppLanguage.english:
+        return 'User blocked successfully';
     }
   }
 
   String _getLikesHintText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'عدد الإعجابات';
-      case AppLanguage.kurdish: return 'ژمارەی لایکەکان';
-      case AppLanguage.english: return 'Number of likes';
+      case AppLanguage.arabic:
+        return 'عدد الإعجابات';
+      case AppLanguage.kurdish:
+        return 'ژمارەی لایکەکان';
+      case AppLanguage.english:
+        return 'Number of likes';
     }
   }
 
   String _getCancelText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء';
-      case AppLanguage.kurdish: return 'پاشگەزبوونەوە';
-      case AppLanguage.english: return 'Cancel';
+      case AppLanguage.arabic:
+        return 'إلغاء';
+      case AppLanguage.kurdish:
+        return 'پاشگەزبوونەوە';
+      case AppLanguage.english:
+        return 'Cancel';
     }
   }
 
   String _getAddText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إضافة';
-      case AppLanguage.kurdish: return 'زیادکردن';
-      case AppLanguage.english: return 'Add';
+      case AppLanguage.arabic:
+        return 'إضافة';
+      case AppLanguage.kurdish:
+        return 'زیادکردن';
+      case AppLanguage.english:
+        return 'Add';
     }
   }
 
   String _getSaveText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حفظ';
-      case AppLanguage.kurdish: return 'پاشەکەوتکردن';
-      case AppLanguage.english: return 'Save';
+      case AppLanguage.arabic:
+        return 'حفظ';
+      case AppLanguage.kurdish:
+        return 'پاشەکەوتکردن';
+      case AppLanguage.english:
+        return 'Save';
     }
   }
 
   String _getDeleteConfirmText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'هل أنت متأكد من حذف هذا المنشور؟';
-      case AppLanguage.kurdish: return 'دڵنیایت لە سڕینەوەی ئەم بڵاوکراوەیە؟';
-      case AppLanguage.english: return 'Are you sure you want to delete this post?';
+      case AppLanguage.arabic:
+        return 'هل أنت متأكد من حذف هذا المنشور؟';
+      case AppLanguage.kurdish:
+        return 'دڵنیایت لە سڕینەوەی ئەم بڵاوکراوەیە؟';
+      case AppLanguage.english:
+        return 'Are you sure you want to delete this post?';
     }
   }
 
   String _getBlockedUsersTitle(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'المستخدمون المحظورون';
-      case AppLanguage.kurdish: return 'بەکارهێنەرە بلۆککراوەکان';
-      case AppLanguage.english: return 'Blocked Users';
+      case AppLanguage.arabic:
+        return 'المستخدمون المحظورون';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەرە بلۆککراوەکان';
+      case AppLanguage.english:
+        return 'Blocked Users';
     }
   }
 
   String _getNoBlockedUsersText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لا يوجد مستخدمون محظورون';
-      case AppLanguage.kurdish: return 'هیچ بەکارهێنەرێکی بلۆککراو نییە';
-      case AppLanguage.english: return 'No blocked users';
+      case AppLanguage.arabic:
+        return 'لا يوجد مستخدمون محظورون';
+      case AppLanguage.kurdish:
+        return 'هیچ بەکارهێنەرێکی بلۆککراو نییە';
+      case AppLanguage.english:
+        return 'No blocked users';
     }
   }
 
   String _getUnblockText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء الحظر';
-      case AppLanguage.kurdish: return 'لابردنی بلۆک';
-      case AppLanguage.english: return 'Unblock';
+      case AppLanguage.arabic:
+        return 'إلغاء الحظر';
+      case AppLanguage.kurdish:
+        return 'لابردنی بلۆک';
+      case AppLanguage.english:
+        return 'Unblock';
     }
   }
 
@@ -1252,24 +1353,25 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
     // Admin/developer - unlimited posts, show simple text
     if (remaining >= 999) {
       switch (lang.currentLanguage) {
-        case AppLanguage.arabic: return 'المنشورات المتبقية: ∞';
-        case AppLanguage.kurdish: return 'پۆستی ماوە: ∞';
-        case AppLanguage.english: return 'Posts remaining: ∞';
+        case AppLanguage.arabic:
+          return 'المنشورات المتبقية: ∞';
+        case AppLanguage.kurdish:
+          return 'پۆستی ماوە: ∞';
+        case AppLanguage.english:
+          return 'Posts remaining: ∞';
       }
     }
-    
+
     // Regular users
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: 
-        return remaining > 0 
+      case AppLanguage.arabic:
+        return remaining > 0
             ? 'المنشورات المتبقية: $remaining'
             : 'لقد وصلت للحد الأقصى';
-      case AppLanguage.kurdish: 
-        return remaining > 0 
-            ? 'پۆستی ماوە: $remaining'
-            : 'گەیشتیت بە سنوورەکە';
-      case AppLanguage.english: 
-        return remaining > 0 
+      case AppLanguage.kurdish:
+        return remaining > 0 ? 'پۆستی ماوە: $remaining' : 'گەیشتیت بە سنوورەکە';
+      case AppLanguage.english:
+        return remaining > 0
             ? 'Posts remaining: $remaining'
             : 'You have reached the limit';
     }
@@ -1277,9 +1379,12 @@ class _CommunityPostsScreenState extends State<CommunityPostsScreen> {
 
   String _getLimitReachedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'انتظر 12 ساعة للنشر مرة أخرى';
-      case AppLanguage.kurdish: return 'چاوەڕێ بکە 12 کاتژمێر بۆ دووبارە پۆستکردن';
-      case AppLanguage.english: return 'Wait 12 hours to post again';
+      case AppLanguage.arabic:
+        return 'انتظر 12 ساعة للنشر مرة أخرى';
+      case AppLanguage.kurdish:
+        return 'چاوەڕێ بکە 12 کاتژمێر بۆ دووبارە پۆستکردن';
+      case AppLanguage.english:
+        return 'Wait 12 hours to post again';
     }
   }
 }

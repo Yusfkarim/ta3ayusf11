@@ -57,20 +57,21 @@ class AssessmentResult {
   double get percentage => (totalScore / maxScore) * 100;
 
   Map<String, dynamic> toJson() => {
-    'date': date.toIso8601String(),
-    'totalScore': totalScore,
-    'maxScore': maxScore,
-    'level': level,
-    'answers': answers,
-  };
+        'date': date.toIso8601String(),
+        'totalScore': totalScore,
+        'maxScore': maxScore,
+        'level': level,
+        'answers': answers,
+      };
 
-  factory AssessmentResult.fromJson(Map<String, dynamic> json) => AssessmentResult(
-    date: DateTime.parse(json['date']),
-    totalScore: json['totalScore'],
-    maxScore: json['maxScore'],
-    level: json['level'],
-    answers: Map<String, int>.from(json['answers']),
-  );
+  factory AssessmentResult.fromJson(Map<String, dynamic> json) =>
+      AssessmentResult(
+        date: DateTime.parse(json['date']),
+        totalScore: json['totalScore'],
+        maxScore: json['maxScore'],
+        level: json['level'],
+        answers: Map<String, int>.from(json['answers']),
+      );
 }
 
 /// Addiction Level Model based on واعي app
@@ -106,7 +107,7 @@ class AssessmentService extends ChangeNotifier {
   // Firebase instances
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  
+
   List<AssessmentResult> get results => _results;
   Map<String, int> get currentAnswers => _currentAnswers;
 
@@ -123,7 +124,10 @@ class AssessmentService extends ChangeNotifier {
   CollectionReference? get _collection {
     final uid = _userId;
     if (uid == null) return null;
-    return _firestore.collection('users').doc(uid).collection('assessment_results');
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('assessment_results');
   }
 
   /// 7 Addiction Levels based on واعي app
@@ -133,9 +137,12 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى الأول - التعرض الأولي',
       nameKu: 'ئاستی یەکەم - تووشبوونی سەرەتایی',
       nameEn: 'Level 1 - Initial Exposure',
-      descriptionAr: 'تعرضت للإباحية منذ فترة قصيرة أو تشاهدها مرة أو مرتين في العام. الأفكار والأعمال ليست مركزة على الإباحية.',
-      descriptionKu: 'لە ماوەیەکی کەمدا تووشی ئیباحیەت بوویت یان ساڵانە یەک-دوو جار تەماشای دەکەیت. بیرکردنەوە و کارەکان لەسەر ئیباحیەت ناکۆکلبێتەوە.',
-      descriptionEn: 'Recently exposed or watch once or twice a year. Thoughts and actions are not focused on pornography.',
+      descriptionAr:
+          'تعرضت للإباحية منذ فترة قصيرة أو تشاهدها مرة أو مرتين في العام. الأفكار والأعمال ليست مركزة على الإباحية.',
+      descriptionKu:
+          'لە ماوەیەکی کەمدا تووشی ئیباحیەت بوویت یان ساڵانە یەک-دوو جار تەماشای دەکەیت. بیرکردنەوە و کارەکان لەسەر ئیباحیەت ناکۆکلبێتەوە.',
+      descriptionEn:
+          'Recently exposed or watch once or twice a year. Thoughts and actions are not focused on pornography.',
       color: Color(0xFF4CAF50),
       icon: Icons.sentiment_very_satisfied,
     ),
@@ -144,9 +151,12 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى الثاني - التعرض المتكرر',
       nameKu: 'ئاستی دووەم - تووشبوونی دووبارە',
       nameEn: 'Level 2 - Repeated Exposure',
-      descriptionAr: 'تشاهد عدة مرات لا تزيد عن ست مرات في العام. الإباحية لا تسيطر على التفكير اليومي. التخيلات قليلة.',
-      descriptionKu: 'ساڵانە تا شەش جار تەماشا دەکەیت. ئیباحیەت کاریگەری لەسەر بیرکردنەوەی ڕۆژانە نییە. خەیاڵکردن کەمە.',
-      descriptionEn: 'Watch up to six times a year. Pornography does not control daily thinking. Fantasies are minimal.',
+      descriptionAr:
+          'تشاهد عدة مرات لا تزيد عن ست مرات في العام. الإباحية لا تسيطر على التفكير اليومي. التخيلات قليلة.',
+      descriptionKu:
+          'ساڵانە تا شەش جار تەماشا دەکەیت. ئیباحیەت کاریگەری لەسەر بیرکردنەوەی ڕۆژانە نییە. خەیاڵکردن کەمە.',
+      descriptionEn:
+          'Watch up to six times a year. Pornography does not control daily thinking. Fantasies are minimal.',
       color: Color(0xFF8BC34A),
       icon: Icons.sentiment_satisfied,
     ),
@@ -155,9 +165,12 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى الثالث - على الحدود',
       nameKu: 'ئاستی سێیەم - لەسەر سنوور',
       nameEn: 'Level 3 - On the Edge',
-      descriptionAr: 'تشاهد مرة واحدة في الشهر. أنت على الحدود بين مشكلة متفاقمة وسلوك إدماني. التخيل جزء من الصراع. بداية ظهور الأعراض الانسحابية.',
-      descriptionKu: 'مانگانە یەک جار تەماشا دەکەیت. لە نێوان کێشەی زیاتربوو و ڕەفتاری ئیدمانیدایت. خەیاڵکردن بەشێکە لە تێکۆشان. نیشانەکانی کشانەوە دەستی پێکردووە.',
-      descriptionEn: 'Watch once a month. On the border between a growing problem and addictive behavior. Fantasy is part of the struggle. Withdrawal symptoms begin.',
+      descriptionAr:
+          'تشاهد مرة واحدة في الشهر. أنت على الحدود بين مشكلة متفاقمة وسلوك إدماني. التخيل جزء من الصراع. بداية ظهور الأعراض الانسحابية.',
+      descriptionKu:
+          'مانگانە یەک جار تەماشا دەکەیت. لە نێوان کێشەی زیاتربوو و ڕەفتاری ئیدمانیدایت. خەیاڵکردن بەشێکە لە تێکۆشان. نیشانەکانی کشانەوە دەستی پێکردووە.',
+      descriptionEn:
+          'Watch once a month. On the border between a growing problem and addictive behavior. Fantasy is part of the struggle. Withdrawal symptoms begin.',
       color: Color(0xFFFFEB3B),
       icon: Icons.sentiment_neutral,
     ),
@@ -166,9 +179,12 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى الرابع - بداية المشكلة',
       nameKu: 'ئاستی چوارەم - دەستپێکی کێشە',
       nameEn: 'Level 4 - Problem Beginning',
-      descriptionAr: 'تشاهد بضع مرات كل شهر أو أسبوع. التفكير بدأ يسيطر. تؤثر على العلاقات والتركيز. تشاهد محتوى أكثر انحرافاً. زيادة الأعراض الانسحابية.',
-      descriptionKu: 'مانگانە یان هەفتانە چەند جار تەماشا دەکەیت. بیرکردنەوە دەستی بە کۆنتڕۆڵکردن کردووە. کاریگەری لەسەر پەیوەندییەکان و تەرکیز هەیە. ناوەڕۆکی لادانتر تەماشا دەکەیت.',
-      descriptionEn: 'Watch several times a month or week. Thinking starts to take control. Affects relationships and focus. Watch more deviant content. Withdrawal symptoms increase.',
+      descriptionAr:
+          'تشاهد بضع مرات كل شهر أو أسبوع. التفكير بدأ يسيطر. تؤثر على العلاقات والتركيز. تشاهد محتوى أكثر انحرافاً. زيادة الأعراض الانسحابية.',
+      descriptionKu:
+          'مانگانە یان هەفتانە چەند جار تەماشا دەکەیت. بیرکردنەوە دەستی بە کۆنتڕۆڵکردن کردووە. کاریگەری لەسەر پەیوەندییەکان و تەرکیز هەیە. ناوەڕۆکی لادانتر تەماشا دەکەیت.',
+      descriptionEn:
+          'Watch several times a month or week. Thinking starts to take control. Affects relationships and focus. Watch more deviant content. Withdrawal symptoms increase.',
       color: Color(0xFFFF9800),
       icon: Icons.sentiment_dissatisfied,
     ),
@@ -177,10 +193,13 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى الخامس - بداية الإدمان',
       nameKu: 'ئاستی پێنجەم - دەستپێکی ئیدمان',
       nameEn: 'Level 5 - Addiction Begins',
-      descriptionAr: 'تشاهد 3-5 مرات أسبوعياً. الإباحية من أهم 7 أمور تفكر بها يومياً. بداية الشعور بالضياع والعجز. تفقد أي نضال أو رغبة في التوقف.',
-      descriptionKu: 'هەفتانە ٣-٥ جار تەماشا دەکەیت. ئیباحیەت لە ٧ شتە گرنگەکانی بیرکردنەوەی ڕۆژانەتە. هەستی لەدەستچوون و ناتوانی دەستی پێکردووە. هەموو تێکۆشانێک بۆ وەستان لەدەست دەدەیت.',
-      descriptionEn: 'Watch 3-5 times weekly. Pornography is among the top 7 things you think about daily. Beginning to feel lost and helpless. Losing any struggle or desire to stop.',
-      color: Color(0xFF0F766E),
+      descriptionAr:
+          'تشاهد 3-5 مرات أسبوعياً. الإباحية من أهم 7 أمور تفكر بها يومياً. بداية الشعور بالضياع والعجز. تفقد أي نضال أو رغبة في التوقف.',
+      descriptionKu:
+          'هەفتانە ٣-٥ جار تەماشا دەکەیت. ئیباحیەت لە ٧ شتە گرنگەکانی بیرکردنەوەی ڕۆژانەتە. هەستی لەدەستچوون و ناتوانی دەستی پێکردووە. هەموو تێکۆشانێک بۆ وەستان لەدەست دەدەیت.',
+      descriptionEn:
+          'Watch 3-5 times weekly. Pornography is among the top 7 things you think about daily. Beginning to feel lost and helpless. Losing any struggle or desire to stop.',
+      color: Color(0xFFEA580C),
       icon: Icons.sentiment_very_dissatisfied,
     ),
     AddictionLevel(
@@ -188,9 +207,12 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى السادس - إدمان اضطراري',
       nameKu: 'ئاستی شەشەم - ئیدمانی ناچاری',
       nameEn: 'Level 6 - Compulsive Addiction',
-      descriptionAr: 'الأيام التي لا تشاهد فيها نادرة. إدمان اضطراري وفقدان للسيطرة. تكذب لتخفي سلوكك. شعور باليأس. تفقد وظيفتك أو علاقاتك أو إيمانك.',
-      descriptionKu: 'ئەو ڕۆژانەی تەماشا ناکەیت کەمن. ئیدمانی ناچاری و لەدەستدانی کۆنتڕۆڵ. درۆ دەکەیت بۆ شاردنەوەی ڕەفتارەکەت. هەستی نائومێدی. کارەکەت یان پەیوەندییەکان یان باوەڕەکەت لەدەست دەدەیت.',
-      descriptionEn: 'Days without watching are rare. Compulsive addiction and loss of control. You lie to hide your behavior. Feeling hopeless. Losing your job, relationships, or faith.',
+      descriptionAr:
+          'الأيام التي لا تشاهد فيها نادرة. إدمان اضطراري وفقدان للسيطرة. تكذب لتخفي سلوكك. شعور باليأس. تفقد وظيفتك أو علاقاتك أو إيمانك.',
+      descriptionKu:
+          'ئەو ڕۆژانەی تەماشا ناکەیت کەمن. ئیدمانی ناچاری و لەدەستدانی کۆنتڕۆڵ. درۆ دەکەیت بۆ شاردنەوەی ڕەفتارەکەت. هەستی نائومێدی. کارەکەت یان پەیوەندییەکان یان باوەڕەکەت لەدەست دەدەیت.',
+      descriptionEn:
+          'Days without watching are rare. Compulsive addiction and loss of control. You lie to hide your behavior. Feeling hopeless. Losing your job, relationships, or faith.',
       color: Color(0xFFF44336),
       icon: Icons.mood_bad,
     ),
@@ -199,9 +221,12 @@ class AssessmentService extends ChangeNotifier {
       nameAr: 'المستوى السابع - إدمان كامل',
       nameKu: 'ئاستی حەوتەم - ئیدمانی تەواو',
       nameEn: 'Level 7 - Full Addiction',
-      descriptionAr: 'تشاهد يومياً. يومك مليء بالبحث والمشاهدة. لا تقوم بأي عمل سوى التخيل. تضع نفسك في مناطق خطرة. الكذب سلوك دائم. يأس وعجز تام. مستحيل السيطرة على نفسك.',
-      descriptionKu: 'ڕۆژانە تەماشا دەکەیت. ڕۆژەکەت پڕە لە گەڕان و تەماشاکردن. هیچ کارێکی تر ناکەیت جگە لە خەیاڵکردن. خۆت دەخەیتە ناوچە مەترسیدارەکان. درۆکردن شێوازی بەردەوامە. نائومێدی و ناتوانی تەواو. کۆنتڕۆڵکردنی خۆت نەمانە.',
-      descriptionEn: 'Watch daily. Your day is full of searching and watching. You do nothing but fantasize. You put yourself in dangerous situations. Lying is constant. Complete despair and helplessness. Impossible to control yourself.',
+      descriptionAr:
+          'تشاهد يومياً. يومك مليء بالبحث والمشاهدة. لا تقوم بأي عمل سوى التخيل. تضع نفسك في مناطق خطرة. الكذب سلوك دائم. يأس وعجز تام. مستحيل السيطرة على نفسك.',
+      descriptionKu:
+          'ڕۆژانە تەماشا دەکەیت. ڕۆژەکەت پڕە لە گەڕان و تەماشاکردن. هیچ کارێکی تر ناکەیت جگە لە خەیاڵکردن. خۆت دەخەیتە ناوچە مەترسیدارەکان. درۆکردن شێوازی بەردەوامە. نائومێدی و ناتوانی تەواو. کۆنتڕۆڵکردنی خۆت نەمانە.',
+      descriptionEn:
+          'Watch daily. Your day is full of searching and watching. You do nothing but fantasize. You put yourself in dangerous situations. Lying is constant. Complete despair and helplessness. Impossible to control yourself.',
       color: Color(0xFF9C27B0),
       icon: Icons.warning_rounded,
     ),
@@ -209,33 +234,85 @@ class AssessmentService extends ChangeNotifier {
 
   /// Frequency options for viewing questions
   static const List<AssessmentOption> frequencyOptions = [
-    AssessmentOption(textAr: 'مرة أو مرتين في السنة', textKu: 'ساڵانە یەک-دوو جار', textEn: 'Once or twice a year', score: 0),
-    AssessmentOption(textAr: 'عدة مرات في السنة (1-6)', textKu: 'ساڵانە چەند جار (١-٦)', textEn: 'Several times a year (1-6)', score: 1),
-    AssessmentOption(textAr: 'مرة في الشهر', textKu: 'مانگانە یەک جار', textEn: 'Once a month', score: 2),
-    AssessmentOption(textAr: 'عدة مرات في الشهر', textKu: 'مانگانە چەند جار', textEn: 'Several times a month', score: 3),
-    AssessmentOption(textAr: '3-5 مرات أسبوعياً', textKu: 'هەفتانە ٣-٥ جار', textEn: '3-5 times weekly', score: 4),
-    AssessmentOption(textAr: 'تقريباً يومياً', textKu: 'تەقریبەن ڕۆژانە', textEn: 'Almost daily', score: 5),
-    AssessmentOption(textAr: 'يومياً أو أكثر', textKu: 'ڕۆژانە یان زیاتر', textEn: 'Daily or more', score: 6),
+    AssessmentOption(
+        textAr: 'مرة أو مرتين في السنة',
+        textKu: 'ساڵانە یەک-دوو جار',
+        textEn: 'Once or twice a year',
+        score: 0),
+    AssessmentOption(
+        textAr: 'عدة مرات في السنة (1-6)',
+        textKu: 'ساڵانە چەند جار (١-٦)',
+        textEn: 'Several times a year (1-6)',
+        score: 1),
+    AssessmentOption(
+        textAr: 'مرة في الشهر',
+        textKu: 'مانگانە یەک جار',
+        textEn: 'Once a month',
+        score: 2),
+    AssessmentOption(
+        textAr: 'عدة مرات في الشهر',
+        textKu: 'مانگانە چەند جار',
+        textEn: 'Several times a month',
+        score: 3),
+    AssessmentOption(
+        textAr: '3-5 مرات أسبوعياً',
+        textKu: 'هەفتانە ٣-٥ جار',
+        textEn: '3-5 times weekly',
+        score: 4),
+    AssessmentOption(
+        textAr: 'تقريباً يومياً',
+        textKu: 'تەقریبەن ڕۆژانە',
+        textEn: 'Almost daily',
+        score: 5),
+    AssessmentOption(
+        textAr: 'يومياً أو أكثر',
+        textKu: 'ڕۆژانە یان زیاتر',
+        textEn: 'Daily or more',
+        score: 6),
   ];
 
   /// Agreement scale options
   static const List<AssessmentOption> agreementOptions = [
-    AssessmentOption(textAr: 'لا أوافق تماماً', textKu: 'تەواو ڕازی نیم', textEn: 'Strongly disagree', score: 0),
-    AssessmentOption(textAr: 'لا أوافق', textKu: 'ڕازی نیم', textEn: 'Disagree', score: 1),
-    AssessmentOption(textAr: 'لا أوافق قليلاً', textKu: 'کەمێک ڕازی نیم', textEn: 'Slightly disagree', score: 2),
-    AssessmentOption(textAr: 'محايد', textKu: 'بێلایەن', textEn: 'Neutral', score: 3),
-    AssessmentOption(textAr: 'أوافق قليلاً', textKu: 'کەمێک ڕازیم', textEn: 'Slightly agree', score: 4),
-    AssessmentOption(textAr: 'أوافق', textKu: 'ڕازیم', textEn: 'Agree', score: 5),
-    AssessmentOption(textAr: 'أوافق تماماً', textKu: 'تەواو ڕازیم', textEn: 'Strongly agree', score: 6),
+    AssessmentOption(
+        textAr: 'لا أوافق تماماً',
+        textKu: 'تەواو ڕازی نیم',
+        textEn: 'Strongly disagree',
+        score: 0),
+    AssessmentOption(
+        textAr: 'لا أوافق', textKu: 'ڕازی نیم', textEn: 'Disagree', score: 1),
+    AssessmentOption(
+        textAr: 'لا أوافق قليلاً',
+        textKu: 'کەمێک ڕازی نیم',
+        textEn: 'Slightly disagree',
+        score: 2),
+    AssessmentOption(
+        textAr: 'محايد', textKu: 'بێلایەن', textEn: 'Neutral', score: 3),
+    AssessmentOption(
+        textAr: 'أوافق قليلاً',
+        textKu: 'کەمێک ڕازیم',
+        textEn: 'Slightly agree',
+        score: 4),
+    AssessmentOption(
+        textAr: 'أوافق', textKu: 'ڕازیم', textEn: 'Agree', score: 5),
+    AssessmentOption(
+        textAr: 'أوافق تماماً',
+        textKu: 'تەواو ڕازیم',
+        textEn: 'Strongly agree',
+        score: 6),
   ];
 
   /// Yes/No/Sometimes options
   static const List<AssessmentOption> yesNoOptions = [
-    AssessmentOption(textAr: 'لا أبداً', textKu: 'هەرگیز نا', textEn: 'Never', score: 0),
-    AssessmentOption(textAr: 'نادراً', textKu: 'بە کەم', textEn: 'Rarely', score: 1),
-    AssessmentOption(textAr: 'أحياناً', textKu: 'هەندێک جار', textEn: 'Sometimes', score: 3),
-    AssessmentOption(textAr: 'غالباً', textKu: 'زۆرجار', textEn: 'Often', score: 5),
-    AssessmentOption(textAr: 'دائماً', textKu: 'هەمیشە', textEn: 'Always', score: 6),
+    AssessmentOption(
+        textAr: 'لا أبداً', textKu: 'هەرگیز نا', textEn: 'Never', score: 0),
+    AssessmentOption(
+        textAr: 'نادراً', textKu: 'بە کەم', textEn: 'Rarely', score: 1),
+    AssessmentOption(
+        textAr: 'أحياناً', textKu: 'هەندێک جار', textEn: 'Sometimes', score: 3),
+    AssessmentOption(
+        textAr: 'غالباً', textKu: 'زۆرجار', textEn: 'Often', score: 5),
+    AssessmentOption(
+        textAr: 'دائماً', textKu: 'هەمیشە', textEn: 'Always', score: 6),
   ];
 
   /// 21 Assessment questions based on 7 levels criteria
@@ -255,13 +332,38 @@ class AssessmentService extends ChangeNotifier {
       textKu: 'لە هەر جلسەیەکدا چەند کات بەسەر دەبەیت؟',
       textEn: 'How much time do you spend in each viewing session?',
       options: [
-        AssessmentOption(textAr: 'دقائق قليلة', textKu: 'چەند خولەکێک', textEn: 'A few minutes', score: 0),
-        AssessmentOption(textAr: '10-20 دقيقة', textKu: '١٠-٢٠ خولەک', textEn: '10-20 minutes', score: 1),
-        AssessmentOption(textAr: '30 دقيقة', textKu: '٣٠ خولەک', textEn: '30 minutes', score: 2),
-        AssessmentOption(textAr: 'ساعة', textKu: 'کاتژمێرێک', textEn: 'One hour', score: 3),
-        AssessmentOption(textAr: '1-2 ساعة', textKu: '١-٢ کاتژمێر', textEn: '1-2 hours', score: 4),
-        AssessmentOption(textAr: 'عدة ساعات', textKu: 'چەند کاتژمێرێک', textEn: 'Several hours', score: 5),
-        AssessmentOption(textAr: 'معظم اليوم', textKu: 'زۆرینەی ڕۆژ', textEn: 'Most of the day', score: 6),
+        AssessmentOption(
+            textAr: 'دقائق قليلة',
+            textKu: 'چەند خولەکێک',
+            textEn: 'A few minutes',
+            score: 0),
+        AssessmentOption(
+            textAr: '10-20 دقيقة',
+            textKu: '١٠-٢٠ خولەک',
+            textEn: '10-20 minutes',
+            score: 1),
+        AssessmentOption(
+            textAr: '30 دقيقة',
+            textKu: '٣٠ خولەک',
+            textEn: '30 minutes',
+            score: 2),
+        AssessmentOption(
+            textAr: 'ساعة', textKu: 'کاتژمێرێک', textEn: 'One hour', score: 3),
+        AssessmentOption(
+            textAr: '1-2 ساعة',
+            textKu: '١-٢ کاتژمێر',
+            textEn: '1-2 hours',
+            score: 4),
+        AssessmentOption(
+            textAr: 'عدة ساعات',
+            textKu: 'چەند کاتژمێرێک',
+            textEn: 'Several hours',
+            score: 5),
+        AssessmentOption(
+            textAr: 'معظم اليوم',
+            textKu: 'زۆرینەی ڕۆژ',
+            textEn: 'Most of the day',
+            score: 6),
       ],
       category: 'frequency',
     ),
@@ -302,8 +404,10 @@ class AssessmentService extends ChangeNotifier {
     AssessmentQuestion(
       id: 'q7',
       textAr: 'هل تشاهد أنواعاً من المحتوى لم تكن تتخيل أنك ستشاهدها؟',
-      textKu: 'ئایا جۆری ناوەڕۆک تەماشا دەکەیت کە پێشتر وات نەدەزانی تەماشای دەکەیت؟',
-      textEn: 'Do you watch types of content you never thought you would watch?',
+      textKu:
+          'ئایا جۆری ناوەڕۆک تەماشا دەکەیت کە پێشتر وات نەدەزانی تەماشای دەکەیت؟',
+      textEn:
+          'Do you watch types of content you never thought you would watch?',
       options: yesNoOptions,
       category: 'control',
     ),
@@ -320,7 +424,8 @@ class AssessmentService extends ChangeNotifier {
     AssessmentQuestion(
       id: 'q9',
       textAr: 'هل أثرت الإباحية على علاقاتك الاجتماعية أو العائلية؟',
-      textKu: 'ئایا ئیباحیەت کاریگەری لەسەر پەیوەندییە کۆمەڵایەتی یان خێزانییەکانت هەیە؟',
+      textKu:
+          'ئایا ئیباحیەت کاریگەری لەسەر پەیوەندییە کۆمەڵایەتی یان خێزانییەکانت هەیە؟',
       textEn: 'Has pornography affected your social or family relationships?',
       options: agreementOptions,
       category: 'impact',
@@ -336,7 +441,8 @@ class AssessmentService extends ChangeNotifier {
     AssessmentQuestion(
       id: 'q11',
       textAr: 'هل أثرت الإباحية على صحتك الجسدية (نوم، تعب)؟',
-      textKu: 'ئایا ئیباحیەت کاریگەری لەسەر تەندروستی جەستەییت هەیە (خەو، ماندوێتی)؟',
+      textKu:
+          'ئایا ئیباحیەت کاریگەری لەسەر تەندروستی جەستەییت هەیە (خەو، ماندوێتی)؟',
       textEn: 'Has pornography affected your physical health (sleep, fatigue)?',
       options: agreementOptions,
       category: 'impact',
@@ -362,7 +468,8 @@ class AssessmentService extends ChangeNotifier {
     AssessmentQuestion(
       id: 'q14',
       textAr: 'هل تستخدم الإباحية للهروب من المشاكل أو المشاعر السلبية؟',
-      textKu: 'ئایا ئیباحیەت بەکاردەهێنیت بۆ هەڵاتن لە کێشەکان یان هەستە نەرێنییەکان؟',
+      textKu:
+          'ئایا ئیباحیەت بەکاردەهێنیت بۆ هەڵاتن لە کێشەکان یان هەستە نەرێنییەکان؟',
       textEn: 'Do you use pornography to escape problems or negative feelings?',
       options: agreementOptions,
       category: 'psychological',
@@ -388,7 +495,8 @@ class AssessmentService extends ChangeNotifier {
     AssessmentQuestion(
       id: 'q17',
       textAr: 'هل تشعر بالقلق أو التوتر عندما لا تستطيع المشاهدة؟',
-      textKu: 'ئایا هەست بە نیگەرانی یان تەنشن دەکەیت کاتێک ناتوانیت تەماشا بکەیت؟',
+      textKu:
+          'ئایا هەست بە نیگەرانی یان تەنشن دەکەیت کاتێک ناتوانیت تەماشا بکەیت؟',
       textEn: 'Do you feel anxious or stressed when you can\'t watch?',
       options: agreementOptions,
       category: 'withdrawal',
@@ -425,7 +533,8 @@ class AssessmentService extends ChangeNotifier {
       id: 'q21',
       textAr: 'هل وضعت نفسك في مواقف خطرة بسبب هذا السلوك؟',
       textKu: 'ئایا خۆت خستووەتە ناو دۆخی مەترسیدار بەهۆی ئەم ڕەفتارە؟',
-      textEn: 'Have you put yourself in dangerous situations because of this behavior?',
+      textEn:
+          'Have you put yourself in dangerous situations because of this behavior?',
       options: yesNoOptions,
       category: 'danger',
     ),
@@ -543,22 +652,23 @@ class AssessmentService extends ChangeNotifier {
 
   /// Calculate addiction level (1-7) from total score
   int _calculateLevel(double percentage) {
-    if (percentage <= 14) return 1;  // Minimal exposure
-    if (percentage <= 28) return 2;  // Repeated exposure
-    if (percentage <= 42) return 3;  // On the edge
-    if (percentage <= 56) return 4;  // Problem beginning
-    if (percentage <= 70) return 5;  // Addiction begins
-    if (percentage <= 85) return 6;  // Compulsive addiction
-    return 7;                        // Full addiction
+    if (percentage <= 14) return 1; // Minimal exposure
+    if (percentage <= 28) return 2; // Repeated exposure
+    if (percentage <= 42) return 3; // On the edge
+    if (percentage <= 56) return 4; // Problem beginning
+    if (percentage <= 70) return 5; // Addiction begins
+    if (percentage <= 85) return 6; // Compulsive addiction
+    return 7; // Full addiction
   }
 
   /// Calculate and save assessment result
   Future<AssessmentResult> submitAssessment() async {
     int totalScore = 0;
     int maxScore = 0;
-    
+
     for (final question in questions) {
-      final maxOptionScore = question.options.map((o) => o.score).reduce((a, b) => a > b ? a : b);
+      final maxOptionScore =
+          question.options.map((o) => o.score).reduce((a, b) => a > b ? a : b);
       maxScore += maxOptionScore;
       final selectedIndex = _currentAnswers[question.id];
       if (selectedIndex != null && selectedIndex < question.options.length) {
@@ -582,16 +692,18 @@ class AssessmentService extends ChangeNotifier {
     _saveResultToFirestore(result);
     resetCurrentAnswers();
     notifyListeners();
-    
+
     return result;
   }
 
   /// Get the latest result
-  AssessmentResult? get latestResult => _results.isNotEmpty ? _results.first : null;
+  AssessmentResult? get latestResult =>
+      _results.isNotEmpty ? _results.first : null;
 
   /// Get level info by level number
   AddictionLevel getLevelInfo(int level) {
-    return levels.firstWhere((l) => l.level == level, orElse: () => levels.first);
+    return levels.firstWhere((l) => l.level == level,
+        orElse: () => levels.first);
   }
 
   /// Get level name by language
@@ -623,20 +735,28 @@ class AssessmentService extends ChangeNotifier {
   /// Get recommendation based on level
   String getRecommendation(int level, String language) {
     if (level <= 2) {
-      if (language == 'ar') return 'أنت في مرحلة مبكرة. بادر بالتغيير الآن قبل أن يتفاقم الأمر. استخدم التطبيق بانتظام.';
-      if (language == 'ku') return 'تۆ لە قۆناغی سەرەتادایت. ئێستا دەستبکە بە گۆڕانکاری پێش ئەوەی بارەکە خراپتر ببێت. ئەپەکە بە بەردەوامی بەکاربهێنە.';
+      if (language == 'ar')
+        return 'أنت في مرحلة مبكرة. بادر بالتغيير الآن قبل أن يتفاقم الأمر. استخدم التطبيق بانتظام.';
+      if (language == 'ku')
+        return 'تۆ لە قۆناغی سەرەتادایت. ئێستا دەستبکە بە گۆڕانکاری پێش ئەوەی بارەکە خراپتر ببێت. ئەپەکە بە بەردەوامی بەکاربهێنە.';
       return 'You are in an early stage. Start changing now before it gets worse. Use the app regularly.';
     } else if (level <= 4) {
-      if (language == 'ar') return 'أنت على حدود الإدمان. تحتاج التزاماً جاداً. ابحث عن شريك محاسبة واستخدم جميع أدوات التطبيق.';
-      if (language == 'ku') return 'لەسەر سنووری ئیدمانیت. پێویستیت بە پابەندبوونی جدییە. بەدوای هاوڕێی بەرپرسیاریەتیدا بگەڕێ و هەموو ئامڕازەکانی ئەپەکە بەکاربهێنە.';
+      if (language == 'ar')
+        return 'أنت على حدود الإدمان. تحتاج التزاماً جاداً. ابحث عن شريك محاسبة واستخدم جميع أدوات التطبيق.';
+      if (language == 'ku')
+        return 'لەسەر سنووری ئیدمانیت. پێویستیت بە پابەندبوونی جدییە. بەدوای هاوڕێی بەرپرسیاریەتیدا بگەڕێ و هەموو ئامڕازەکانی ئەپەکە بەکاربهێنە.';
       return 'You are on the edge of addiction. You need serious commitment. Find an accountability partner and use all app tools.';
     } else if (level <= 6) {
-      if (language == 'ar') return 'أنت في مرحلة إدمان. ننصحك بشدة بالتواصل مع متخصص بالإضافة لاستخدام التطبيق وشريك محاسبة.';
-      if (language == 'ku') return 'لە قۆناغی ئیدمانیت. بە توندی ئامۆژگاریت دەکەین پەیوەندی بە پسپۆڕێک بکەیت لەگەڵ بەکارهێنانی ئەپەکە و هاوڕێی بەرپرسیاریەتی.';
+      if (language == 'ar')
+        return 'أنت في مرحلة إدمان. ننصحك بشدة بالتواصل مع متخصص بالإضافة لاستخدام التطبيق وشريك محاسبة.';
+      if (language == 'ku')
+        return 'لە قۆناغی ئیدمانیت. بە توندی ئامۆژگاریت دەکەین پەیوەندی بە پسپۆڕێک بکەیت لەگەڵ بەکارهێنانی ئەپەکە و هاوڕێی بەرپرسیاریەتی.';
       return 'You are in an addiction stage. We strongly recommend contacting a specialist in addition to using the app and an accountability partner.';
     } else {
-      if (language == 'ar') return 'حالتك تحتاج تدخلاً متخصصاً عاجلاً. الرجاء التواصل مع معالج أو مستشار فوراً. التعافي ممكن لكن تحتاج مساعدة احترافية.';
-      if (language == 'ku') return 'دۆخەکەت پێویستی بە دەستتێوەردانی پسپۆڕانەی پەلە هەیە. تکایە فەوری پەیوەندی بە چارەسەر یان ڕاوێژکارێک بکە. چاکبوونەوە دەکرێت بەڵام پێویستیت بە یارمەتی پیشەییە.';
+      if (language == 'ar')
+        return 'حالتك تحتاج تدخلاً متخصصاً عاجلاً. الرجاء التواصل مع معالج أو مستشار فوراً. التعافي ممكن لكن تحتاج مساعدة احترافية.';
+      if (language == 'ku')
+        return 'دۆخەکەت پێویستی بە دەستتێوەردانی پسپۆڕانەی پەلە هەیە. تکایە فەوری پەیوەندی بە چارەسەر یان ڕاوێژکارێک بکە. چاکبوونەوە دەکرێت بەڵام پێویستیت بە یارمەتی پیشەییە.';
       return 'Your condition needs urgent specialized intervention. Please contact a therapist or counselor immediately. Recovery is possible but you need professional help.';
     }
   }

@@ -117,22 +117,10 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(
-            gradient: AppDesign.scaffoldGradient(isDark: isDark),
+            color: isDark ? AppDesign.darkBackground : AppDesign.background,
           ),
           child: Stack(
             children: [
-              Positioned(
-                top: -90,
-                right: -70,
-                child: _buildGlowOrb(
-                    const Color(0xFFFF4757), isDark ? 0.18 : 0.16, 250),
-              ),
-              Positioned(
-                bottom: -110,
-                left: -80,
-                child: _buildGlowOrb(
-                    AppDesign.primary, isDark ? 0.13 : 0.14, 280),
-              ),
               Positioned(
                 top: 130,
                 left: 24,
@@ -192,17 +180,6 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildGlowOrb(Color color, double opacity, double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withOpacity(opacity),
-      ),
-    );
-  }
-
   Widget _buildSmallSpark(bool isDark, Color color) {
     return Container(
       width: 10,
@@ -210,10 +187,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
       decoration: BoxDecoration(
         color: color.withOpacity(isDark ? 0.55 : 0.36),
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-              color: color.withOpacity(0.25), blurRadius: 18, spreadRadius: 7),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
     );
   }
@@ -234,14 +208,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                     color: isDark ? Colors.white10 : const Color(0xFFFFCDD2)),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFFF4757)
-                        .withOpacity(isDark ? 0.14 : 0.12),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: Icon(
                 lang.isRTL ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new,
@@ -299,13 +266,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
               : [const Color(0xFFFF4757), const Color(0xFFF97316)],
         ),
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF4757).withOpacity(0.24),
-            blurRadius: 26,
-            offset: const Offset(0, 14),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Row(
         children: [
@@ -377,13 +338,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
             color: isDark ? Colors.white10 : const Color(0xFFFFD7DA)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF4757).withOpacity(isDark ? 0.10 : 0.12),
-            blurRadius: 30,
-            offset: const Offset(0, 16),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
@@ -473,13 +428,7 @@ class _TipsScreenState extends State<TipsScreen> with TickerProviderStateMixin {
           gradient: const LinearGradient(
               colors: [Color(0xFFFF4757), AppDesign.primary]),
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFFF4757).withOpacity(0.24),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

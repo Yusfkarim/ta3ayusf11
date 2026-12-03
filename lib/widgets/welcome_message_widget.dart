@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,18 +146,19 @@ class _WelcomeMessageWidgetState extends State<WelcomeMessageWidget>
 
     final headline = switch (lang.currentLanguage) {
       AppLanguage.kurdish =>
-          'یارمەتیمان بدە ئەپەکانمان بە خۆڕایی و بەردەوام بمێننەوە بۆ هەمووان',
+        'یارمەتیمان بدە ئەپەکانمان بە خۆڕایی و بەردەوام بمێننەوە بۆ هەمووان',
       AppLanguage.arabic => 'ساهم في إبقاء تطبيقاتنا مجانية ومستمرّة للجميع',
-      AppLanguage.english => 'Help keep our apps free and available for everyone',
+      AppLanguage.english =>
+        'Help keep our apps free and available for everyone',
     };
 
     final description = switch (lang.currentLanguage) {
       AppLanguage.kurdish =>
-          'ئەم ئەپە بە تەواوی خۆڕاییە، و پشتیوانی تۆ یارمەتیمان دەدات بەردەوام بین لە پەرەپێدان و باشترکردنی و زیادکردنی تایبەتمەندیی نوێ بۆ خزمەتکردنی هەمووان.',
+        'ئەم ئەپە بە تەواوی خۆڕاییە، و پشتیوانی تۆ یارمەتیمان دەدات بەردەوام بین لە پەرەپێدان و باشترکردنی و زیادکردنی تایبەتمەندیی نوێ بۆ خزمەتکردنی هەمووان.',
       AppLanguage.arabic =>
-          'هذا التطبيق مجاني بالكامل، ودعمك يساعدنا على الاستمرار في تطويره وتحسينه وإضافة ميزات جديدة تخدم الجميع.',
+        'هذا التطبيق مجاني بالكامل، ودعمك يساعدنا على الاستمرار في تطويره وتحسينه وإضافة ميزات جديدة تخدم الجميع.',
       AppLanguage.english =>
-          'This app is completely free, and your support helps us keep developing it, improving it and adding new features for everyone.',
+        'This app is completely free, and your support helps us keep developing it, improving it and adding new features for everyone.',
     };
 
     final buttonLabel = switch (lang.currentLanguage) {
@@ -180,13 +182,7 @@ class _WelcomeMessageWidgetState extends State<WelcomeMessageWidget>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(32),
         // Light, single shadow (no heavy blur/spread).
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 24,
-            offset: Offset(0, 10),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
@@ -199,11 +195,7 @@ class _WelcomeMessageWidgetState extends State<WelcomeMessageWidget>
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF0E5A31),
-                      Color(0xFF0A4524),
-                      Color(0xFF072E18),
-                    ],
+                    colors: [Color(0xFF0E5A31), Color(0xFF072E18)],
                   ),
                 ),
               ),
@@ -224,13 +216,7 @@ class _WelcomeMessageWidgetState extends State<WelcomeMessageWidget>
                         color: Colors.white.withOpacity(0.3),
                         width: 2,
                       ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x3314B8A6),
-                          blurRadius: 20,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
+                      boxShadow: AppDesign.cardShadow,
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
@@ -239,7 +225,7 @@ class _WelcomeMessageWidgetState extends State<WelcomeMessageWidget>
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                            colors: [Color(0xFFF97316), Color(0xFFFB923C)],
                           ),
                         ),
                         child: const Icon(
@@ -309,22 +295,12 @@ class _WelcomeMessageWidgetState extends State<WelcomeMessageWidget>
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF0D9488),
-                            Color(0xFF14B8A6),
-                            Color(0xFF2DD4BF),
-                          ],
+                          colors: [Color(0xFFF97316), Color(0xFFFB923C)],
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                         ),
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x330D9488),
-                            blurRadius: 14,
-                            offset: Offset(0, 5),
-                          ),
-                        ],
+                        boxShadow: AppDesign.cardShadow,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

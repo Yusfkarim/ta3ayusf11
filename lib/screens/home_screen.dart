@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../services/auth_service.dart';
 import '../services/language_service.dart';
 import '../services/timer_service.dart';
@@ -16,6 +16,7 @@ import 'settings_screen.dart';
 import 'leaderboard_screen.dart';
 import 'tips_screen.dart';
 import 'webview_screen.dart';
+import 'public_chat_screen.dart';
 import 'breathing_exercise_screen.dart';
 import 'stories_screen.dart';
 import 'commitment_screen.dart';
@@ -26,6 +27,7 @@ import 'library_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/timer_widget.dart';
 import '../widgets/welcome_message_widget.dart';
+import '../widgets/clay_widgets.dart';
 import 'accountability_screen.dart';
 import 'challenge_screen.dart';
 import 'assessment_screen.dart';
@@ -69,7 +71,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Timer? _quoteTimer; // NEW: Timer for quotes slideshow
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   bool _isTipsExpanded = false; // Tips collapsed by default
-  List<Map<String, double>>? _starPositions; // Cached star positions
 
   @override
   void initState() {
@@ -95,26 +96,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Future<void> _loadData() async {
     try {
-      await _timerService.loadStartDate();
-      await _quotesService.loadQuotes();
-      await _tipsService.loadTips();
-      await _announcementsService.init(); // Load announcements
+      // Independent loads run in parallel instead of one after another.
+      await Future.wait([
+        _timerService.loadStartDate(),
+        _quotesService.loadQuotes(),
+        _tipsService.loadTips(),
+        _announcementsService.init(), // Load announcements
+      ]);
       _analyticsService.trackUserActivity(); // Track user visit
-
-      bool hasInternet = false;
-      try {
-        final result = await InternetAddress.lookup(
-          'google.com',
-        ).timeout(const Duration(seconds: 2));
-        if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-          hasInternet = true;
-        }
-      } catch (_) {}
-
-      if (hasInternet) {
-        // Updated: Removed Google Play update check
-      }
-
       _startTimer();
       if (mounted) setState(() {});
     } catch (e) {
@@ -180,10 +169,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           textDirection: lang.textDirection,
           child: Scaffold(
             backgroundColor:
-                isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFA),
+                isDark ? const Color(0xFF292524) : const Color(0xFFFFF7ED),
             appBar: AppBar(
               backgroundColor:
-                  isDark ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF),
+                  isDark ? const Color(0xFF292524) : const Color(0xFFFFFFFF),
               elevation: 0,
               centerTitle: false,
               leading: IconButton(
@@ -219,16 +208,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   ),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF14B8A6), Color(0xFF0D9488)],
+                      colors: [Color(0xFFFB923C), Color(0xFFF97316)],
                     ),
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF14B8A6).withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: Center(
                     child: Text(
@@ -249,8 +232,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: isDark
-                      ? [const Color(0xFF0F172A), const Color(0xFF020617)]
-                      : [const Color(0xFFF8FAFA), const Color(0xFFF0FBF9)],
+                      ? [const Color(0xFF292524), const Color(0xFF1C1917)]
+                      : [const Color(0xFFFFF7ED), const Color(0xFFF0FBF9)],
                 ),
               ),
               child: CustomScrollView(
@@ -265,8 +248,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           gradient: LinearGradient(
                             colors: isDark
                                 ? [
-                                    const Color(0xFF1E293B),
-                                    const Color(0xFF0F172A),
+                                    const Color(0xFF292524),
+                                    const Color(0xFF292524),
                                   ]
                                 : [Colors.white, const Color(0xFFFFFFFF)],
                           ),
@@ -274,17 +257,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withOpacity(0.08)
-                                : Colors.teal.withOpacity(0.1),
+                                : AppDesign.primary.withOpacity(0.1),
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.teal.withOpacity(
-                                isDark ? 0.05 : 0.08,
-                              ),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
+                          boxShadow: AppDesign.cardShadow,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,13 +320,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                     vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: (currentBadge?.color ?? Colors.teal)
+                                    color: (currentBadge?.color ??
+                                            AppDesign.primary)
                                         .withOpacity(0.12),
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color:
-                                          (currentBadge?.color ?? Colors.teal)
-                                              .withOpacity(0.25),
+                                      color: (currentBadge?.color ??
+                                              AppDesign.primary)
+                                          .withOpacity(0.25),
                                     ),
                                   ),
                                   child: Row(
@@ -434,7 +410,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                           minHeight: 10,
                                           backgroundColor: isDark
                                               ? Colors.white.withOpacity(0.08)
-                                              : Colors.teal.withOpacity(0.05),
+                                              : AppDesign.primary
+                                                  .withOpacity(0.05),
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
                                             nextBadge.color,
@@ -631,17 +608,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                       : Colors.grey.withOpacity(0.2)),
                               width: isUnlocked ? 2 : 1,
                             ),
-                            boxShadow: isUnlocked
-                                ? [
-                                    BoxShadow(
-                                      color: displayColor.withOpacity(
-                                        isDark ? 0.15 : 0.08,
-                                      ),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ]
-                                : [],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                           child: Stack(
                             children: [
@@ -695,14 +662,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                               height: 72,
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: displayColor
-                                                        .withOpacity(0.4),
-                                                    blurRadius: 16,
-                                                    spreadRadius: 2,
-                                                  ),
-                                                ],
+                                                boxShadow: AppDesign.cardShadow,
                                               ),
                                             ),
                                           Container(
@@ -784,10 +744,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                                   border: Border.all(
                                                     color: isDark
                                                         ? const Color(
-                                                            0xFF0F172A,
+                                                            0xFF292524,
                                                           )
                                                         : const Color(
-                                                            0xFFF8FAFA,
+                                                            0xFFFFF7ED,
                                                           ),
                                                     width: 1.5,
                                                   ),
@@ -950,7 +910,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       context,
       MaterialPageRoute(
         builder: (context) => Scaffold(
-          backgroundColor: isDark ? const Color(0xFF0a1628) : Colors.grey[100],
+          backgroundColor: isDark ? const Color(0xFF1C1917) : Colors.grey[100],
           appBar: AppBar(
             backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
             elevation: 0,
@@ -967,7 +927,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                      colors: [Color(0xFFF97316), Color(0xFFEA580C)],
                     ),
                     shape: BoxShape.circle,
                   ),
@@ -1039,7 +999,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       CircularProgressIndicator(
-                        color: isDark ? Colors.white : const Color(0xFF0D9488),
+                        color: isDark ? Colors.white : const Color(0xFFF97316),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -1121,8 +1081,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 end: Alignment.bottomRight,
                                 colors: [
                                   Colors.red.withOpacity(0.25),
-                                  Colors.orange.withOpacity(0.15),
-                                  Colors.red.withOpacity(0.1),
+                                  Colors.red.withOpacity(0.1)
                                 ],
                               )
                             : LinearGradient(
@@ -1130,7 +1089,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 end: Alignment.bottomRight,
                                 colors: isDark
                                     ? [
-                                        const Color(0xFF2a3a5a),
+                                        const Color(0xFF1C1917),
                                         AppDesign.darkSurface,
                                       ]
                                     : [Colors.white, Colors.grey[50]!],
@@ -1142,17 +1101,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               : (isDark ? Colors.white12 : Colors.grey[200]!),
                           width: item.isImportant ? 2 : 1,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: item.isImportant
-                                ? Colors.red.withOpacity(0.2)
-                                : (isDark
-                                    ? Colors.black26
-                                    : Colors.grey.withOpacity(0.15)),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        boxShadow: AppDesign.cardShadow,
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20),
@@ -1176,10 +1125,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                     : LinearGradient(
                                         colors: [
                                           const Color(
-                                            0xFF0D9488,
+                                            0xFFF97316,
                                           ).withOpacity(0.8),
                                           const Color(
-                                            0xFF0F766E,
+                                            0xFFEA580C,
                                           ).withOpacity(0.8),
                                         ],
                                       ),
@@ -1415,7 +1364,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       if (mounted) Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0D9488),
+                      backgroundColor: const Color(0xFFF97316),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -1466,7 +1415,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF0D9488)),
+            borderSide: const BorderSide(color: Color(0xFFF97316)),
           ),
         ),
       ),
@@ -1640,7 +1589,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     : lang.currentLanguage == AppLanguage.arabic
                         ? 'تغيير الخلفية'
                         : 'Change Background',
-                color: const Color(0xFF14B8A6),
+                color: const Color(0xFFFB923C),
                 lang: lang,
                 onTap: () {
                   Navigator.pop(context);
@@ -1778,17 +1727,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                         : Colors.grey[300]!),
                                 width: isSelected ? 3 : 1,
                               ),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: const Color(
-                                          0xFF0D9488,
-                                        ).withOpacity(0.3),
-                                        blurRadius: 10,
-                                        spreadRadius: 1,
-                                      ),
-                                    ]
-                                  : [],
+                              boxShadow: AppDesign.cardShadow,
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(14),
@@ -2232,34 +2171,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   // Cached star widgets for performance - reduced to 15 for mobile performance
-  List<Widget> _buildCachedStars(Size size) {
-    _starPositions ??= List.generate(
-      15,
-      (index) => {
-        'top': (index * 31) % size.height,
-        'left': (index * 47) % size.width,
-        'opacity': 0.2 + (index % 4) * 0.15,
-      },
-    );
-
-    return _starPositions!
-        .map(
-          (pos) => Positioned(
-            top: pos['top']!,
-            left: pos['left']!,
-            child: Container(
-              width: 2,
-              height: 2,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(pos['opacity']!),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        )
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     final lang = Provider.of<LanguageService>(context);
@@ -2274,113 +2185,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         drawerEnableOpenDragGesture: false,
         body: Stack(
           children: [
-            // Background — premium multi-layer gradient with soft mesh
+            // Calm flat background. The layered gradients, glow orbs
+            // and stars were rebuilt on every frame and made the screen
+            // look busy; the theme surface color is enough.
             Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  stops: isDark
-                      ? [0.0, 0.35, 0.7, 1.0]
-                      : [0.0, 0.3, 0.65, 1.0],
-                  colors: isDark
-                      ? [
-                          const Color(0xFF0B1426),
-                          const Color(0xFF0F1E3D),
-                          const Color(0xFF13283F),
-                          const Color(0xFF0A1628),
-                        ]
-                      : [
-                          const Color(0xFFFAFCFD),
-                          const Color(0xFFF0F7F6),
-                          const Color(0xFFE8F4F2),
-                          const Color(0xFFF5FAF9),
-                        ],
-                ),
-              ),
+              color: isDark ? AppDesign.darkBackground : AppDesign.background,
             ),
-            // Soft radial glow accents for depth — premium ambient orbs
-            Positioned(
-              top: -100,
-              right: -80,
-              child: Container(
-                width: 320,
-                height: 320,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      (isDark
-                          ? const Color(0xFF14B8A6)
-                          : const Color(0xFF0D9488))
-                          .withOpacity(isDark ? 0.1 : 0.07),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 200,
-              left: -120,
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      (isDark
-                          ? const Color(0xFF818CF8)
-                          : const Color(0xFFA78BFA))
-                          .withOpacity(isDark ? 0.07 : 0.05),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -120,
-              left: -80,
-              child: Container(
-                width: 340,
-                height: 340,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      (isDark
-                          ? const Color(0xFF6366F1)
-                          : const Color(0xFF14B8A6))
-                          .withOpacity(isDark ? 0.08 : 0.06),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 100,
-              right: -100,
-              child: Container(
-                width: 260,
-                height: 260,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      (isDark
-                          ? const Color(0xFFC084FC)
-                          : const Color(0xFFF59E0B))
-                          .withOpacity(isDark ? 0.05 : 0.04),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (isDark) ..._buildCachedStars(size),
 
             SafeArea(
               child: FadeTransition(
@@ -2418,33 +2228,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           final btnBorder = isDark
                               ? Colors.white.withOpacity(0.12)
                               : Colors.white.withOpacity(0.9);
-                          final btnShadow = isDark
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                  BoxShadow(
-                                    color: const Color(0xFF14B8A6)
-                                        .withOpacity(0.08),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.05),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                  BoxShadow(
-                                    color: const Color(0xFF0D9488)
-                                        .withOpacity(0.08),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ];
+                          final btnShadow = AppDesign.cardShadow;
                           final btnRadius = BorderRadius.circular(18);
 
                           return Row(
@@ -2475,10 +2259,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                                       .withOpacity(0.06),
                                                 ]
                                               : [
-                                                  Colors.white
-                                                      .withOpacity(0.9),
-                                                  Colors.white
-                                                      .withOpacity(0.6),
+                                                  Colors.white.withOpacity(0.9),
+                                                  Colors.white.withOpacity(0.6),
                                                 ],
                                         ),
                                         borderRadius: btnRadius,
@@ -2639,10 +2421,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                                   decoration: BoxDecoration(
                                                     gradient:
                                                         const LinearGradient(
-                                                      begin:
-                                                          Alignment.topLeft,
-                                                      end: Alignment
-                                                          .bottomRight,
+                                                      begin: Alignment.topLeft,
+                                                      end:
+                                                          Alignment.bottomRight,
                                                       colors: [
                                                         Color(0xFFFF6B6B),
                                                         Color(0xFFF43F5E),
@@ -2653,19 +2434,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                                       color: Colors.white,
                                                       width: 1.5,
                                                     ),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: const Color(
-                                                          0xFFF43F5E,
-                                                        ).withOpacity(0.4),
-                                                        blurRadius: 8,
-                                                        offset:
-                                                            const Offset(
-                                                          0,
-                                                          2,
-                                                        ),
-                                                      ),
-                                                    ],
+                                                    boxShadow:
+                                                        AppDesign.cardShadow,
                                                   ),
                                                   constraints:
                                                       const BoxConstraints(
@@ -2749,16 +2519,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                       end: Alignment.bottomRight,
                                       colors: isDark
                                           ? [
-                                              Colors.white
-                                                  .withOpacity(0.12),
-                                              Colors.white
-                                                  .withOpacity(0.06),
+                                              Colors.white.withOpacity(0.12),
+                                              Colors.white.withOpacity(0.06),
                                             ]
                                           : [
-                                              Colors.white
-                                                  .withOpacity(0.9),
-                                              Colors.white
-                                                  .withOpacity(0.6),
+                                              Colors.white.withOpacity(0.9),
+                                              Colors.white.withOpacity(0.6),
                                             ],
                                     ),
                                     borderRadius: btnRadius,
@@ -2823,8 +2589,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 : 'Relax and breathe deeply to resist sudden urges',
                         iconAsset: 'assets/images/icon_breathing.png',
                         glowColors: [
-                          const Color(0xFF06B6D4),
-                          const Color(0xFF0891B2),
+                          const Color(0xFFFB923C),
+                          const Color(0xFFF97316),
                         ],
                         onTap: () => Navigator.push(
                           context,
@@ -2891,24 +2657,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                           _buildCompactSectionTile(
                             title: lang.currentLanguage == AppLanguage.kurdish
-                                ? 'کۆمەڵگەی لا ئەبرەح'
+                                ? "چاتی گشتی"
                                 : lang.currentLanguage == AppLanguage.arabic
-                                    ? 'مجتمع لا أبرح'
-                                    : 'La Abrah Community',
+                                    ? "الدردشة العامة"
+                                    : "Public Chat",
                             subtitle:
                                 lang.currentLanguage == AppLanguage.kurdish
-                                    ? 'پاڵپشتیی کۆمەڵە'
+                                    ? "گفتوگۆی گشتی لەگەڵ هەموو ئەندامان"
                                     : lang.currentLanguage == AppLanguage.arabic
-                                        ? 'دعم جماعي'
-                                        : 'Group support',
-                            iconAsset: 'assets/images/icon_community.png',
+                                        ? "محادثة عامة مع جميع الأعضاء"
+                                        : "Chat with all members",
+                            iconAsset: "assets/images/icon_community.png",
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const WebViewScreen(
-                                  title: 'مجتمع لا أبرح',
-                                    url: 'https://ta3afi.space-z.ai',
-                                ),
+                                builder: (_) => const PublicChatScreen(),
                               ),
                             ),
                             lang: lang,
@@ -2928,7 +2691,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 : 'Daily Recovery Tools',
                         lang,
                         isDark,
-                        const Color(0xFF0D9488),
+                        const Color(0xFFF97316),
                       ),
 
                       _buildActionGrid(
@@ -3200,13 +2963,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               color: Colors.white.withOpacity(0.35),
               width: 1.5,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.15),
-                blurRadius: 15,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(
@@ -3240,11 +2997,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [
-                            topColor.withOpacity(0.9),
-                            midColor,
-                            bottomColor,
-                          ],
+                          colors: [topColor.withOpacity(0.9), bottomColor],
                         ),
                         // No rounded corners on top to ensure clean fill
                       ),
@@ -3341,16 +3094,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFF0D9488).withOpacity(0.3),
+          color: const Color(0xFFF97316).withOpacity(0.3),
           width: 2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0D9488).withOpacity(0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3362,7 +3109,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                    colors: [Color(0xFFF97316), Color(0xFFFB923C)],
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -3396,7 +3143,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             : 'Developer only • Live',
                     style: lang.getTextStyle(
                       fontSize: 11,
-                      color: const Color(0xFF0D9488),
+                      color: const Color(0xFFF97316),
                     ),
                   ),
                 ],
@@ -3473,7 +3220,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               : 'Week',
                       value: count.toString(),
                       icon: Icons.date_range,
-                      color: const Color(0xFF2196F3),
+                      color: const Color(0xFFF97316),
                       isDark: isDark,
                       lang: lang,
                     );
@@ -3563,7 +3310,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0D9488),
+                                  color: Color(0xFFF97316),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -3575,8 +3322,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                     begin: Alignment.bottomCenter,
                                     end: Alignment.topCenter,
                                     colors: [
-                                      Color(0xFF0D9488),
-                                      Color(0xFF14B8A6),
+                                      Color(0xFFF97316),
+                                      Color(0xFFFB923C),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(6),
@@ -3632,12 +3379,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           decoration: BoxDecoration(
                             color: Colors.green,
                             shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.green.withOpacity(0.5),
-                                blurRadius: 8,
-                              ),
-                            ],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -3659,7 +3401,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           style: lang.getTextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0D9488),
+                            color: const Color(0xFFF97316),
                           ),
                         ),
                       ],
@@ -3680,7 +3422,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                               width: 24,
                               height: 24,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0D9488).withOpacity(0.2),
+                                color: const Color(0xFFF97316).withOpacity(0.2),
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
@@ -3689,7 +3431,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF0D9488),
+                                    color: Color(0xFFF97316),
                                   ),
                                 ),
                               ),
@@ -3792,22 +3534,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       backgroundColor: Colors.transparent,
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.3, 1.0],
-            colors: isDark
-                ? [
-                    const Color(0xFF0B1426),
-                    const Color(0xFF0F172A),
-                    const Color(0xFF080F1E),
-                  ]
-                : [
-                    const Color(0xFFFAFCFD),
-                    const Color(0xFFF8FAFC),
-                    const Color(0xFFF1F5F9),
-                  ],
-          ),
+          color: isDark ? AppDesign.darkBackground : AppDesign.background,
         ),
         child: SafeArea(
           child: Column(
@@ -3825,11 +3552,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     end: Alignment.bottomRight,
                     colors: isDark
                         ? [
-                            const Color(0xFF14B8A6).withOpacity(0.08),
+                            AppDesign.primary.withOpacity(0.08),
                             Colors.transparent,
                           ]
                         : [
-                            const Color(0xFF0D9488).withOpacity(0.06),
+                            AppDesign.primary.withOpacity(0.06),
                             Colors.transparent,
                           ],
                   ),
@@ -3844,19 +3571,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF14B8A6),
-                            Color(0xFF0D9488),
-                            Color(0xFF00BFA5),
-                          ],
+                          colors: [AppDesign.accent, AppDesign.primaryDark],
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF00BFA5).withOpacity(0.35),
-                            blurRadius: 20,
-                            spreadRadius: 3,
-                          ),
-                        ],
+                        boxShadow: AppDesign.cardShadow,
                       ),
                       child: CircleAvatar(
                         radius: 40,
@@ -3866,7 +3583,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         backgroundImage: (_authService.currentUser?.photoURL !=
                                     null &&
                                 _authService.currentUser!.photoURL!.isNotEmpty)
-                            ? NetworkImage(_authService.currentUser!.photoURL!)
+                            ? CachedNetworkImageProvider(
+                                _authService.currentUser!.photoURL!,
+                                maxWidth: 160,
+                                maxHeight: 160)
                             : null,
                         onBackgroundImageError:
                             (_authService.currentUser?.photoURL != null &&
@@ -3894,7 +3614,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       style: lang.getTextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: isDark
+                            ? AppDesign.darkTextPrimary
+                            : AppDesign.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -3902,7 +3624,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       lang.appSlogan,
                       style: lang.getTextStyle(
                         fontSize: 12,
-                        color: isDark ? Colors.white60 : Colors.black54,
+                        color: isDark
+                            ? AppDesign.darkTextSecondary
+                            : AppDesign.textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -3925,24 +3649,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF00C9FF), Color(0xFF92FE9D)],
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                          ),
+                          gradient: AppDesign.primaryGradient,
                           borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00C9FF).withOpacity(0.4),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                            BoxShadow(
-                              color: const Color(0xFF92FE9D).withOpacity(0.2),
-                              blurRadius: 12,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
+                          boxShadow: AppDesign.cardShadow,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -3980,7 +3689,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     left: 16,
                     right: 16,
                     top: 0,
-                    bottom: 120,
+                    bottom: 16,
                   ),
                   children: [
                     _buildDrawerItem(
@@ -4065,6 +3774,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           ),
                         );
                       },
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
+                      child: Divider(
+                          color:
+                              isDark ? AppDesign.darkBorder : AppDesign.border,
+                          height: 1),
                     ),
                     _buildDrawerItem(
                       'assets/images/icon_library.png',
@@ -4154,6 +3871,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         );
                       },
                     ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
+                      child: Divider(
+                          color:
+                              isDark ? AppDesign.darkBorder : AppDesign.border,
+                          height: 1),
+                    ),
                     _buildDrawerItem(
                       'assets/images/icon_popup_badges.png',
                       lang.currentLanguage == AppLanguage.arabic
@@ -4195,7 +3920,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           : 'Recovery from Addiction',
                   style: lang.getTextStyle(
                     fontSize: 12,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark
+                        ? AppDesign.darkTextSecondary
+                        : AppDesign.textSecondary,
                   ),
                 ),
               ),
@@ -4215,7 +3942,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     bool isDisabled = false,
   }) {
     final isDark = lang.isDarkMode;
-    final primaryColor = const Color(0xFF0D9488);
+    final primaryColor = AppDesign.primary;
     final isRTL = lang.currentLanguage == AppLanguage.arabic ||
         lang.currentLanguage == AppLanguage.kurdish;
 
@@ -4233,8 +3960,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     } else if (iconOrAsset is String) {
       iconWidget = Image.asset(
         iconOrAsset,
-        width: 30,
-        height: 30,
+        width: 26,
+        height: 26,
         fit: BoxFit.contain,
       );
     } else {
@@ -4261,11 +3988,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         Colors.white.withOpacity(0.03),
                       ]
                     : [
-                        const Color(0xFFF1F5F9),
+                        const Color(0xFFFFF7ED),
                         Colors.white.withOpacity(0.8),
                       ],
           ),
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(AppDesign.radiusMd),
           border: Border.all(
             color: isActive
                 ? primaryColor.withOpacity(isDark ? 0.3 : 0.2)
@@ -4288,7 +4015,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ? primaryColor
                 : (isDisabled
                     ? (isDark ? Colors.white24 : Colors.black26)
-                    : (isDark ? Colors.white70 : Colors.black87)),
+                    : (isDark
+                        ? AppDesign.darkTextSecondary
+                        : AppDesign.textSecondary)),
           ),
           textAlign: isRTL ? TextAlign.right : TextAlign.left,
           maxLines: 1,
@@ -4309,9 +4038,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ],
             ),
             borderRadius: BorderRadius.circular(4),
-            boxShadow: [
-              BoxShadow(color: primaryColor.withOpacity(0.4), blurRadius: 8),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
         ),
     ];
@@ -4319,23 +4046,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          if (isActive)
-            BoxShadow(
-              color: primaryColor.withOpacity(isDark ? 0.12 : 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-        ],
+        borderRadius: BorderRadius.circular(AppDesign.radiusLg),
+        boxShadow: AppDesign.cardShadow,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppDesign.radiusLg),
         child: Material(
           color: isActive
               ? (isDark
-                  ? const Color(0xFF12362F).withOpacity(0.74)
-                  : const Color(0xFFEFFCF8))
+                  ? AppDesign.primary.withOpacity(0.16)
+                  : AppDesign.primarySoft)
               : (isDark
                   ? Colors.white.withOpacity(0.04)
                   : Colors.white.withOpacity(0.7)),
@@ -4344,9 +4064,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             splashColor: primaryColor.withOpacity(0.15),
             highlightColor: primaryColor.withOpacity(0.05),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppDesign.radiusLg),
                 border: Border.all(
                   color: isActive
                       ? primaryColor.withOpacity(0.35)
@@ -4381,29 +4101,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
             colors: isDark
-                ? [
-                    color.withOpacity(0.2),
-                    color.withOpacity(0.08),
-                    Colors.transparent,
-                  ]
-                : [
-                    color.withOpacity(0.12),
-                    color.withOpacity(0.04),
-                    Colors.transparent,
-                  ],
+                ? [color.withOpacity(0.2), Colors.transparent]
+                : [color.withOpacity(0.12), Colors.transparent],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: color.withOpacity(isDark ? 0.25 : 0.2),
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(isDark ? 0.08 : 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Row(
           children: [
@@ -4421,13 +4127,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   ],
                 ),
                 borderRadius: BorderRadius.circular(3),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withOpacity(0.5),
-                    blurRadius: 10,
-                    offset: const Offset(0, 0),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
             ),
             const SizedBox(width: 14),
@@ -4439,7 +4139,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   fontWeight: FontWeight.w800,
                   color: isDark
                       ? Colors.white.withOpacity(0.95)
-                      : const Color(0xFF1E293B),
+                      : const Color(0xFF292524),
                   height: 1.2,
                 ),
               ),
@@ -4461,13 +4161,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   color: color.withOpacity(isDark ? 0.2 : 0.15),
                   width: 0.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withOpacity(isDark ? 0.08 : 0.05),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: Icon(
                 Icons.arrow_forward_rounded,
@@ -4532,17 +4226,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     'assets/images/icon_tips.png': Color(0xFFF43F5E),
     'assets/images/icon_dr_taafi.png': Color(0xFFF43F5E),
     'assets/images/icon_community.png': Color(0xFFF43F5E),
-    'assets/images/icon_habits.png': Color(0xFF0D9488),
-    'assets/images/icon_tracking.png': Color(0xFF0D9488),
-    'assets/images/icon_journal.png': Color(0xFF0D9488),
-    'assets/images/icon_commitment.png': Color(0xFF0D9488),
+    'assets/images/icon_habits.png': Color(0xFFF97316),
+    'assets/images/icon_tracking.png': Color(0xFFF97316),
+    'assets/images/icon_journal.png': Color(0xFFF97316),
+    'assets/images/icon_commitment.png': Color(0xFFF97316),
     'assets/images/icon_quran.png': Color(0xFFD97706),
     'assets/images/icon_stories.png': Color(0xFFD97706),
     'assets/images/icon_easy_way.png': Color(0xFFD97706),
     'assets/images/icon_freedom_model.png': Color(0xFFD97706),
     'assets/images/icon_sharia.png': Color(0xFFD97706),
     'assets/images/icon_media.png': Color(0xFFD97706),
-    'assets/images/icon_challenge.png': Color(0xFF0D9488),
+    'assets/images/icon_challenge.png': Color(0xFFF97316),
   };
 
   Widget _buildPremiumSequentialCard({
@@ -4554,7 +4248,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     required LanguageService lang,
     required bool isDark,
   }) {
-    final accentColor = _cardAccents[iconAsset] ?? const Color(0xFF0D9488);
+    final accentColor = _cardAccents[iconAsset] ?? const Color(0xFFF97316);
     final isRTL = lang.currentLanguage == AppLanguage.arabic ||
         lang.currentLanguage == AppLanguage.kurdish;
 
@@ -4563,35 +4257,17 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         width: 80,
         height: 80,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [
-                    accentColor.withOpacity(0.25),
-                    accentColor.withOpacity(0.1),
-                  ]
-                : [
-                    accentColor.withOpacity(0.16),
-                    accentColor.withOpacity(0.06),
-                  ],
-          ),
+          color: accentColor.withOpacity(isDark ? 0.18 : 0.1),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
             color: accentColor.withOpacity(isDark ? 0.28 : 0.2),
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: accentColor.withOpacity(isDark ? 0.14 : 0.1),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Image.asset(iconAsset, fit: BoxFit.contain),
+          child: Image.asset(iconAsset,
+              fit: BoxFit.contain, cacheWidth: 160, cacheHeight: 160),
         ),
       ),
       const SizedBox(width: 14),
@@ -4607,7 +4283,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 fontWeight: FontWeight.w700,
                 color: isDark
                     ? Colors.white.withOpacity(0.95)
-                    : const Color(0xFF1E293B),
+                    : const Color(0xFF292524),
               ),
               textAlign: isRTL ? TextAlign.right : TextAlign.left,
               maxLines: 2,
@@ -4618,7 +4294,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               subtitle,
               style: lang.getTextStyle(
                 fontSize: 12.5,
-                color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                color: isDark ? Colors.white54 : const Color(0xFF78716C),
                 height: 1.4,
               ),
               textAlign: isRTL ? TextAlign.right : TextAlign.left,
@@ -4643,91 +4319,32 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       ),
     ];
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 1),
-      child: ClipRRect(
+    return Pressable3D(
+      decoration: AppDesign.cardDecoration(isDark: isDark, radius: 26),
+      pressedDecoration: AppDesign.cardDecoration(
+          isDark: isDark, radius: 26, pressed: true),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 1),
+        child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: Material(
-          color: isDark ? const Color(0xFF15231F) : Colors.white,
+          color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
             splashColor: accentColor.withOpacity(0.12),
             highlightColor: accentColor.withOpacity(0.05),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isDark
-                      ? [
-                          Colors.white.withOpacity(0.04),
-                          Colors.transparent,
-                        ]
-                      : [
-                          Colors.white,
-                          const Color(0xFFFAFCFD),
-                        ],
-                ),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : const Color(0xFFE2E8F0),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: accentColor.withOpacity(isDark ? 0.12 : 0.09),
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.12 : 0.04),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                  BoxShadow(
-                    color: accentColor.withOpacity(isDark ? 0.04 : 0.03),
-                    blurRadius: 6,
-                    offset: const Offset(0, -1),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  // Accent glow orb in background
-                  Positioned(
-                    top: -20,
-                    right: isRTL ? null : -20,
-                    left: isRTL ? -20 : null,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            accentColor.withOpacity(isDark ? 0.08 : 0.05),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    children:
-                        isRTL ? cardContent.reversed.toList() : cardContent,
-                  ),
-                ],
+              child: Row(
+                children: isRTL ? cardContent.reversed.toList() : cardContent,
               ),
             ),
           ),
         ),
       ),
+    ),
     );
   }
-
   Widget _buildCompactSectionTile({
     required String title,
     required String subtitle,
@@ -4736,11 +4353,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     required LanguageService lang,
     required bool isDark,
   }) {
-    final accentColor = _cardAccents[iconAsset] ?? const Color(0xFF0D9488);
+    final accentColor = _cardAccents[iconAsset] ?? const Color(0xFFF97316);
     final isRTL = lang.currentLanguage == AppLanguage.arabic ||
         lang.currentLanguage == AppLanguage.kurdish;
 
-    return Material(
+    return Pressable3D(
+      decoration:
+          AppDesign.raisedCardDecoration(isDark: isDark, radius: 24),
+      pressedDecoration: AppDesign.raisedCardDecoration(
+          isDark: isDark, radius: 24, pressed: true),
+      child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
@@ -4749,64 +4371,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         highlightColor: accentColor.withOpacity(0.05),
         child: Container(
           height: 148,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [
-                      const Color(0xFF15231F),
-                      const Color(0xFF101C19),
-                    ]
-                  : [
-                      Colors.white,
-                      const Color(0xFFFAFCFD),
-                    ],
-            ),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withOpacity(0.08)
-                  : const Color(0xFFE2E8F0),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: accentColor.withOpacity(isDark ? 0.1 : 0.07),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.12 : 0.03),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: Stack(
               children: [
-                // Background accent glow — radial for depth
-                Positioned(
-                  top: -30,
-                  right: isRTL ? null : -30,
-                  left: isRTL ? -30 : null,
-                  child: Container(
-                    width: 160,
-                    height: 160,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          accentColor.withOpacity(isDark ? 0.1 : 0.06),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                // Top gradient accent line — wider and glowing
                 Positioned(
                   top: 0,
                   left: 0,
@@ -4817,19 +4385,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
-                        colors: [
-                          accentColor,
-                          accentColor.withOpacity(0.7),
-                          accentColor.withOpacity(0.15),
-                        ],
+                        colors: [accentColor, accentColor.withOpacity(0.15)],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accentColor.withOpacity(0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -4850,67 +4407,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             width: 74,
                             height: 74,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: isDark
-                                    ? [
-                                        accentColor.withOpacity(0.25),
-                                        accentColor.withOpacity(0.1),
-                                      ]
-                                    : [
-                                        accentColor.withOpacity(0.16),
-                                        accentColor.withOpacity(0.06),
-                                      ],
-                              ),
+                              color:
+                                  accentColor.withOpacity(isDark ? 0.18 : 0.1),
                               borderRadius: BorderRadius.circular(26),
                               border: Border.all(
                                 color: accentColor
                                     .withOpacity(isDark ? 0.25 : 0.2),
                                 width: 1.2,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: accentColor
-                                      .withOpacity(isDark ? 0.15 : 0.1),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 6),
-                                ),
-                                BoxShadow(
-                                  color: Colors.white
-                                      .withOpacity(isDark ? 0.04 : 0.03),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, -1),
-                                ),
-                              ],
                             ),
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                // Inner glow
-                                Positioned.fill(
-                                  child: Container(
-                                    margin: const EdgeInsets.all(2),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(24),
-                                      gradient: RadialGradient(
-                                        center: Alignment.topLeft,
-                                        radius: 1,
-                                        colors: [
-                                          Colors.white
-                                              .withOpacity(isDark ? 0.06 : 0.04),
-                                          Colors.transparent,
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
                                 Padding(
                                   padding: const EdgeInsets.all(9),
-                                  child: Image.asset(
-                                    iconAsset,
-                                    fit: BoxFit.contain,
-                                  ),
+                                  child: Image.asset(iconAsset,
+                                      fit: BoxFit.contain,
+                                      cacheWidth: 128,
+                                      cacheHeight: 128),
                                 ),
                               ],
                             ),
@@ -4925,7 +4439,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           fontWeight: FontWeight.w800,
                           color: isDark
                               ? Colors.white.withOpacity(0.95)
-                              : const Color(0xFF1E293B),
+                              : const Color(0xFF292524),
                           height: 1.2,
                         ),
                         textAlign: isRTL ? TextAlign.right : TextAlign.left,
@@ -4938,7 +4452,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         style: lang.getTextStyle(
                           fontSize: 11.5,
                           color:
-                              isDark ? Colors.white54 : const Color(0xFF64748B),
+                              isDark ? Colors.white54 : const Color(0xFF78716C),
                           height: 1.2,
                         ),
                         textAlign: isRTL ? TextAlign.right : TextAlign.left,
@@ -4953,9 +4467,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
         ),
       ),
+    ),
     );
   }
-
   Widget _buildGridTile({
     required IconData icon,
     required String title,
@@ -4987,13 +4501,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             color: bgColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: borderColor, width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: shadowColor,
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -5008,13 +4516,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     colors: iconGradient,
                   ),
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: iconGradient.first.withOpacity(0.35),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Icon(icon, color: Colors.white, size: 22),
               ),
@@ -5052,7 +4554,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     const islamicGold = Color(0xFFD4AF37);
     const islamicGoldLight = Color(0xFFF0D878);
     const islamicGreen = Color(0xFF0D6B4E);
-    const islamicTeal = Color(0xFF006B5B);
+    const islamicTeal = Color(0xFFF97316);
 
     return RepaintBoundary(
       child: AnimatedSwitcher(
@@ -5082,40 +4584,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: [0.0, 0.5, 1.0],
-              colors: isDark
-                  ? [
-                      const Color(0xFF0a1f1a),
-                      const Color(0xFF0d2a23),
-                      const Color(0xFF081814),
-                    ]
-                  : [
-                      const Color(0xFFFFFDF5),
-                      const Color(0xFFFFF8E7),
-                      const Color(0xFFFFFBEF),
-                    ],
-            ),
+            color: isDark ? AppDesign.darkSurface : const Color(0xFFFFFBEF),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: islamicGold.withOpacity(isDark ? 0.45 : 0.55),
               width: 1.5,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: islamicGold.withOpacity(isDark ? 0.2 : 0.15),
-                blurRadius: 28,
-                offset: const Offset(0, 12),
-                spreadRadius: -3,
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(23),
@@ -5127,8 +4602,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(23),
                       border: Border.all(
-                        color: islamicGoldLight
-                            .withOpacity(isDark ? 0.08 : 0.15),
+                        color:
+                            islamicGoldLight.withOpacity(isDark ? 0.08 : 0.15),
                         width: 0.5,
                       ),
                     ),
@@ -5339,7 +4814,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: isDark
-                ? [const Color(0xFF1B3A2D), const Color(0xFF0D1F17)]
+                ? [const Color(0xFF1C1917), const Color(0xFF1C1917)]
                 : [const Color(0xFFE8F5E9), Colors.white],
           ),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -5370,13 +4845,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   colors: [Color(0xFF1B5E20), Color(0xFF4CAF50)],
                 ),
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF1B5E20).withOpacity(0.4),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: const Icon(
                 Icons.menu_book_rounded,
@@ -5447,13 +4916,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       end: Alignment.centerRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF1B5E20).withOpacity(0.4),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -5602,21 +5065,15 @@ class _SupportButton extends StatelessWidget {
               begin: AlignmentDirectional.centerStart,
               end: AlignmentDirectional.centerEnd,
               colors: isDark
-                  ? const [Color(0xFF14B8A6), Color(0xFF0D9488)]
-                  : const [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                  ? const [Color(0xFFFB923C), Color(0xFFF97316)]
+                  : const [Color(0xFFF97316), Color(0xFFFB923C)],
             ),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: Colors.white.withOpacity(0.28),
               width: 1.2,
             ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x3314B8A6),
-                blurRadius: 12,
-                offset: Offset(0, 3),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

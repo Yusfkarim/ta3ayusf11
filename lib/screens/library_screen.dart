@@ -91,7 +91,7 @@ class _LibraryScreenState extends State<LibraryScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: AppDesign.scaffoldGradient(isDark: isDark),
+            color: isDark ? AppDesign.darkBackground : AppDesign.background,
           ),
           child: SafeArea(
             child: FadeTransition(
@@ -102,8 +102,8 @@ class _LibraryScreenState extends State<LibraryScreen>
                   _buildCategoryTabs(
                       lang, isDark, languageCode, allText, favoritesText),
                   Expanded(
-                    child: _buildBookGrid(
-                        lang, isDark, languageCode, noBooksText),
+                    child:
+                        _buildBookGrid(lang, isDark, languageCode, noBooksText),
                   ),
                 ],
               ),
@@ -157,13 +157,11 @@ class _LibraryScreenState extends State<LibraryScreen>
                             .withOpacity(0.45),
                       ),
                       filled: true,
-                      fillColor:
-                          isDark ? AppDesign.darkSurface : Colors.white,
+                      fillColor: isDark ? AppDesign.darkSurface : Colors.white,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 10),
                       border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppDesign.radiusMd),
+                        borderRadius: BorderRadius.circular(AppDesign.radiusMd),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -255,15 +253,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 ? Colors.transparent
                 : (isDark ? AppDesign.darkBorder : AppDesign.border),
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppDesign.primary.withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Text(
           name,

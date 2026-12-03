@@ -42,7 +42,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   ChatMessage? _replyToMessage; // Message being replied to
   String? _highlightedMessageId; // For reply scroll highlight
   List<ChatMessage> _cachedMessages = []; // Cache messages for tap-to-scroll
-  
+
   // Voice recording
   final _cloudStorage = CloudStorageService();
   final _audioRecorder = WebAudioRecorder();
@@ -63,17 +63,20 @@ class _CommunityScreenState extends State<CommunityScreen> {
   void _onScroll() {
     final positions = _itemPositionsListener.itemPositions.value;
     if (positions.isNotEmpty) {
-      bool isBottomVisible = positions.any((p) => p.index == 0 && p.itemLeadingEdge < 0.1);
+      bool isBottomVisible =
+          positions.any((p) => p.index == 0 && p.itemLeadingEdge < 0.1);
       if (!isBottomVisible != _showScrollToBottom) {
         setState(() => _showScrollToBottom = !isBottomVisible);
       }
-      
+
       // Pagination: Check if we are near the top (index messages.length - 1)
       final lastVisibleIndex = positions
           .map((p) => p.index)
           .reduce((max, index) => index > max ? index : max);
-          
-      if (lastVisibleIndex >= _cachedMessages.length - 5 && !_isLoadingMore && _cachedMessages.length >= _currentLimit) {
+
+      if (lastVisibleIndex >= _cachedMessages.length - 5 &&
+          !_isLoadingMore &&
+          _cachedMessages.length >= _currentLimit) {
         _loadMoreMessages();
       }
     }
@@ -85,7 +88,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       _isLoadingMore = true;
       _currentLimit += 20;
     });
-    
+
     // Reset loading flag after a short delay
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted) setState(() => _isLoadingMore = false);
@@ -126,7 +129,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   void _scrollToMessage(String messageId) {
     final index = _cachedMessages.indexWhere((m) => m.id == messageId);
     if (index == -1) return;
-    
+
     if (_itemScrollController.isAttached) {
       _itemScrollController.scrollTo(
         index: index,
@@ -134,7 +137,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         curve: Curves.easeInOut,
       );
     }
-    
+
     // Highlight the message briefly
     setState(() => _highlightedMessageId = messageId);
     Future.delayed(const Duration(seconds: 2), () {
@@ -175,7 +178,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
     _messageController.clear();
     final replyTo = _replyToMessage;
-    
+
     setState(() {
       _replyToMessage = null; // Clear reply after sending
     });
@@ -229,12 +232,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Future<void> _stopAndSendRecording() async {
     _recordingTimer?.cancel();
     final duration = _recordingSeconds;
-    
+
     if (duration < 1) {
       _cancelRecording();
       return;
     }
-    
+
     setState(() {
       _isRecording = false;
       _isUploadingAudio = true;
@@ -248,10 +251,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
       }
 
       final fileName = 'voice_${DateTime.now().millisecondsSinceEpoch}.webm';
-      final audioUrl = await _cloudStorage.uploadAudioBytes(audioBytes, fileName);
-      
+      final audioUrl =
+          await _cloudStorage.uploadAudioBytes(audioBytes, fileName);
+
       if (audioUrl != null && mounted) {
-        await _chatService.sendAudioMessage(audioUrl, duration, replyTo: _replyToMessage);
+        await _chatService.sendAudioMessage(audioUrl, duration,
+            replyTo: _replyToMessage);
         setState(() => _replyToMessage = null);
         Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
       }
@@ -289,7 +294,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+        backgroundColor:
+            isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -298,7 +304,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+                color: isDark
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.black.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -315,20 +323,22 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+                    gradient: const LinearGradient(
+                        colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.forum_rounded, color: Colors.white, size: 20),
+                  child: const Icon(Icons.forum_rounded,
+                      color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      lang.currentLanguage == AppLanguage.arabic 
-                          ? 'المجتمع' 
-                          : lang.currentLanguage == AppLanguage.kurdish 
-                              ? 'کۆمەڵگا' 
+                      lang.currentLanguage == AppLanguage.arabic
+                          ? 'المجتمع'
+                          : lang.currentLanguage == AppLanguage.kurdish
+                              ? 'کۆمەڵگا'
                               : 'Community',
                       style: lang.getTextStyle(
                         fontSize: 18,
@@ -339,17 +349,23 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     // Show role badge
                     if (isAdmin || isModerator)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(
-                          color: isAdmin ? Colors.teal.withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+                          color: isAdmin
+                              ? AppDesign.primary.withOpacity(0.2)
+                              : AppDesign.primary.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          isAdmin ? _getDeveloperText(lang) : _getModeratorText(lang),
+                          isAdmin
+                              ? _getDeveloperText(lang)
+                              : _getModeratorText(lang),
                           style: TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
-                            color: isAdmin ? Colors.teal : Colors.blue,
+                            color:
+                                isAdmin ? AppDesign.primary : AppDesign.primary,
                           ),
                         ),
                       ),
@@ -370,23 +386,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const PrivateMessagesScreen()),
+                          MaterialPageRoute(
+                              builder: (_) => const PrivateMessagesScreen()),
                         ),
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 8),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                              colors: [Color(0xFFF97316), Color(0xFFEA580C)],
                             ),
                             borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0D9488).withOpacity(0.4),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                           child: const Icon(
                             Icons.chat_bubble_rounded,
@@ -404,7 +415,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             decoration: BoxDecoration(
                               color: Colors.red,
                               shape: BoxShape.circle,
-                              border: Border.all(color: isDark ? const Color(0xFF0a1628) : Colors.white, width: 2),
+                              border: Border.all(
+                                  color: isDark
+                                      ? const Color(0xFF1C1917)
+                                      : Colors.white,
+                                  width: 2),
                             ),
                             child: Text(
                               unreadCount > 99 ? '99+' : '$unreadCount',
@@ -427,12 +442,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => ZegoCallScreen(
-                    roomName: lang.currentLanguage == AppLanguage.arabic 
-                        ? 'المجتمع' 
-                        : lang.currentLanguage == AppLanguage.kurdish 
-                            ? 'کۆمەڵگا' 
+                    roomName: lang.currentLanguage == AppLanguage.arabic
+                        ? 'المجتمع'
+                        : lang.currentLanguage == AppLanguage.kurdish
+                            ? 'کۆمەڵگا'
                             : 'Community',
-                    displayName: _authService.currentUser?.displayName ?? 'User',
+                    displayName:
+                        _authService.currentUser?.displayName ?? 'User',
                     odaID: 'community_main',
                     isVideoCall: false,
                     roomType: 'community',
@@ -443,7 +459,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+                  gradient: const LinearGradient(
+                      colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(Icons.call, color: Colors.white, size: 16),
@@ -455,12 +472,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => ZegoCallScreen(
-                    roomName: lang.currentLanguage == AppLanguage.arabic 
-                        ? 'المجتمع' 
-                        : lang.currentLanguage == AppLanguage.kurdish 
-                            ? 'کۆمەڵگا' 
+                    roomName: lang.currentLanguage == AppLanguage.arabic
+                        ? 'المجتمع'
+                        : lang.currentLanguage == AppLanguage.kurdish
+                            ? 'کۆمەڵگا'
                             : 'Community',
-                    displayName: _authService.currentUser?.displayName ?? 'User',
+                    displayName:
+                        _authService.currentUser?.displayName ?? 'User',
                     odaID: 'community_main',
                     isVideoCall: true,
                     roomType: 'community',
@@ -474,15 +492,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   gradient: AppDesign.primaryGradient,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.videocam, color: Colors.white, size: 16),
+                child:
+                    const Icon(Icons.videocam, color: Colors.white, size: 16),
               ),
             ),
             // Admin/Mod panel button
             if (isAdmin || isModerator)
               IconButton(
                 icon: Icon(
-                  Icons.admin_panel_settings, 
-                  color: isAdmin ? Colors.amber : Colors.blue,
+                  Icons.admin_panel_settings,
+                  color: isAdmin ? Colors.amber : AppDesign.primary,
                 ),
                 onPressed: () => _showAdminPanel(lang, isDark, isAdmin),
               ),
@@ -493,19 +512,24 @@ class _CommunityScreenState extends State<CommunityScreen> {
             // Muted Warning Banner
             if (isMuted)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   color: Colors.orange.withOpacity(0.2),
-                  border: Border(bottom: BorderSide(color: Colors.orange.withOpacity(0.3))),
+                  border: Border(
+                      bottom:
+                          BorderSide(color: Colors.orange.withOpacity(0.3))),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.volume_off, color: Colors.orange, size: 18),
+                    const Icon(Icons.volume_off,
+                        color: Colors.orange, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _getMutedBannerText(lang),
-                        style: lang.getTextStyle(color: Colors.orange, fontSize: 12),
+                        style: lang.getTextStyle(
+                            color: Colors.orange, fontSize: 12),
                       ),
                     ),
                   ],
@@ -521,19 +545,25 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 }
                 final activeRooms = snapshot.data!;
                 return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [AppDesign.primary.withOpacity(0.15), AppDesign.accent.withOpacity(0.15)],
+                      colors: [
+                        AppDesign.primary.withOpacity(0.15),
+                        AppDesign.accent.withOpacity(0.15)
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppDesign.primary.withOpacity(0.4)),
+                    border:
+                        Border.all(color: AppDesign.primary.withOpacity(0.4)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
                         child: Row(
                           children: [
                             Container(
@@ -542,7 +572,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                 gradient: AppDesign.primaryGradient,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.videocam, color: Colors.white, size: 14),
+                              child: const Icon(Icons.videocam,
+                                  color: Colors.white, size: 14),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -550,22 +581,27 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    lang.currentLanguage == AppLanguage.arabic 
-                                        ? 'المكالمات النشطة' 
-                                        : lang.currentLanguage == AppLanguage.kurdish 
-                                            ? 'پەیوەندییە چالاکەکان' 
+                                    lang.currentLanguage == AppLanguage.arabic
+                                        ? 'المكالمات النشطة'
+                                        : lang.currentLanguage ==
+                                                AppLanguage.kurdish
+                                            ? 'پەیوەندییە چالاکەکان'
                                             : 'Active Calls',
                                     style: lang.getTextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white : Colors.black87,
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black87,
                                     ),
                                   ),
                                   Text(
                                     '${activeRooms.length} ${lang.currentLanguage == AppLanguage.arabic ? 'مكالمة' : lang.currentLanguage == AppLanguage.kurdish ? 'پەیوەندی' : 'call(s)'}',
                                     style: lang.getTextStyle(
                                       fontSize: 10,
-                                      color: isDark ? Colors.white60 : Colors.black54,
+                                      color: isDark
+                                          ? Colors.white60
+                                          : Colors.black54,
                                     ),
                                   ),
                                 ],
@@ -573,7 +609,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             ),
                             // Live indicator - compact
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(
                                 color: Colors.red,
                                 borderRadius: BorderRadius.circular(10),
@@ -590,7 +627,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 3),
-                                  const Text('LIVE', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                                  const Text('LIVE',
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -599,108 +640,139 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       ),
                       // List of active rooms
                       ...activeRooms.map((room) => GestureDetector(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ZegoCallScreen(
-                              roomName: room.name,
-                              displayName: _authService.currentUser?.displayName ?? 'User',
-                              odaID: room.id,
-                              isVideoCall: room.isVideoCall,
-                              roomType: room.roomType,
-                              groupId: room.groupId,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ZegoCallScreen(
+                                  roomName: room.name,
+                                  displayName:
+                                      _authService.currentUser?.displayName ??
+                                          'User',
+                                  odaID: room.id,
+                                  isVideoCall: room.isVideoCall,
+                                  roomType: room.roomType,
+                                  groupId: room.groupId,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            border: Border(top: BorderSide(color: AppDesign.primary.withOpacity(0.2))),
-                          ),
-                          child: Row(
-                            children: [
-                              // Participants avatars - smaller
-                              SizedBox(
-                                width: 48,
-                                height: 24,
-                                child: Stack(
-                                  children: [
-                                    for (int i = 0; i < room.participants.length.clamp(0, 3); i++)
-                                      Positioned(
-                                        left: i * 14.0,
-                                        child: CircleAvatar(
-                                          radius: 12,
-                                          backgroundColor: [Colors.blue, Colors.green, Colors.teal][i % 3],
-                                          child: Text(
-                                            room.participants[i].name.isNotEmpty 
-                                                ? room.participants[i].name[0].toUpperCase() 
-                                                : '?',
-                                            style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                    top: BorderSide(
+                                        color: AppDesign.primary
+                                            .withOpacity(0.2))),
+                              ),
+                              child: Row(
+                                children: [
+                                  // Participants avatars - smaller
+                                  SizedBox(
+                                    width: 48,
+                                    height: 24,
+                                    child: Stack(
+                                      children: [
+                                        for (int i = 0;
+                                            i <
+                                                room.participants.length
+                                                    .clamp(0, 3);
+                                            i++)
+                                          Positioned(
+                                            left: i * 14.0,
+                                            child: CircleAvatar(
+                                              radius: 12,
+                                              backgroundColor: [
+                                                AppDesign.primary,
+                                                Colors.green,
+                                                AppDesign.primary
+                                              ][i % 3],
+                                              child: Text(
+                                                room.participants[i].name
+                                                        .isNotEmpty
+                                                    ? room
+                                                        .participants[i].name[0]
+                                                        .toUpperCase()
+                                                    : '?',
+                                                style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 8,
+                                                    fontWeight:
+                                                        FontWeight.bold),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          room.name,
+                                          style: lang.getTextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: isDark
+                                                ? Colors.white
+                                                : Colors.black87,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          '${room.participantCount} ${lang.currentLanguage == AppLanguage.arabic ? 'مشارك' : lang.currentLanguage == AppLanguage.kurdish ? 'بەشداربوو' : 'participants'}',
+                                          style: lang.getTextStyle(
+                                            fontSize: 9,
+                                            color: isDark
+                                                ? Colors.white54
+                                                : Colors.black45,
                                           ),
                                         ),
-                                      ),
-                                  ],
-                                ),
+                                      ],
+                                    ),
+                                  ),
+                                  // Join button - compact for mobile
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      gradient: AppDesign.primaryGradient,
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: AppDesign.cardShadow,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                            room.isVideoCall
+                                                ? Icons.videocam
+                                                : Icons.call,
+                                            color: Colors.white,
+                                            size: 12),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          lang.currentLanguage ==
+                                                  AppLanguage.arabic
+                                              ? 'انضم'
+                                              : lang.currentLanguage ==
+                                                      AppLanguage.kurdish
+                                                  ? 'داخڵبە'
+                                                  : 'Join',
+                                          style: lang.getTextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      room.name,
-                                      style: lang.getTextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: isDark ? Colors.white : Colors.black87,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    Text(
-                                      '${room.participantCount} ${lang.currentLanguage == AppLanguage.arabic ? 'مشارك' : lang.currentLanguage == AppLanguage.kurdish ? 'بەشداربوو' : 'participants'}',
-                                      style: lang.getTextStyle(
-                                        fontSize: 9,
-                                        color: isDark ? Colors.white54 : Colors.black45,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Join button - compact for mobile
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  gradient: AppDesign.primaryGradient,
-                                  borderRadius: BorderRadius.circular(16),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppDesign.primary.withOpacity(0.3),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(room.isVideoCall ? Icons.videocam : Icons.call, color: Colors.white, size: 12),
-                                    const SizedBox(width: 3),
-                                    Text(
-                                      lang.currentLanguage == AppLanguage.arabic 
-                                          ? 'انضم' 
-                                          : lang.currentLanguage == AppLanguage.kurdish 
-                                              ? 'داخڵبە' 
-                                              : 'Join',
-                                      style: lang.getTextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )),
+                            ),
+                          )),
                     ],
                   ),
                 );
@@ -712,21 +784,29 @@ class _CommunityScreenState extends State<CommunityScreen> {
               stream: _chatService.getPinnedMessages(),
               builder: (context, snapshot) {
                 // Handle errors silently for pinned messages
-                if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                if (snapshot.hasError ||
+                    !snapshot.hasData ||
+                    snapshot.data!.isEmpty) {
                   return const SizedBox.shrink();
                 }
                 final pinnedMessages = snapshot.data!;
                 return GestureDetector(
-                  onTap: () => _showPinnedMessages(pinnedMessages, lang, isDark),
+                  onTap: () =>
+                      _showPinnedMessages(pinnedMessages, lang, isDark),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isDark ? AppDesign.darkSurface : Colors.amber.shade50,
-                      border: Border(bottom: BorderSide(color: Colors.amber.withOpacity(0.3))),
+                      color:
+                          isDark ? AppDesign.darkSurface : Colors.amber.shade50,
+                      border: Border(
+                          bottom:
+                              BorderSide(color: Colors.amber.withOpacity(0.3))),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.push_pin, color: Colors.amber, size: 18),
+                        const Icon(Icons.push_pin,
+                            color: Colors.amber, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
                           child: ConstrainedBox(
@@ -734,7 +814,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             child: SingleChildScrollView(
                               child: Text(
                                 pinnedMessages.first.text,
-                                style: lang.getTextStyle(color: isDark ? Colors.white70 : Colors.black54, fontSize: 13),
+                                style: lang.getTextStyle(
+                                    color: isDark
+                                        ? Colors.white70
+                                        : Colors.black54,
+                                    fontSize: 13),
                               ),
                             ),
                           ),
@@ -742,23 +826,29 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         if (isAdmin || isModerator)
                           GestureDetector(
                             onTap: () async {
-                              await _chatService.unpinMessage(pinnedMessages.first.id);
+                              await _chatService
+                                  .unpinMessage(pinnedMessages.first.id);
                             },
                             child: const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 8.0),
-                              child: Icon(Icons.close, color: Colors.red, size: 20),
+                              child: Icon(Icons.close,
+                                  color: Colors.red, size: 20),
                             ),
                           ),
                         if (pinnedMessages.length > 1)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.amber.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '+${pinnedMessages.length - 1}',
-                              style: const TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                  color: Colors.amber,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold),
                             ),
                           ),
                         Icon(
@@ -772,7 +862,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 );
               },
             ),
-            
+
             // Messages List with Scroll to Bottom Button
             Expanded(
               child: Stack(
@@ -785,11 +875,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.error_outline, size: 60, color: Colors.red[300]),
+                              Icon(Icons.error_outline,
+                                  size: 60, color: Colors.red[300]),
                               const SizedBox(height: 16),
                               Text(
                                 'Error: ${snapshot.error}',
-                                style: lang.getTextStyle(color: Colors.red, fontSize: 14),
+                                style: lang.getTextStyle(
+                                    color: Colors.red, fontSize: 14),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -797,7 +889,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         );
                       }
 
-                      if (snapshot.connectionState == ConnectionState.waiting && !_isInitialized) {
+                      if (snapshot.connectionState == ConnectionState.waiting &&
+                          !_isInitialized) {
                         return const Center(child: CircularProgressIndicator());
                       }
 
@@ -806,15 +899,23 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.chat_bubble_outline, size: 80, color: isDark ? Colors.white24 : Colors.grey[300]),
+                              Icon(Icons.chat_bubble_outline,
+                                  size: 80,
+                                  color: isDark
+                                      ? Colors.white24
+                                      : Colors.grey[300]),
                               const SizedBox(height: 16),
                               Text(
-                                lang.currentLanguage == AppLanguage.arabic 
-                                    ? 'لا توجد رسائل بعد' 
-                                    : lang.currentLanguage == AppLanguage.kurdish 
-                                        ? 'هێشتا هیچ نامەیەک نییە' 
+                                lang.currentLanguage == AppLanguage.arabic
+                                    ? 'لا توجد رسائل بعد'
+                                    : lang.currentLanguage ==
+                                            AppLanguage.kurdish
+                                        ? 'هێشتا هیچ نامەیەک نییە'
                                         : 'No messages yet',
-                                style: lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey, fontSize: 16),
+                                style: lang.getTextStyle(
+                                    color:
+                                        isDark ? Colors.white38 : Colors.grey,
+                                    fontSize: 16),
                               ),
                             ],
                           ),
@@ -840,18 +941,26 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             );
                           }
                           final message = messages[index];
-                          final isOwnMessage = message.senderId == currentUserId;
-                          
+                          final isOwnMessage =
+                              message.senderId == currentUserId;
+
                           // Check if this message is a reply to one of the current user's messages
                           bool isReplyToMe = false;
-                          if (message.isReply && message.replyToId != null && !isOwnMessage) {
-                            final originalMsg = messages.where((m) => m.id == message.replyToId).toList();
-                            if (originalMsg.isNotEmpty && originalMsg.first.senderId == currentUserId) {
+                          if (message.isReply &&
+                              message.replyToId != null &&
+                              !isOwnMessage) {
+                            final originalMsg = messages
+                                .where((m) => m.id == message.replyToId)
+                                .toList();
+                            if (originalMsg.isNotEmpty &&
+                                originalMsg.first.senderId == currentUserId) {
                               isReplyToMe = true;
                             }
                           }
 
-                          return _buildMessageBubble(message, isOwnMessage, isAdmin, isModerator, lang, isDark, isReplyToMe: isReplyToMe);
+                          return _buildMessageBubble(message, isOwnMessage,
+                              isAdmin, isModerator, lang, isDark,
+                              isReplyToMe: isReplyToMe);
                         },
                       );
                     },
@@ -870,16 +979,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0D9488),
+                            color: const Color(0xFFF97316),
                             shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0D9488).withOpacity(0.5),
-                                blurRadius: 10,
-                                spreadRadius: 2,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                           child: const Icon(
                             Icons.keyboard_double_arrow_down_rounded,
@@ -892,7 +994,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ],
               ),
             ),
-            
+
             // Input Area with Reply Preview
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -900,17 +1002,20 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 // Reply Preview Bar
                 if (_replyToMessage != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: isDark ? AppDesign.darkSurface : Colors.grey[100],
                       border: Border(
-                        left: BorderSide(color: Colors.blue, width: 4),
-                        bottom: BorderSide(color: isDark ? Colors.white12 : Colors.grey[300]!),
+                        left: BorderSide(color: AppDesign.primary, width: 4),
+                        bottom: BorderSide(
+                            color: isDark ? Colors.white12 : Colors.grey[300]!),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.reply, color: Colors.blue, size: 18),
+                        const Icon(Icons.reply,
+                            color: AppDesign.primary, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -922,14 +1027,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                 style: lang.getTextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
+                                  color: AppDesign.primary,
                                 ),
                               ),
                               Text(
                                 _replyToMessage!.text,
                                 style: lang.getTextStyle(
                                   fontSize: 12,
-                                  color: isDark ? Colors.white54 : Colors.grey[600]!,
+                                  color: isDark
+                                      ? Colors.white54
+                                      : Colors.grey[600]!,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -938,180 +1045,221 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           ),
                         ),
                         IconButton(
-                          icon: Icon(Icons.close, size: 18, color: isDark ? Colors.white54 : Colors.grey),
-                          onPressed: () => setState(() => _replyToMessage = null),
+                          icon: Icon(Icons.close,
+                              size: 18,
+                              color: isDark ? Colors.white54 : Colors.grey),
+                          onPressed: () =>
+                              setState(() => _replyToMessage = null),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                         ),
                       ],
                     ),
                   ),
-                
+
                 // Main Input Container
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: isDark ? AppDesign.darkSurface : Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
-              child: SafeArea(
-                child: _isRecording 
-                  // RECORDING MODE
-                  ? Row(
-                      children: [
-                        // Cancel button
-                        GestureDetector(
-                          onTap: _cancelRecording,
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: const Icon(Icons.delete_outline, color: Colors.red, size: 24),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // Recording indicator
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(25),
-                              border: Border.all(color: Colors.red.withOpacity(0.3)),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 10, height: 10,
+                  child: SafeArea(
+                    child: _isRecording
+                        // RECORDING MODE
+                        ? Row(
+                            children: [
+                              // Cancel button
+                              GestureDetector(
+                                onTap: _cancelRecording,
+                                child: Container(
+                                  padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: Colors.red,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [BoxShadow(color: Colors.red.withOpacity(0.5), blurRadius: 6)],
+                                    color: Colors.red.withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                  child: const Icon(Icons.delete_outline,
+                                      color: Colors.red, size: 24),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              // Recording indicator
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(25),
+                                    border: Border.all(
+                                        color: Colors.red.withOpacity(0.3)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                          boxShadow: AppDesign.cardShadow,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        _formatRecordingTime(_recordingSeconds),
+                                        style: lang.getTextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        lang.currentLanguage ==
+                                                AppLanguage.kurdish
+                                            ? 'تۆمارکردن...'
+                                            : lang.currentLanguage ==
+                                                    AppLanguage.arabic
+                                                ? 'تسجيل...'
+                                                : 'Recording...',
+                                        style: lang.getTextStyle(
+                                            fontSize: 12,
+                                            color: Colors.red.withOpacity(0.7)),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  _formatRecordingTime(_recordingSeconds),
+                              ),
+                              const SizedBox(width: 12),
+                              // Send recording button
+                              GestureDetector(
+                                onTap: _stopAndSendRecording,
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(colors: [
+                                      Color(0xFFF97316),
+                                      Color(0xFFEA580C)
+                                    ]),
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                  child: const Icon(Icons.send,
+                                      color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          )
+                        // NORMAL TEXT MODE
+                        : Row(
+                            children: [
+                              // Mic button
+                              if (!isMuted)
+                                GestureDetector(
+                                  onTap: _isUploadingAudio
+                                      ? null
+                                      : _startRecording,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: _isUploadingAudio
+                                          ? Colors.grey.withOpacity(0.15)
+                                          : AppDesign.primary.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(25),
+                                    ),
+                                    child: _isUploadingAudio
+                                        ? const SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: AppDesign.primary),
+                                          )
+                                        : const Icon(Icons.mic,
+                                            color: AppDesign.primary, size: 24),
+                                  ),
+                                ),
+                              if (!isMuted) const SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  controller: _messageController,
+                                  textDirection: lang.textDirection,
+                                  enabled: !isMuted,
+                                  minLines: 2,
+                                  maxLines: 4,
+                                  decoration: InputDecoration(
+                                    hintText: isMuted
+                                        ? _getMutedHintText(lang)
+                                        : (lang.currentLanguage ==
+                                                AppLanguage.arabic
+                                            ? 'اكتب رسالة...'
+                                            : lang.currentLanguage ==
+                                                    AppLanguage.kurdish
+                                                ? 'نامەیەک بنووسە...'
+                                                : 'Type a message...'),
+                                    hintStyle: lang.getTextStyle(
+                                      color: isMuted
+                                          ? Colors.orange
+                                          : (isDark
+                                              ? Colors.white38
+                                              : Colors.grey),
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(25),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    filled: true,
+                                    fillColor: isMuted
+                                        ? Colors.orange.withOpacity(0.1)
+                                        : (isDark
+                                            ? Colors.white.withOpacity(0.1)
+                                            : Colors.grey[100]),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 12),
+                                  ),
                                   style: lang.getTextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black87),
+                                  onSubmitted: (_) => _sendMessage(),
                                 ),
-                                const Spacer(),
-                                Text(
-                                  lang.currentLanguage == AppLanguage.kurdish ? 'تۆمارکردن...' :
-                                  lang.currentLanguage == AppLanguage.arabic ? 'تسجيل...' : 'Recording...',
-                                  style: lang.getTextStyle(fontSize: 12, color: Colors.red.withOpacity(0.7)),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // Send recording button
-                        GestureDetector(
-                          onTap: _stopAndSendRecording,
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: const Icon(Icons.send, color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    )
-                  // NORMAL TEXT MODE
-                  : Row(
-                      children: [
-                        // Mic button
-                        if (!isMuted)
-                          GestureDetector(
-                            onTap: _isUploadingAudio ? null : _startRecording,
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: _isUploadingAudio 
-                                    ? Colors.grey.withOpacity(0.15)
-                                    : AppDesign.primary.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(25),
                               ),
-                              child: _isUploadingAudio
-                                  ? const SizedBox(
-                                      width: 24, height: 24,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: AppDesign.primary),
-                                    )
-                                  : const Icon(Icons.mic, color: AppDesign.primary, size: 24),
-                            ),
-                          ),
-                        if (!isMuted) const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: _messageController,
-                            textDirection: lang.textDirection,
-                            enabled: !isMuted,
-                            minLines: 2,
-                            maxLines: 4,
-                            decoration: InputDecoration(
-                              hintText: isMuted 
-                                  ? _getMutedHintText(lang)
-                                  : (lang.currentLanguage == AppLanguage.arabic 
-                                      ? 'اكتب رسالة...' 
-                                      : lang.currentLanguage == AppLanguage.kurdish 
-                                          ? 'نامەیەک بنووسە...' 
-                                          : 'Type a message...'),
-                              hintStyle: lang.getTextStyle(
-                                color: isMuted ? Colors.orange : (isDark ? Colors.white38 : Colors.grey),
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(25),
-                                borderSide: BorderSide.none,
-                              ),
-                              filled: true,
-                              fillColor: isMuted 
-                                  ? Colors.orange.withOpacity(0.1) 
-                                  : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100]),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                            ),
-                            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
-                            onSubmitted: (_) => _sendMessage(),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        GestureDetector(
-                          onTap: (_isLoading || isMuted) ? null : _sendMessage,
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: isMuted 
-                                  ? const LinearGradient(colors: [Colors.grey, Colors.grey])
-                                  : const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                  )
-                                : Icon(
-                                    isMuted ? Icons.volume_off : Icons.send,
-                                    color: Colors.white,
+                              const SizedBox(width: 12),
+                              GestureDetector(
+                                onTap: (_isLoading || isMuted)
+                                    ? null
+                                    : _sendMessage,
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    gradient: isMuted
+                                        ? const LinearGradient(
+                                            colors: [Colors.grey, Colors.grey])
+                                        : const LinearGradient(colors: [
+                                            Color(0xFFF97316),
+                                            Color(0xFFEA580C)
+                                          ]),
+                                    borderRadius: BorderRadius.circular(25),
                                   ),
+                                  child: _isLoading
+                                      ? const SizedBox(
+                                          width: 24,
+                                          height: 24,
+                                          child: CircularProgressIndicator(
+                                              color: Colors.white,
+                                              strokeWidth: 2),
+                                        )
+                                      : Icon(
+                                          isMuted
+                                              ? Icons.volume_off
+                                              : Icons.send,
+                                          color: Colors.white,
+                                        ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                ),
-              ),
+                  ),
                 ),
               ],
             ),
@@ -1121,7 +1269,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     );
   }
 
-  Widget _buildMessageBubble(ChatMessage message, bool isOwnMessage, bool isAdmin, bool isModerator, LanguageService lang, bool isDark, {bool isReplyToMe = false}) {
+  Widget _buildMessageBubble(ChatMessage message, bool isOwnMessage,
+      bool isAdmin, bool isModerator, LanguageService lang, bool isDark,
+      {bool isReplyToMe = false}) {
     final senderIsAdmin = message.senderRole == UserRole.admin;
     final senderIsModerator = message.senderRole == UserRole.moderator;
     final isHighlighted = _highlightedMessageId == message.id;
@@ -1137,22 +1287,30 @@ class _CommunityScreenState extends State<CommunityScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppDesign.primary.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppDesign.primary.withOpacity(0.3)),
+                    border:
+                        Border.all(color: AppDesign.primary.withOpacity(0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.reply, size: 12, color: AppDesign.primary),
+                      const Icon(Icons.reply,
+                          size: 12, color: AppDesign.primary),
                       const SizedBox(width: 4),
                       Text(
-                        lang.currentLanguage == AppLanguage.kurdish ? '${message.senderName} ڕیپلەی بۆ تۆی کرد' :
-                        lang.currentLanguage == AppLanguage.arabic ? '${message.senderName} رد عليك' :
-                        '${message.senderName} replied to you',
-                        style: lang.getTextStyle(fontSize: 10, color: AppDesign.primary, fontWeight: FontWeight.w600),
+                        lang.currentLanguage == AppLanguage.kurdish
+                            ? '${message.senderName} ڕیپلەی بۆ تۆی کرد'
+                            : lang.currentLanguage == AppLanguage.arabic
+                                ? '${message.senderName} رد عليك'
+                                : '${message.senderName} replied to you',
+                        style: lang.getTextStyle(
+                            fontSize: 10,
+                            color: AppDesign.primary,
+                            fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -1161,248 +1319,300 @@ class _CommunityScreenState extends State<CommunityScreen> {
             ),
           ),
         Dismissible(
-      key: Key('swipe_${message.id}'),
-      direction: DismissDirection.startToEnd, // Swipe right
-      dismissThresholds: const {DismissDirection.startToEnd: 0.15}, // Only 15% swipe needed
-      movementDuration: const Duration(milliseconds: 100),
-      confirmDismiss: (direction) async {
-        // Set reply and return false (don't dismiss)
-        setState(() => _replyToMessage = message);
-        return false;
-      },
-      background: Container(
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 20),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.reply, color: Colors.blue, size: 20),
+          key: Key('swipe_${message.id}'),
+          direction: DismissDirection.startToEnd, // Swipe right
+          dismissThresholds: const {
+            DismissDirection.startToEnd: 0.15
+          }, // Only 15% swipe needed
+          movementDuration: const Duration(milliseconds: 100),
+          confirmDismiss: (direction) async {
+            // Set reply and return false (don't dismiss)
+            setState(() => _replyToMessage = message);
+            return false;
+          },
+          background: Container(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.only(left: 20),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppDesign.primary.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.reply,
+                      color: AppDesign.primary, size: 20),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-      child: GestureDetector(
-        onLongPress: () => _showMessageOptions(message, isOwnMessage, isAdmin, isModerator, lang, isDark),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 500),
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: isHighlighted ? Colors.blue.withOpacity(0.15) : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
           ),
-          child: Row(
-            mainAxisAlignment: isOwnMessage ? MainAxisAlignment.end : MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (!isOwnMessage) ...[
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: senderIsAdmin 
-                    ? Colors.teal.withOpacity(0.2) 
-                    : senderIsModerator 
-                        ? Colors.blue.withOpacity(0.2) 
-                        : Colors.grey.withOpacity(0.2),
-                child: Text(
-                  message.senderName.isNotEmpty ? message.senderName[0].toUpperCase() : '?',
-                  style: TextStyle(
-                    color: senderIsAdmin ? Colors.teal : senderIsModerator ? Colors.blue : Colors.grey,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
+          child: GestureDetector(
+            onLongPress: () => _showMessageOptions(
+                message, isOwnMessage, isAdmin, isModerator, lang, isDark),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 500),
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: isHighlighted
+                    ? AppDesign.primary.withOpacity(0.15)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
               ),
-              const SizedBox(width: 8),
-            ],
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  gradient: isOwnMessage
-                      ? const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)])
-                      : null,
-                  color: isOwnMessage ? null : (isDark ? AppDesign.darkSurface : Colors.white),
-                  borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(20),
-                    topRight: const Radius.circular(20),
-                    bottomLeft: Radius.circular(isOwnMessage ? 20 : 4),
-                    bottomRight: Radius.circular(isOwnMessage ? 4 : 20),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: isOwnMessage ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                  children: [
-                    if (!isOwnMessage)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            message.senderName,
-                            style: lang.getTextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: senderIsAdmin 
-                                  ? Colors.teal 
-                                  : senderIsModerator 
-                                      ? Colors.blue 
-                                      : (isDark ? Colors.white70 : Colors.grey[600]!),
-                            ),
-                          ),
-                          if (senderIsAdmin) ...[
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.teal.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                _getDeveloperText(lang),
-                                style: const TextStyle(color: Colors.teal, fontSize: 9, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ],
-                          if (senderIsModerator) ...[
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.blue.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                _getModeratorText(lang),
-                                style: const TextStyle(color: Colors.blue, fontSize: 9, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ],
-                          if (message.isPinned) ...[
-                            const SizedBox(width: 4),
-                            const Icon(Icons.push_pin, size: 12, color: Colors.amber),
-                          ],
-                        ],
-                      ),
-                    if (!isOwnMessage) const SizedBox(height: 4),
-                    // Message Content
-                    if (message.isAudio)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: WebAudioPlayerWidget(
-                          audioUrl: message.audioUrl!,
-                          durationSeconds: message.audioDuration ?? 0,
-                          activeColor: isOwnMessage ? Colors.white : AppDesign.primary,
-                          inactiveColor: isOwnMessage ? Colors.white54 : Colors.grey,
+              child: Row(
+                mainAxisAlignment: isOwnMessage
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (!isOwnMessage) ...[
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: senderIsAdmin
+                          ? AppDesign.primary.withOpacity(0.2)
+                          : senderIsModerator
+                              ? AppDesign.primary.withOpacity(0.2)
+                              : Colors.grey.withOpacity(0.2),
+                      child: Text(
+                        message.senderName.isNotEmpty
+                            ? message.senderName[0].toUpperCase()
+                            : '?',
+                        style: TextStyle(
+                          color: senderIsAdmin
+                              ? AppDesign.primary
+                              : senderIsModerator
+                                  ? AppDesign.primary
+                                  : Colors.grey,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
                         ),
-                      )
-                    else if (message.isReply)
-                      GestureDetector(
-                        onTap: () {
-                          if (message.replyToId != null) {
-                            _scrollToMessage(message.replyToId!);
-                          }
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: isOwnMessage 
-                                ? Colors.white.withOpacity(0.1) 
-                                : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.1)),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border(
-                              left: BorderSide(
-                                color: isOwnMessage ? Colors.white70 : Colors.blue,
-                                width: 3,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        gradient: isOwnMessage
+                            ? const LinearGradient(
+                                colors: [Color(0xFFF97316), Color(0xFFEA580C)])
+                            : null,
+                        color: isOwnMessage
+                            ? null
+                            : (isDark ? AppDesign.darkSurface : Colors.white),
+                        borderRadius: BorderRadius.only(
+                          topLeft: const Radius.circular(20),
+                          topRight: const Radius.circular(20),
+                          bottomLeft: Radius.circular(isOwnMessage ? 20 : 4),
+                          bottomRight: Radius.circular(isOwnMessage ? 4 : 20),
+                        ),
+                        boxShadow: AppDesign.cardShadow,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: isOwnMessage
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
+                        children: [
+                          if (!isOwnMessage)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  message.senderName,
+                                  style: lang.getTextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: senderIsAdmin
+                                        ? AppDesign.primary
+                                        : senderIsModerator
+                                            ? AppDesign.primary
+                                            : (isDark
+                                                ? Colors.white70
+                                                : Colors.grey[600]!),
+                                  ),
+                                ),
+                                if (senderIsAdmin) ...[
+                                  const SizedBox(width: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: AppDesign.primary.withOpacity(0.2),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      _getDeveloperText(lang),
+                                      style: const TextStyle(
+                                          color: AppDesign.primary,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                ],
+                                if (senderIsModerator) ...[
+                                  const SizedBox(width: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: AppDesign.primary.withOpacity(0.2),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      _getModeratorText(lang),
+                                      style: const TextStyle(
+                                          color: AppDesign.primary,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                ],
+                                if (message.isPinned) ...[
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.push_pin,
+                                      size: 12, color: Colors.amber),
+                                ],
+                              ],
+                            ),
+                          if (!isOwnMessage) const SizedBox(height: 4),
+                          // Message Content
+                          if (message.isAudio)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: WebAudioPlayerWidget(
+                                audioUrl: message.audioUrl!,
+                                durationSeconds: message.audioDuration ?? 0,
+                                activeColor: isOwnMessage
+                                    ? Colors.white
+                                    : AppDesign.primary,
+                                inactiveColor:
+                                    isOwnMessage ? Colors.white54 : Colors.grey,
+                              ),
+                            )
+                          else if (message.isReply)
+                            GestureDetector(
+                              onTap: () {
+                                if (message.replyToId != null) {
+                                  _scrollToMessage(message.replyToId!);
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 6),
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: isOwnMessage
+                                      ? Colors.white.withOpacity(0.1)
+                                      : (isDark
+                                          ? Colors.white.withOpacity(0.05)
+                                          : Colors.grey.withOpacity(0.1)),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: isOwnMessage
+                                          ? Colors.white70
+                                          : AppDesign.primary,
+                                      width: 3,
+                                    ),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      message.replyToSenderName ?? '',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: isOwnMessage
+                                            ? Colors.white70
+                                            : AppDesign.primary,
+                                      ),
+                                    ),
+                                    Text(
+                                      message.replyToText ?? '',
+                                      style: lang.getTextStyle(
+                                        fontSize: 11,
+                                        color: isOwnMessage
+                                            ? Colors.white60
+                                            : (isDark
+                                                ? Colors.white54
+                                                : Colors.grey[600]!),
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          if (!message.isAudio)
+                            Text(
+                              message.text,
+                              style: lang.getTextStyle(
+                                fontSize: 14,
+                                color: isOwnMessage
+                                    ? Colors.white
+                                    : (isDark ? Colors.white : Colors.black87),
+                              ),
+                            ),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                message.replyToSenderName ?? '',
+                                _formatTime(message.createdAt),
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: isOwnMessage ? Colors.white70 : Colors.blue,
+                                  fontSize: 10,
+                                  color: isOwnMessage
+                                      ? Colors.white70
+                                      : (isDark ? Colors.white38 : Colors.grey),
                                 ),
                               ),
-                              Text(
-                                message.replyToText ?? '',
-                                style: lang.getTextStyle(
-                                  fontSize: 11,
-                                  color: isOwnMessage ? Colors.white60 : (isDark ? Colors.white54 : Colors.grey[600]!),
+                              if (message.isEdited) ...[
+                                const SizedBox(width: 4),
+                                Text(
+                                  lang.currentLanguage == AppLanguage.arabic
+                                      ? '(معدل)'
+                                      : lang.currentLanguage ==
+                                              AppLanguage.kurdish
+                                          ? '(دەستکاریکراو)'
+                                          : '(edited)',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontStyle: FontStyle.italic,
+                                    color: isOwnMessage
+                                        ? Colors.white60
+                                        : (isDark
+                                            ? Colors.white30
+                                            : Colors.grey[400]),
+                                  ),
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              ],
                             ],
                           ),
-                        ),
-                      ),
-                    if (!message.isAudio)
-                      Text(
-                        message.text,
-                        style: lang.getTextStyle(
-                          fontSize: 14,
-                          color: isOwnMessage ? Colors.white : (isDark ? Colors.white : Colors.black87),
-                        ),
-                      ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _formatTime(message.createdAt),
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isOwnMessage ? Colors.white70 : (isDark ? Colors.white38 : Colors.grey),
-                          ),
-                        ),
-                        if (message.isEdited) ...[
-                          const SizedBox(width: 4),
-                          Text(
-                            lang.currentLanguage == AppLanguage.arabic ? '(معدل)' : lang.currentLanguage == AppLanguage.kurdish ? '(دەستکاریکراو)' : '(edited)',
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontStyle: FontStyle.italic,
-                              color: isOwnMessage ? Colors.white60 : (isDark ? Colors.white30 : Colors.grey[400]),
-                            ),
+                          // Reactions Display
+                          ReactionsDisplay(
+                            reactions: message.reactions,
+                            isOwnMessage: isOwnMessage,
+                            isDark: isDark,
+                            onReactionTap: (emoji, hasReacted) {
+                              _chatService.toggleReaction(
+                                  message.id, emoji, hasReacted);
+                            },
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                    // Reactions Display
-                    ReactionsDisplay(
-                      reactions: message.reactions,
-                      isOwnMessage: isOwnMessage,
-                      isDark: isDark,
-                      onReactionTap: (emoji, hasReacted) {
-                        _chatService.toggleReaction(message.id, emoji, hasReacted);
-                      },
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
-        ),
-      ),
-    ),
       ],
     );
   }
@@ -1412,14 +1622,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final hour = dateTime.hour.toString().padLeft(2, '0');
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final timeStr = '$hour:$minute';
-    
-    if (dateTime.year == now.year && dateTime.month == now.month && dateTime.day == now.day) {
+
+    if (dateTime.year == now.year &&
+        dateTime.month == now.month &&
+        dateTime.day == now.day) {
       return timeStr;
     }
     return '${dateTime.year}/${dateTime.month}/${dateTime.day} $timeStr';
   }
 
-  void _showMessageOptions(ChatMessage message, bool isOwnMessage, bool isAdmin, bool isModerator, LanguageService lang, bool isDark) {
+  void _showMessageOptions(ChatMessage message, bool isOwnMessage, bool isAdmin,
+      bool isModerator, LanguageService lang, bool isDark) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -1437,245 +1650,263 @@ class _CommunityScreenState extends State<CommunityScreen> {
           textDirection: lang.textDirection,
           child: SingleChildScrollView(
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white24 : Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              
-              // Reaction Picker Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: availableReactions.map((emoji) {
-                  final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
-                  final hasReacted = message.reactions[emoji]?.contains(currentUserId) ?? false;
-                  return GestureDetector(
+                const SizedBox(height: 16),
+
+                // Reaction Picker Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: availableReactions.map((emoji) {
+                    final currentUserId =
+                        FirebaseAuth.instance.currentUser?.uid ?? '';
+                    final hasReacted =
+                        message.reactions[emoji]?.contains(currentUserId) ??
+                            false;
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                        _chatService.toggleReaction(
+                            message.id, emoji, hasReacted);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: hasReacted
+                              ? const Color(0xFFF97316).withOpacity(0.3)
+                              : (isDark
+                                  ? Colors.white.withOpacity(0.1)
+                                  : Colors.grey.withOpacity(0.1)),
+                          borderRadius: BorderRadius.circular(12),
+                          border: hasReacted
+                              ? Border.all(color: const Color(0xFFF97316))
+                              : null,
+                        ),
+                        child: Text(emoji, style: getEmojiStyle(24)),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                Divider(color: isDark ? Colors.white12 : Colors.grey[300]),
+                const SizedBox(height: 8),
+
+                // Send Private Message (if not own message)
+                if (!isOwnMessage)
+                  _buildOptionItem(
+                    icon: Icons.mail_outline,
+                    title: lang.currentLanguage == AppLanguage.arabic
+                        ? 'إرسال رسالة خاصة'
+                        : lang.currentLanguage == AppLanguage.kurdish
+                            ? 'ناردنی نامەی تایبەت'
+                            : 'Send Private Message',
+                    color: AppDesign.primary,
+                    isDark: isDark,
+                    lang: lang,
                     onTap: () {
                       Navigator.pop(context);
-                      _chatService.toggleReaction(message.id, emoji, hasReacted);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PrivateChatScreen(
+                            otherUserId: message.senderId,
+                            otherUserName: message.senderName,
+                          ),
+                        ),
+                      );
                     },
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: hasReacted 
-                            ? const Color(0xFF0D9488).withOpacity(0.3) 
-                            : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey.withOpacity(0.1)),
-                        borderRadius: BorderRadius.circular(12),
-                        border: hasReacted 
-                            ? Border.all(color: const Color(0xFF0D9488))
-                            : null,
-                      ),
-                      child: Text(emoji, style: getEmojiStyle(24)),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-              Divider(color: isDark ? Colors.white12 : Colors.grey[300]),
-              const SizedBox(height: 8),
-              
-              // Send Private Message (if not own message)
-              if (!isOwnMessage)
+                  ),
+
+                // Reply option (always available)
                 _buildOptionItem(
-                  icon: Icons.mail_outline,
-                  title: lang.currentLanguage == AppLanguage.arabic 
-                      ? 'إرسال رسالة خاصة' 
-                      : lang.currentLanguage == AppLanguage.kurdish 
-                          ? 'ناردنی نامەی تایبەت' 
-                          : 'Send Private Message',
-                  color: Colors.blue,
+                  icon: Icons.reply,
+                  title: _getReplyText(lang),
+                  color: AppDesign.primary,
                   isDark: isDark,
                   lang: lang,
                   onTap: () {
                     Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PrivateChatScreen(
-                          otherUserId: message.senderId,
-                          otherUserName: message.senderName,
-                        ),
+                    setState(() => _replyToMessage = message);
+                  },
+                ),
+
+                // Copy message (always available)
+                _buildOptionItem(
+                  icon: Icons.copy,
+                  title: _getCopyText(lang),
+                  color: AppDesign.primary,
+                  isDark: isDark,
+                  lang: lang,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Clipboard.setData(ClipboardData(text: message.text));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(_getCopiedText(lang)),
+                        backgroundColor: AppDesign.primary,
+                        duration: const Duration(seconds: 1),
                       ),
                     );
                   },
                 ),
-              
-              // Reply option (always available)
-              _buildOptionItem(
-                icon: Icons.reply,
-                title: _getReplyText(lang),
-                color: Colors.blue,
-                isDark: isDark,
-                lang: lang,
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _replyToMessage = message);
-                },
-              ),
-              
-              // Copy message (always available)
-              _buildOptionItem(
-                icon: Icons.copy,
-                title: _getCopyText(lang),
-                color: Colors.teal,
-                isDark: isDark,
-                lang: lang,
-                onTap: () {
-                  Navigator.pop(context);
-                  Clipboard.setData(ClipboardData(text: message.text));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(_getCopiedText(lang)),
-                      backgroundColor: Colors.teal,
-                      duration: const Duration(seconds: 1),
-                    ),
-                  );
-                },
-              ),
-              
-              // Edit (own messages only)
-              if (isOwnMessage)
-                _buildOptionItem(
-                  icon: Icons.edit,
-                  title: _getEditText(lang),
-                  color: Colors.blue,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showEditDialog(message, lang, isDark);
-                  },
-                ),
-              
-              // Delete (own messages or admin)
-              if (isOwnMessage || isAdmin)
-                _buildOptionItem(
-                  icon: Icons.delete,
-                  title: _getDeleteText(lang),
-                  color: Colors.red,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () {
-                    Navigator.pop(context);
-                    _confirmDelete(message, lang, isDark);
-                  },
-                ),
-              
-              // Pin/Unpin (admin or moderator)
-              if (isAdmin || isModerator)
-                _buildOptionItem(
-                  icon: message.isPinned ? Icons.push_pin_outlined : Icons.push_pin,
-                  title: message.isPinned ? _getUnpinText(lang) : _getPinText(lang),
-                  color: Colors.amber,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () async {
-                    Navigator.pop(context);
-                    if (message.isPinned) {
-                      await _chatService.unpinMessage(message.id);
-                    } else {
-                      await _chatService.pinMessage(message.id);
-                    }
-                  },
-                ),
-              
-              // Mute user (admin or moderator, not own messages, not admin messages)
-              if ((isAdmin || isModerator) && !isOwnMessage && message.senderRole != UserRole.admin)
-                _buildOptionItem(
-                  icon: Icons.volume_off,
-                  title: _getMuteUserText(lang),
-                  color: Colors.orange,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () async {
-                    Navigator.pop(context);
-                    await _chatService.muteUser(message.senderId);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(_getUserMutedText(lang)),
-                          backgroundColor: Colors.orange,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              
-              // Block user (admin only, not own messages, not admin messages)
-              if (isAdmin && !isOwnMessage && message.senderRole != UserRole.admin)
-                _buildOptionItem(
-                  icon: Icons.block,
-                  title: _getBlockUserText(lang),
-                  color: Colors.red,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () async {
-                    Navigator.pop(context);
-                    await _chatService.blockUser(message.senderId);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(_getUserBlockedText(lang)),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              
-              // Promote to moderator (admin only, regular users only)
-              if (isAdmin && !isOwnMessage && message.senderRole == UserRole.user)
-                _buildOptionItem(
-                  icon: Icons.arrow_upward,
-                  title: _getPromoteText(lang),
-                  color: Colors.green,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () async {
-                    Navigator.pop(context);
-                    await _chatService.promoteToModerator(message.senderId);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(_getPromotedText(lang)),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              
-              // Demote from moderator (admin only, moderators only)
-              if (isAdmin && !isOwnMessage && message.senderRole == UserRole.moderator)
-                _buildOptionItem(
-                  icon: Icons.arrow_downward,
-                  title: _getDemoteText(lang),
-                  color: Colors.orange,
-                  isDark: isDark,
-                  lang: lang,
-                  onTap: () async {
-                    Navigator.pop(context);
-                    await _chatService.demoteFromModerator(message.senderId);
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(_getDemotedText(lang)),
-                          backgroundColor: Colors.orange,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              
-              const SizedBox(height: 10),
-            ],
-          ),
+
+                // Edit (own messages only)
+                if (isOwnMessage)
+                  _buildOptionItem(
+                    icon: Icons.edit,
+                    title: _getEditText(lang),
+                    color: AppDesign.primary,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () {
+                      Navigator.pop(context);
+                      _showEditDialog(message, lang, isDark);
+                    },
+                  ),
+
+                // Delete (own messages or admin)
+                if (isOwnMessage || isAdmin)
+                  _buildOptionItem(
+                    icon: Icons.delete,
+                    title: _getDeleteText(lang),
+                    color: Colors.red,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () {
+                      Navigator.pop(context);
+                      _confirmDelete(message, lang, isDark);
+                    },
+                  ),
+
+                // Pin/Unpin (admin or moderator)
+                if (isAdmin || isModerator)
+                  _buildOptionItem(
+                    icon: message.isPinned
+                        ? Icons.push_pin_outlined
+                        : Icons.push_pin,
+                    title: message.isPinned
+                        ? _getUnpinText(lang)
+                        : _getPinText(lang),
+                    color: Colors.amber,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      if (message.isPinned) {
+                        await _chatService.unpinMessage(message.id);
+                      } else {
+                        await _chatService.pinMessage(message.id);
+                      }
+                    },
+                  ),
+
+                // Mute user (admin or moderator, not own messages, not admin messages)
+                if ((isAdmin || isModerator) &&
+                    !isOwnMessage &&
+                    message.senderRole != UserRole.admin)
+                  _buildOptionItem(
+                    icon: Icons.volume_off,
+                    title: _getMuteUserText(lang),
+                    color: Colors.orange,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _chatService.muteUser(message.senderId);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(_getUserMutedText(lang)),
+                            backgroundColor: Colors.orange,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+
+                // Block user (admin only, not own messages, not admin messages)
+                if (isAdmin &&
+                    !isOwnMessage &&
+                    message.senderRole != UserRole.admin)
+                  _buildOptionItem(
+                    icon: Icons.block,
+                    title: _getBlockUserText(lang),
+                    color: Colors.red,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _chatService.blockUser(message.senderId);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(_getUserBlockedText(lang)),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+
+                // Promote to moderator (admin only, regular users only)
+                if (isAdmin &&
+                    !isOwnMessage &&
+                    message.senderRole == UserRole.user)
+                  _buildOptionItem(
+                    icon: Icons.arrow_upward,
+                    title: _getPromoteText(lang),
+                    color: Colors.green,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _chatService.promoteToModerator(message.senderId);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(_getPromotedText(lang)),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+
+                // Demote from moderator (admin only, moderators only)
+                if (isAdmin &&
+                    !isOwnMessage &&
+                    message.senderRole == UserRole.moderator)
+                  _buildOptionItem(
+                    icon: Icons.arrow_downward,
+                    title: _getDemoteText(lang),
+                    color: Colors.orange,
+                    isDark: isDark,
+                    lang: lang,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _chatService.demoteFromModerator(message.senderId);
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(_getDemotedText(lang)),
+                            backgroundColor: Colors.orange,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+
+                const SizedBox(height: 10),
+              ],
+            ),
           ),
         ),
       ),
@@ -1699,50 +1930,62 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
         child: Icon(icon, color: color, size: 20),
       ),
-      title: Text(title, style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87)),
+      title: Text(title,
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87)),
       onTap: onTap,
     );
   }
 
   void _showEditDialog(ChatMessage message, LanguageService lang, bool isDark) {
     final controller = TextEditingController(text: message.text);
-    
+
     showDialog(
       context: context,
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
           backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getEditMessageText(lang),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white : Colors.black,
+                fontWeight: FontWeight.bold),
           ),
           content: TextField(
             controller: controller,
             textDirection: lang.textDirection,
             maxLines: 3,
             decoration: InputDecoration(
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
-              fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
+              fillColor:
+                  isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
             ),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black),
+            style:
+                lang.getTextStyle(color: isDark ? Colors.white : Colors.black),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(lang.cancel, style: lang.getTextStyle(color: Colors.grey)),
+              child: Text(lang.cancel,
+                  style: lang.getTextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D9488)),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF97316)),
               onPressed: () async {
                 if (controller.text.trim().isNotEmpty) {
-                  await _chatService.editMessage(message.id, controller.text.trim());
+                  await _chatService.editMessage(
+                      message.id, controller.text.trim());
                   if (mounted) Navigator.pop(context);
                 }
               },
-              child: Text(_getSaveText(lang), style: const TextStyle(color: Colors.white)),
+              child: Text(_getSaveText(lang),
+                  style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -1757,19 +2000,24 @@ class _CommunityScreenState extends State<CommunityScreen> {
         textDirection: lang.textDirection,
         child: AlertDialog(
           backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getDeleteMessageText(lang),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white : Colors.black,
+                fontWeight: FontWeight.bold),
           ),
           content: Text(
             _getAreYouSureText(lang),
-            style: lang.getTextStyle(color: isDark ? Colors.white70 : Colors.black54),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white70 : Colors.black54),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(lang.cancel, style: lang.getTextStyle(color: Colors.grey)),
+              child: Text(lang.cancel,
+                  style: lang.getTextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -1777,7 +2025,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 await _chatService.deleteMessage(message.id);
                 if (mounted) Navigator.pop(context);
               },
-              child: Text(_getDeleteText(lang), style: const TextStyle(color: Colors.white)),
+              child: Text(_getDeleteText(lang),
+                  style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -1785,7 +2034,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     );
   }
 
-  void _showPinnedMessages(List<ChatMessage> pinnedMessages, LanguageService lang, bool isDark) {
+  void _showPinnedMessages(
+      List<ChatMessage> pinnedMessages, LanguageService lang, bool isDark) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -1822,7 +2072,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   const SizedBox(width: 8),
                   Text(
                     _getPinnedMessagesText(lang),
-                    style: lang.getTextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
+                    style: lang.getTextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black),
                   ),
                 ],
               ),
@@ -1830,48 +2083,68 @@ class _CommunityScreenState extends State<CommunityScreen> {
               Flexible(
                 child: SingleChildScrollView(
                   child: Column(
-                    children: pinnedMessages.map((msg) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.amber.shade50,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber.withOpacity(0.3)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                msg.senderName,
-                                style: lang.getTextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.amber),
+                    children: pinnedMessages
+                        .map((msg) => Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withOpacity(0.05)
+                                    : Colors.amber.shade50,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                    color: Colors.amber.withOpacity(0.3)),
                               ),
-                              const Spacer(),
-                              Text(
-                                _formatTime(msg.createdAt),
-                                style: TextStyle(fontSize: 10, color: isDark ? Colors.white38 : Colors.grey),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        msg.senderName,
+                                        style: lang.getTextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                            color: Colors.amber),
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        _formatTime(msg.createdAt),
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            color: isDark
+                                                ? Colors.white38
+                                                : Colors.grey),
+                                      ),
+                                      if (_chatService.isCurrentUserAdmin ||
+                                          _chatService
+                                              .isCurrentUserModerator) ...[
+                                        const SizedBox(width: 8),
+                                        GestureDetector(
+                                          onTap: () async {
+                                            Navigator.pop(context);
+                                            await _chatService
+                                                .unpinMessage(msg.id);
+                                          },
+                                          child: const Icon(Icons.close,
+                                              color: Colors.red, size: 18),
+                                        ),
+                                      ]
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    msg.text,
+                                    style: lang.getTextStyle(
+                                        color: isDark
+                                            ? Colors.white
+                                            : Colors.black87,
+                                        fontSize: 13),
+                                  ),
+                                ],
                               ),
-                              if (_chatService.isCurrentUserAdmin || _chatService.isCurrentUserModerator) ...[
-                                const SizedBox(width: 8),
-                                GestureDetector(
-                                  onTap: () async {
-                                    Navigator.pop(context);
-                                    await _chatService.unpinMessage(msg.id);
-                                  },
-                                  child: const Icon(Icons.close, color: Colors.red, size: 18),
-                                ),
-                              ]
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            msg.text,
-                            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13),
-                          ),
-                        ],
-                      ),
-                    )).toList(),
+                            ))
+                        .toList(),
                   ),
                 ),
               ),
@@ -1918,12 +2191,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isAdmin ? Colors.teal.withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+                        color: isAdmin
+                            ? AppDesign.primary.withOpacity(0.2)
+                            : AppDesign.primary.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        Icons.admin_panel_settings, 
-                        color: isAdmin ? Colors.teal : Colors.blue,
+                        Icons.admin_panel_settings,
+                        color: isAdmin ? AppDesign.primary : AppDesign.primary,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1932,20 +2207,30 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       children: [
                         Text(
                           _getAdminPanelText(lang),
-                          style: lang.getTextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
+                          style: lang.getTextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: isAdmin ? Colors.teal.withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+                            color: isAdmin
+                                ? AppDesign.primary.withOpacity(0.2)
+                                : AppDesign.primary.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            isAdmin ? _getDeveloperText(lang) : _getModeratorText(lang),
+                            isAdmin
+                                ? _getDeveloperText(lang)
+                                : _getModeratorText(lang),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: isAdmin ? Colors.teal : Colors.blue,
+                              color: isAdmin
+                                  ? AppDesign.primary
+                                  : AppDesign.primary,
                             ),
                           ),
                         ),
@@ -1963,7 +2248,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       }
 
                       final users = snapshot.data!;
-                      
+
                       return ListView.builder(
                         controller: scrollController,
                         itemCount: users.length,
@@ -1983,16 +2268,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
     );
   }
 
-  Widget _buildUserTile(ChatUser user, bool isAdmin, LanguageService lang, bool isDark) {
+  Widget _buildUserTile(
+      ChatUser user, bool isAdmin, LanguageService lang, bool isDark) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100],
         borderRadius: BorderRadius.circular(12),
-        border: user.isBlocked 
-            ? Border.all(color: Colors.red.withOpacity(0.5)) 
-            : user.isMuted 
+        border: user.isBlocked
+            ? Border.all(color: Colors.red.withOpacity(0.5))
+            : user.isMuted
                 ? Border.all(color: Colors.orange.withOpacity(0.5))
                 : null,
       ),
@@ -2000,15 +2286,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: user.role == UserRole.admin 
-                ? Colors.teal.withOpacity(0.2) 
-                : user.role == UserRole.moderator 
-                    ? Colors.blue.withOpacity(0.2) 
+            backgroundColor: user.role == UserRole.admin
+                ? AppDesign.primary.withOpacity(0.2)
+                : user.role == UserRole.moderator
+                    ? AppDesign.primary.withOpacity(0.2)
                     : Colors.grey.withOpacity(0.2),
             child: Text(
               user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
               style: TextStyle(
-                color: user.role == UserRole.admin ? Colors.teal : user.role == UserRole.moderator ? Colors.blue : Colors.grey,
+                color: user.role == UserRole.admin
+                    ? AppDesign.primary
+                    : user.role == UserRole.moderator
+                        ? AppDesign.primary
+                        : Colors.grey,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -2025,7 +2315,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         user.name,
                         style: lang.getTextStyle(
                           fontWeight: FontWeight.bold,
-                          color: user.isBlocked ? Colors.red : (isDark ? Colors.white : Colors.black87),
+                          color: user.isBlocked
+                              ? Colors.red
+                              : (isDark ? Colors.white : Colors.black87),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2033,15 +2325,25 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     const SizedBox(width: 6),
                     if (user.role == UserRole.admin)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.teal.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
-                        child: Text(_getDeveloperText(lang), style: const TextStyle(color: Colors.teal, fontSize: 9)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                            color: AppDesign.primary.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8)),
+                        child: Text(_getDeveloperText(lang),
+                            style: const TextStyle(
+                                color: AppDesign.primary, fontSize: 9)),
                       ),
                     if (user.role == UserRole.moderator)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.blue.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
-                        child: Text(_getModeratorText(lang), style: const TextStyle(color: Colors.blue, fontSize: 9)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                            color: AppDesign.primary.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8)),
+                        child: Text(_getModeratorText(lang),
+                            style: const TextStyle(
+                                color: AppDesign.primary, fontSize: 9)),
                       ),
                   ],
                 ),
@@ -2050,28 +2352,40 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     if (user.isMuted)
                       Container(
                         margin: const EdgeInsets.only(right: 4, top: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.orange.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                            color: Colors.orange.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8)),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.volume_off, size: 10, color: Colors.orange),
+                            const Icon(Icons.volume_off,
+                                size: 10, color: Colors.orange),
                             const SizedBox(width: 2),
-                            Text(_getMutedText(lang), style: const TextStyle(color: Colors.orange, fontSize: 9)),
+                            Text(_getMutedText(lang),
+                                style: const TextStyle(
+                                    color: Colors.orange, fontSize: 9)),
                           ],
                         ),
                       ),
                     if (user.isBlocked)
                       Container(
                         margin: const EdgeInsets.only(top: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.red.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8)),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.block, size: 10, color: Colors.red),
+                            const Icon(Icons.block,
+                                size: 10, color: Colors.red),
                             const SizedBox(width: 2),
-                            Text(_getBlockedText(lang), style: const TextStyle(color: Colors.red, fontSize: 9)),
+                            Text(_getBlockedText(lang),
+                                style: const TextStyle(
+                                    color: Colors.red, fontSize: 9)),
                           ],
                         ),
                       ),
@@ -2083,7 +2397,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
           // Don't show actions for admin users (developers)
           if (user.role != UserRole.admin)
             PopupMenuButton<String>(
-              icon: Icon(Icons.more_vert, color: isDark ? Colors.white54 : Colors.grey),
+              icon: Icon(Icons.more_vert,
+                  color: isDark ? Colors.white54 : Colors.grey),
               onSelected: (value) async {
                 switch (value) {
                   case 'promote':
@@ -2113,7 +2428,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     value: 'promote',
                     child: Row(
                       children: [
-                        const Icon(Icons.arrow_upward, color: Colors.green, size: 20),
+                        const Icon(Icons.arrow_upward,
+                            color: Colors.green, size: 20),
                         const SizedBox(width: 8),
                         Text(_getPromoteText(lang)),
                       ],
@@ -2125,7 +2441,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     value: 'demote',
                     child: Row(
                       children: [
-                        const Icon(Icons.arrow_downward, color: Colors.orange, size: 20),
+                        const Icon(Icons.arrow_downward,
+                            color: Colors.orange, size: 20),
                         const SizedBox(width: 8),
                         Text(_getDemoteText(lang)),
                       ],
@@ -2137,7 +2454,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     value: 'mute',
                     child: Row(
                       children: [
-                        const Icon(Icons.volume_off, color: Colors.orange, size: 20),
+                        const Icon(Icons.volume_off,
+                            color: Colors.orange, size: 20),
                         const SizedBox(width: 8),
                         Text(_getMuteUserText(lang)),
                       ],
@@ -2148,7 +2466,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     value: 'unmute',
                     child: Row(
                       children: [
-                        const Icon(Icons.volume_up, color: Colors.green, size: 20),
+                        const Icon(Icons.volume_up,
+                            color: Colors.green, size: 20),
                         const SizedBox(width: 8),
                         Text(_getUnmuteUserText(lang)),
                       ],
@@ -2171,7 +2490,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     value: 'unblock',
                     child: Row(
                       children: [
-                        const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                        const Icon(Icons.check_circle,
+                            color: Colors.green, size: 20),
                         const SizedBox(width: 8),
                         Text(_getUnblockUserText(lang)),
                       ],
@@ -2187,265 +2507,354 @@ class _CommunityScreenState extends State<CommunityScreen> {
   // Localization helpers
   String _getDeveloperText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'مطور';
-      case AppLanguage.kurdish: return 'گەشەپێدەر';
-      case AppLanguage.english: return 'Developer';
+      case AppLanguage.arabic:
+        return 'مطور';
+      case AppLanguage.kurdish:
+        return 'گەشەپێدەر';
+      case AppLanguage.english:
+        return 'Developer';
     }
   }
 
   String _getModeratorText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'مشرف';
-      case AppLanguage.kurdish: return 'مشرف';
-      case AppLanguage.english: return 'Moderator';
+      case AppLanguage.arabic:
+        return 'مشرف';
+      case AppLanguage.kurdish:
+        return 'مشرف';
+      case AppLanguage.english:
+        return 'Moderator';
     }
   }
 
   String _getMutedMessage(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم كتم صوتك، لا يمكنك إرسال رسائل';
-      case AppLanguage.kurdish: return 'تۆ میوتکراویت، ناتوانیت نامە بنێریت';
-      case AppLanguage.english: return 'You are muted and cannot send messages';
+      case AppLanguage.arabic:
+        return 'تم كتم صوتك، لا يمكنك إرسال رسائل';
+      case AppLanguage.kurdish:
+        return 'تۆ میوتکراویت، ناتوانیت نامە بنێریت';
+      case AppLanguage.english:
+        return 'You are muted and cannot send messages';
     }
   }
 
   String _getBlockedMessage(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم حظرك من المحادثة';
-      case AppLanguage.kurdish: return 'تۆ بلۆککراویت لە گفتوگۆ';
-      case AppLanguage.english: return 'You are blocked from the chat';
+      case AppLanguage.arabic:
+        return 'تم حظرك من المحادثة';
+      case AppLanguage.kurdish:
+        return 'تۆ بلۆککراویت لە گفتوگۆ';
+      case AppLanguage.english:
+        return 'You are blocked from the chat';
     }
   }
 
   String _getMutedBannerText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'أنت مكتوم الصوت حالياً';
-      case AppLanguage.kurdish: return 'تۆ ئێستا میوتکراویت';
-      case AppLanguage.english: return 'You are currently muted';
+      case AppLanguage.arabic:
+        return 'أنت مكتوم الصوت حالياً';
+      case AppLanguage.kurdish:
+        return 'تۆ ئێستا میوتکراویت';
+      case AppLanguage.english:
+        return 'You are currently muted';
     }
   }
 
   String _getMutedHintText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لا يمكنك إرسال رسائل...';
-      case AppLanguage.kurdish: return 'ناتوانیت نامە بنێریت...';
-      case AppLanguage.english: return 'You cannot send messages...';
+      case AppLanguage.arabic:
+        return 'لا يمكنك إرسال رسائل...';
+      case AppLanguage.kurdish:
+        return 'ناتوانیت نامە بنێریت...';
+      case AppLanguage.english:
+        return 'You cannot send messages...';
     }
   }
 
   String _getEditText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تعديل';
-      case AppLanguage.kurdish: return 'دەستکاری';
-      case AppLanguage.english: return 'Edit';
+      case AppLanguage.arabic:
+        return 'تعديل';
+      case AppLanguage.kurdish:
+        return 'دەستکاری';
+      case AppLanguage.english:
+        return 'Edit';
     }
   }
 
   String _getDeleteText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف';
-      case AppLanguage.kurdish: return 'سڕینەوە';
-      case AppLanguage.english: return 'Delete';
+      case AppLanguage.arabic:
+        return 'حذف';
+      case AppLanguage.kurdish:
+        return 'سڕینەوە';
+      case AppLanguage.english:
+        return 'Delete';
     }
   }
 
   String _getReplyText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'رد';
-      case AppLanguage.kurdish: return 'وەڵام';
-      case AppLanguage.english: return 'Reply';
+      case AppLanguage.arabic:
+        return 'رد';
+      case AppLanguage.kurdish:
+        return 'وەڵام';
+      case AppLanguage.english:
+        return 'Reply';
     }
   }
 
   String _getPinText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تثبيت';
-      case AppLanguage.kurdish: return 'تەسبیتکردن';
-      case AppLanguage.english: return 'Pin';
+      case AppLanguage.arabic:
+        return 'تثبيت';
+      case AppLanguage.kurdish:
+        return 'تەسبیتکردن';
+      case AppLanguage.english:
+        return 'Pin';
     }
   }
 
   String _getUnpinText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء التثبيت';
-      case AppLanguage.kurdish: return 'لابردنی تەسبیت';
-      case AppLanguage.english: return 'Unpin';
+      case AppLanguage.arabic:
+        return 'إلغاء التثبيت';
+      case AppLanguage.kurdish:
+        return 'لابردنی تەسبیت';
+      case AppLanguage.english:
+        return 'Unpin';
     }
   }
 
   String _getMuteUserText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'كتم المستخدم';
-      case AppLanguage.kurdish: return 'میوتکردنی بەکارهێنەر';
-      case AppLanguage.english: return 'Mute User';
+      case AppLanguage.arabic:
+        return 'كتم المستخدم';
+      case AppLanguage.kurdish:
+        return 'میوتکردنی بەکارهێنەر';
+      case AppLanguage.english:
+        return 'Mute User';
     }
   }
 
   String _getUnmuteUserText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء الكتم';
-      case AppLanguage.kurdish: return 'لابردنی میوت';
-      case AppLanguage.english: return 'Unmute User';
+      case AppLanguage.arabic:
+        return 'إلغاء الكتم';
+      case AppLanguage.kurdish:
+        return 'لابردنی میوت';
+      case AppLanguage.english:
+        return 'Unmute User';
     }
   }
 
   String _getBlockUserText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حظر المستخدم';
-      case AppLanguage.kurdish: return 'بلۆککردنی بەکارهێنەر';
-      case AppLanguage.english: return 'Block User';
+      case AppLanguage.arabic:
+        return 'حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بلۆککردنی بەکارهێنەر';
+      case AppLanguage.english:
+        return 'Block User';
     }
   }
 
   String _getUnblockUserText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء الحظر';
-      case AppLanguage.kurdish: return 'لابردنی بلۆک';
-      case AppLanguage.english: return 'Unblock User';
+      case AppLanguage.arabic:
+        return 'إلغاء الحظر';
+      case AppLanguage.kurdish:
+        return 'لابردنی بلۆک';
+      case AppLanguage.english:
+        return 'Unblock User';
     }
   }
 
   String _getPromoteText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'ترقية لمشرف';
-      case AppLanguage.kurdish: return 'مشرفکردن';
-      case AppLanguage.english: return 'Promote to Mod';
+      case AppLanguage.arabic:
+        return 'ترقية لمشرف';
+      case AppLanguage.kurdish:
+        return 'مشرفکردن';
+      case AppLanguage.english:
+        return 'Promote to Mod';
     }
   }
 
   String _getDemoteText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إزالة المشرف';
-      case AppLanguage.kurdish: return 'لابردنی مشرف';
-      case AppLanguage.english: return 'Remove Mod';
+      case AppLanguage.arabic:
+        return 'إزالة المشرف';
+      case AppLanguage.kurdish:
+        return 'لابردنی مشرف';
+      case AppLanguage.english:
+        return 'Remove Mod';
     }
   }
 
   String _getUserMutedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم كتم المستخدم';
-      case AppLanguage.kurdish: return 'بەکارهێنەر میوتکرا';
-      case AppLanguage.english: return 'User muted';
+      case AppLanguage.arabic:
+        return 'تم كتم المستخدم';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەر میوتکرا';
+      case AppLanguage.english:
+        return 'User muted';
     }
   }
 
   String _getUserBlockedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم حظر المستخدم';
-      case AppLanguage.kurdish: return 'بەکارهێنەر بلۆککرا';
-      case AppLanguage.english: return 'User blocked';
+      case AppLanguage.arabic:
+        return 'تم حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەر بلۆککرا';
+      case AppLanguage.english:
+        return 'User blocked';
     }
   }
 
   String _getPromotedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم ترقية المستخدم لمشرف';
-      case AppLanguage.kurdish: return 'بەکارهێنەر بوو بە مشرف';
-      case AppLanguage.english: return 'User promoted to moderator';
+      case AppLanguage.arabic:
+        return 'تم ترقية المستخدم لمشرف';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەر بوو بە مشرف';
+      case AppLanguage.english:
+        return 'User promoted to moderator';
     }
   }
 
   String _getDemotedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم إزالة صلاحيات المشرف';
-      case AppLanguage.kurdish: return 'مۆڵەتی مشرف لابرا';
-      case AppLanguage.english: return 'Moderator role removed';
+      case AppLanguage.arabic:
+        return 'تم إزالة صلاحيات المشرف';
+      case AppLanguage.kurdish:
+        return 'مۆڵەتی مشرف لابرا';
+      case AppLanguage.english:
+        return 'Moderator role removed';
     }
   }
 
   String _getEditMessageText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تعديل الرسالة';
-      case AppLanguage.kurdish: return 'دەستکاریکردنی نامە';
-      case AppLanguage.english: return 'Edit Message';
+      case AppLanguage.arabic:
+        return 'تعديل الرسالة';
+      case AppLanguage.kurdish:
+        return 'دەستکاریکردنی نامە';
+      case AppLanguage.english:
+        return 'Edit Message';
     }
   }
 
   String _getDeleteMessageText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف الرسالة';
-      case AppLanguage.kurdish: return 'سڕینەوەی نامە';
-      case AppLanguage.english: return 'Delete Message';
+      case AppLanguage.arabic:
+        return 'حذف الرسالة';
+      case AppLanguage.kurdish:
+        return 'سڕینەوەی نامە';
+      case AppLanguage.english:
+        return 'Delete Message';
     }
   }
 
   String _getSaveText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حفظ';
-      case AppLanguage.kurdish: return 'پاشەکەوتکردن';
-      case AppLanguage.english: return 'Save';
+      case AppLanguage.arabic:
+        return 'حفظ';
+      case AppLanguage.kurdish:
+        return 'پاشەکەوتکردن';
+      case AppLanguage.english:
+        return 'Save';
     }
   }
 
   String _getAreYouSureText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'هل أنت متأكد؟';
-      case AppLanguage.kurdish: return 'دڵنیایت؟';
-      case AppLanguage.english: return 'Are you sure?';
+      case AppLanguage.arabic:
+        return 'هل أنت متأكد؟';
+      case AppLanguage.kurdish:
+        return 'دڵنیایت؟';
+      case AppLanguage.english:
+        return 'Are you sure?';
     }
   }
 
   String _getPinnedMessagesText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'الرسائل المثبتة';
-      case AppLanguage.kurdish: return 'نامە تەسبیتکراوەکان';
-      case AppLanguage.english: return 'Pinned Messages';
+      case AppLanguage.arabic:
+        return 'الرسائل المثبتة';
+      case AppLanguage.kurdish:
+        return 'نامە تەسبیتکراوەکان';
+      case AppLanguage.english:
+        return 'Pinned Messages';
     }
   }
 
   String _getAdminPanelText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لوحة الإدارة';
-      case AppLanguage.kurdish: return 'پانێڵی بەڕێوەبردن';
-      case AppLanguage.english: return 'Admin Panel';
+      case AppLanguage.arabic:
+        return 'لوحة الإدارة';
+      case AppLanguage.kurdish:
+        return 'پانێڵی بەڕێوەبردن';
+      case AppLanguage.english:
+        return 'Admin Panel';
     }
   }
 
   String _getMutedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'مكتوم';
-      case AppLanguage.kurdish: return 'میوت';
-      case AppLanguage.english: return 'Muted';
+      case AppLanguage.arabic:
+        return 'مكتوم';
+      case AppLanguage.kurdish:
+        return 'میوت';
+      case AppLanguage.english:
+        return 'Muted';
     }
   }
 
   String _getBlockedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'محظور';
-      case AppLanguage.kurdish: return 'بلۆک';
-      case AppLanguage.english: return 'Blocked';
+      case AppLanguage.arabic:
+        return 'محظور';
+      case AppLanguage.kurdish:
+        return 'بلۆک';
+      case AppLanguage.english:
+        return 'Blocked';
     }
   }
 
   void _showDeveloperActivationDialog(LanguageService lang, bool isDark) {
     final codeController = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (context) => Directionality(
         textDirection: lang.textDirection,
         child: AlertDialog(
           backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.teal.withOpacity(0.2),
+                  color: AppDesign.primary.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.developer_mode, color: Colors.teal, size: 20),
+                child: const Icon(Icons.developer_mode,
+                    color: AppDesign.primary, size: 20),
               ),
               const SizedBox(width: 12),
               Text(
-                lang.currentLanguage == AppLanguage.arabic 
-                    ? 'تفعيل المطور' 
-                    : lang.currentLanguage == AppLanguage.kurdish 
-                        ? 'چالاککردنی گەشەپێدەر' 
+                lang.currentLanguage == AppLanguage.arabic
+                    ? 'تفعيل المطور'
+                    : lang.currentLanguage == AppLanguage.kurdish
+                        ? 'چالاککردنی گەشەپێدەر'
                         : 'Developer Activation',
                 style: lang.getTextStyle(
-                  color: isDark ? Colors.white : Colors.black, 
+                  color: isDark ? Colors.white : Colors.black,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -2456,10 +2865,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                lang.currentLanguage == AppLanguage.arabic 
-                    ? 'أدخل الرمز السري للتفعيل' 
-                    : lang.currentLanguage == AppLanguage.kurdish 
-                        ? 'کۆدی نهێنی بنووسە بۆ چالاککردن' 
+                lang.currentLanguage == AppLanguage.arabic
+                    ? 'أدخل الرمز السري للتفعيل'
+                    : lang.currentLanguage == AppLanguage.kurdish
+                        ? 'کۆدی نهێنی بنووسە بۆ چالاککردن'
                         : 'Enter secret code to activate',
                 style: lang.getTextStyle(
                   color: isDark ? Colors.white70 : Colors.black54,
@@ -2471,30 +2880,37 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 controller: codeController,
                 obscureText: true,
                 decoration: InputDecoration(
-                  hintText: lang.currentLanguage == AppLanguage.arabic 
-                      ? 'الرمز السري' 
-                      : lang.currentLanguage == AppLanguage.kurdish 
-                          ? 'کۆدی نهێنی' 
+                  hintText: lang.currentLanguage == AppLanguage.arabic
+                      ? 'الرمز السري'
+                      : lang.currentLanguage == AppLanguage.kurdish
+                          ? 'کۆدی نهێنی'
                           : 'Secret code',
-                  hintStyle: lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  hintStyle: lang.getTextStyle(
+                      color: isDark ? Colors.white38 : Colors.grey),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   filled: true,
-                  fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
-                  prefixIcon: Icon(Icons.lock, color: isDark ? Colors.white54 : Colors.grey),
+                  fillColor:
+                      isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
+                  prefixIcon: Icon(Icons.lock,
+                      color: isDark ? Colors.white54 : Colors.grey),
                 ),
-                style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black),
+                style: lang.getTextStyle(
+                    color: isDark ? Colors.white : Colors.black),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(lang.cancel, style: lang.getTextStyle(color: Colors.grey)),
+              child: Text(lang.cancel,
+                  style: lang.getTextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.teal,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                backgroundColor: AppDesign.primary,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
                 final code = codeController.text.trim();
@@ -2506,13 +2922,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            lang.currentLanguage == AppLanguage.arabic 
-                                ? 'تم تفعيلك كمطور! 🎉' 
-                                : lang.currentLanguage == AppLanguage.kurdish 
-                                    ? 'وەک گەشەپێدەر چالاککرایت! 🎉' 
+                            lang.currentLanguage == AppLanguage.arabic
+                                ? 'تم تفعيلك كمطور! 🎉'
+                                : lang.currentLanguage == AppLanguage.kurdish
+                                    ? 'وەک گەشەپێدەر چالاککرایت! 🎉'
                                     : 'You are now a developer! 🎉',
                           ),
-                          backgroundColor: Colors.teal,
+                          backgroundColor: AppDesign.primary,
                         ),
                       );
                       setState(() {}); // Refresh UI
@@ -2520,10 +2936,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            lang.currentLanguage == AppLanguage.arabic 
-                                ? 'الرمز غير صحيح' 
-                                : lang.currentLanguage == AppLanguage.kurdish 
-                                    ? 'کۆدەکە هەڵەیە' 
+                            lang.currentLanguage == AppLanguage.arabic
+                                ? 'الرمز غير صحيح'
+                                : lang.currentLanguage == AppLanguage.kurdish
+                                    ? 'کۆدەکە هەڵەیە'
                                     : 'Invalid code',
                           ),
                           backgroundColor: Colors.red,
@@ -2534,10 +2950,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 }
               },
               child: Text(
-                lang.currentLanguage == AppLanguage.arabic 
-                    ? 'تفعيل' 
-                    : lang.currentLanguage == AppLanguage.kurdish 
-                        ? 'چالاککردن' 
+                lang.currentLanguage == AppLanguage.arabic
+                    ? 'تفعيل'
+                    : lang.currentLanguage == AppLanguage.kurdish
+                        ? 'چالاککردن'
                         : 'Activate',
                 style: const TextStyle(color: Colors.white),
               ),
@@ -2550,18 +2966,23 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   String _getCopyText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'نسخ الرسالة';
-      case AppLanguage.kurdish: return 'کۆپیکردنی نامە';
-      case AppLanguage.english: return 'Copy Message';
+      case AppLanguage.arabic:
+        return 'نسخ الرسالة';
+      case AppLanguage.kurdish:
+        return 'کۆپیکردنی نامە';
+      case AppLanguage.english:
+        return 'Copy Message';
     }
   }
 
   String _getCopiedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم النسخ';
-      case AppLanguage.kurdish: return 'کۆپی کرا';
-      case AppLanguage.english: return 'Copied';
+      case AppLanguage.arabic:
+        return 'تم النسخ';
+      case AppLanguage.kurdish:
+        return 'کۆپی کرا';
+      case AppLanguage.english:
+        return 'Copied';
     }
   }
 }
-

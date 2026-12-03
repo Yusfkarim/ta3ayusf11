@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -214,16 +215,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: isDark
-                  ? [
-                      const Color(0xFF071A22),
-                      const Color(0xFF0B2530),
-                      const Color(0xFF081116),
-                    ]
-                  : [
-                      const Color(0xFFF0FDF9),
-                      const Color(0xFFF5FFFE),
-                      const Color(0xFFECFDF5),
-                    ],
+                  ? [const Color(0xFF1C1917), const Color(0xFF1C1917)]
+                  : [const Color(0xFFFFF7ED), const Color(0xFFFFF7ED)],
             ),
           ),
           child: SafeArea(
@@ -246,15 +239,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                 ? Colors.white.withOpacity(0.08)
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            boxShadow: isDark
-                                ? null
-                                : [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.06),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                           child: Icon(
                             lang.isRTL
@@ -329,16 +314,19 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                   animation: _rippleAnimation,
                                   builder: (context, _) {
                                     return Opacity(
-                                      opacity: (1 - _rippleAnimation.value) * 0.3,
+                                      opacity:
+                                          (1 - _rippleAnimation.value) * 0.3,
                                       child: Transform.scale(
-                                        scale: 0.8 + _rippleAnimation.value * 0.6,
+                                        scale:
+                                            0.8 + _rippleAnimation.value * 0.6,
                                         child: Container(
                                           width: 320,
                                           height: 320,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color: phaseColor.withOpacity(0.4),
+                                              color:
+                                                  phaseColor.withOpacity(0.4),
                                               width: 1.5,
                                             ),
                                           ),
@@ -386,8 +374,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                   gradient: RadialGradient(
                                     colors: [
                                       phaseColor.withOpacity(0.1),
-                                      phaseColor.withOpacity(0.04),
-                                      Colors.transparent,
+                                      Colors.transparent
                                     ],
                                   ),
                                 ),
@@ -430,25 +417,14 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                     shape: BoxShape.circle,
                                     gradient: RadialGradient(
                                       colors: [
-                                        Colors.white.withOpacity(isDark ? 0.12 : 0.98),
-                                        phaseColor.withOpacity(isDark ? 0.85 : 0.88),
-                                        phaseColor.withOpacity(isDark ? 0.55 : 0.6),
-                                        phaseColor.withOpacity(isDark ? 0.25 : 0.3),
+                                        Colors.white
+                                            .withOpacity(isDark ? 0.12 : 0.98),
+                                        phaseColor
+                                            .withOpacity(isDark ? 0.85 : 0.88),
                                       ],
-                                      stops: const [0.0, 0.3, 0.7, 1.0],
+                                      stops: const [0.0, 1.0],
                                     ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: phaseColor.withOpacity(0.35),
-                                        blurRadius: 40,
-                                        spreadRadius: 6,
-                                      ),
-                                      BoxShadow(
-                                        color: phaseColor.withOpacity(0.15),
-                                        blurRadius: 70,
-                                        spreadRadius: 12,
-                                      ),
-                                    ],
+                                    boxShadow: AppDesign.cardShadow,
                                   ),
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -468,7 +444,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                           color: Colors.white,
                                           shadows: [
                                             Shadow(
-                                              color: Colors.black.withOpacity(0.2),
+                                              color:
+                                                  Colors.black.withOpacity(0.2),
                                               blurRadius: 8,
                                             ),
                                           ],
@@ -482,7 +459,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                             color: Colors.white,
                                             shadows: [
                                               Shadow(
-                                                color: Colors.black.withOpacity(0.2),
+                                                color: Colors.black
+                                                    .withOpacity(0.2),
                                                 blurRadius: 6,
                                               ),
                                             ],
@@ -496,8 +474,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                           style: lang.getTextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
-                                            color: Colors.white
-                                                .withOpacity(0.8),
+                                            color:
+                                                Colors.white.withOpacity(0.8),
                                           ),
                                         ),
                                       ],
@@ -516,8 +494,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                 // Phase Indicators Card
                 Container(
                   margin: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                   decoration: BoxDecoration(
                     color: isDark
                         ? Colors.white.withOpacity(0.06)
@@ -529,55 +507,31 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                           : const Color(0xFFD1FAE5),
                       width: 1,
                     ),
-                    boxShadow: isDark
-                        ? null
-                        : [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.04),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildPhaseIndicator(
-                          inhaleText, '5s', const Color(0xFF4DB6AC), lang, isDark),
+                      _buildPhaseIndicator(inhaleText, '5s',
+                          const Color(0xFF4DB6AC), lang, isDark),
                       Container(
                         width: 1,
                         height: 36,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              isDark ? Colors.white12 : Colors.grey[300]!,
-                              Colors.transparent,
-                            ],
-                          ),
+                          color: isDark ? Colors.white12 : Colors.grey[300]!,
                         ),
                       ),
-                      _buildPhaseIndicator(
-                          holdText, '7s', const Color(0xFFFFB74D), lang, isDark),
+                      _buildPhaseIndicator(holdText, '7s',
+                          const Color(0xFFFFB74D), lang, isDark),
                       Container(
                         width: 1,
                         height: 36,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              isDark ? Colors.white12 : Colors.grey[300]!,
-                              Colors.transparent,
-                            ],
-                          ),
+                          color: isDark ? Colors.white12 : Colors.grey[300]!,
                         ),
                       ),
-                      _buildPhaseIndicator(
-                          exhaleText, '8s', const Color(0xFF81C784), lang, isDark),
+                      _buildPhaseIndicator(exhaleText, '8s',
+                          const Color(0xFF81C784), lang, isDark),
                     ],
                   ),
                 ),
@@ -586,7 +540,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
 
                 // Start/Stop Button
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 32, left: 24, right: 24),
+                  padding:
+                      const EdgeInsets.only(bottom: 32, left: 24, right: 24),
                   child: SizedBox(
                     width: double.infinity,
                     child: GestureDetector(
@@ -602,21 +557,11 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                                   ]
                                 : [
                                     const Color(0xFF059669),
-                                    const Color(0xFF10B981),
-                                    const Color(0xFF34D399),
+                                    const Color(0xFF34D399)
                                   ],
                           ),
                           borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (_isRunning
-                                      ? const Color(0xFFE53935)
-                                      : const Color(0xFF059669))
-                                  .withOpacity(0.35),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
+                          boxShadow: AppDesign.cardShadow,
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -670,19 +615,16 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF0F766E).withOpacity(0.8), const Color(0xFF123047)]
+              ? [
+                  const Color(0xFFEA580C).withOpacity(0.8),
+                  const Color(0xFF1C1917)
+                ]
               : [
                   const Color(0xFF059669),
                   const Color(0xFF10B981),
                 ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF059669).withOpacity(0.3),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Row(
         children: [
@@ -789,7 +731,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
           style: lang.getTextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white60 : const Color(0xFF64748B),
+            color: isDark ? Colors.white60 : const Color(0xFF78716C),
           ),
         ),
       ],

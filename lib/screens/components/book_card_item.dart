@@ -27,7 +27,8 @@ class BookCardItem extends StatefulWidget {
   State<BookCardItem> createState() => _BookCardItemState();
 }
 
-class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver {
+class _BookCardItemState extends State<BookCardItem>
+    with WidgetsBindingObserver {
   bool _isDownloaded = false;
   bool _isDownloading = false;
   double _progress = 0.0;
@@ -128,7 +129,8 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
           ),
           backgroundColor: success ? Colors.green : Colors.red,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     }
@@ -180,25 +182,16 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
-    final surface = widget.isDark ? const Color(0xFF1E293B) : Colors.white;
-    final border = widget.isDark
-        ? Colors.white.withOpacity(0.08)
-        : AppDesign.border;
+    final surface = widget.isDark ? const Color(0xFF292524) : Colors.white;
+    final border =
+        widget.isDark ? Colors.white.withOpacity(0.08) : AppDesign.border;
 
     return Container(
       decoration: BoxDecoration(
         color: surface,
         borderRadius: BorderRadius.circular(AppDesign.radiusLg),
         border: Border.all(color: border),
-        boxShadow: widget.isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.35),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : AppDesign.cardShadow,
+        boxShadow: AppDesign.cardShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -218,7 +211,8 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
                 fit: StackFit.expand,
                 children: [
                   Container(
-                    color: AppDesign.primary.withOpacity(widget.isDark ? 0.2 : 0.12),
+                    color: AppDesign.primary
+                        .withOpacity(widget.isDark ? 0.2 : 0.12),
                     child: widget.book.coverUrl != null &&
                             widget.book.coverUrl!.isNotEmpty
                         ? CachedNetworkImage(
@@ -294,8 +288,7 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
                     left: 8,
                     child: Consumer<LibraryService>(
                       builder: (context, libraryService, child) {
-                        final isFav =
-                            libraryService.isFavorite(widget.book.id);
+                        final isFav = libraryService.isFavorite(widget.book.id);
                         return GestureDetector(
                           onTap: () =>
                               libraryService.toggleFavorite(widget.book.id),
@@ -329,13 +322,7 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
                         decoration: BoxDecoration(
                           color: AppDesign.primary.withOpacity(0.9),
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppDesign.primary.withOpacity(0.4),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppDesign.cardShadow,
                         ),
                         child: const Icon(Icons.download_rounded,
                             color: Colors.white, size: 18),
@@ -373,7 +360,8 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
                     style: widget.lang.getTextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: widget.isDark ? Colors.white : AppDesign.textPrimary,
+                      color:
+                          widget.isDark ? Colors.white : AppDesign.textPrimary,
                       height: 1.2,
                     ),
                   ),
@@ -460,7 +448,9 @@ class _BookCardItemState extends State<BookCardItem> with WidgetsBindingObserver
       child: Icon(
         Icons.menu_book_rounded,
         size: 48,
-        color: widget.isDark ? Colors.white24 : AppDesign.primary.withOpacity(0.35),
+        color: widget.isDark
+            ? Colors.white24
+            : AppDesign.primary.withOpacity(0.35),
       ),
     );
   }

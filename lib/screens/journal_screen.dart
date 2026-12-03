@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'dart:ui';
 import '../services/journal_service.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
@@ -148,65 +147,11 @@ class _JournalScreenState extends State<JournalScreen>
       child: Scaffold(
         body: Container(
           decoration: BoxDecoration(
-            gradient: AppDesign.scaffoldGradient(isDark: isDark),
+            color: isDark ? AppDesign.darkBackground : AppDesign.background,
           ),
           child: Stack(
             children: [
               // Ambient radial glow orbs for depth
-              Positioned(
-                top: -60,
-                right: -50,
-                child: Container(
-                  width: 230,
-                  height: 230,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF10B981)
-                            .withOpacity(isDark ? 0.24 : 0.18),
-                        const Color(0xFF10B981).withOpacity(0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 200,
-                left: -80,
-                child: Container(
-                  width: 270,
-                  height: 270,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF0EA5E9)
-                            .withOpacity(isDark ? 0.16 : 0.12),
-                        const Color(0xFF0EA5E9).withOpacity(0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -90,
-                right: -60,
-                child: Container(
-                  width: 290,
-                  height: 290,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF6366F1)
-                            .withOpacity(isDark ? 0.15 : 0.10),
-                        const Color(0xFF6366F1).withOpacity(0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
               SafeArea(
                 child: FadeTransition(
                   opacity: _fadeAnimation,
@@ -260,7 +205,7 @@ class _JournalScreenState extends State<JournalScreen>
                         ]
                       : [
                           Colors.white,
-                          const Color(0xFFF0FDF9),
+                          const Color(0xFFFFF7ED),
                         ],
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -270,23 +215,12 @@ class _JournalScreenState extends State<JournalScreen>
                       : Colors.white.withOpacity(0.9),
                   width: 1.2,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark
-                        ? Colors.black.withOpacity(0.3)
-                        : const Color(0xFF059669).withOpacity(0.12),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.18 : 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: Icon(
-                lang.isRTL ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+                lang.isRTL
+                    ? Icons.arrow_forward_rounded
+                    : Icons.arrow_back_rounded,
                 color: isDark ? Colors.white70 : Colors.grey[700],
                 size: 22,
               ),
@@ -334,7 +268,7 @@ class _JournalScreenState extends State<JournalScreen>
                         ]
                       : [
                           Colors.white,
-                          const Color(0xFFECFDF5),
+                          const Color(0xFFFFF7ED),
                         ],
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -344,18 +278,7 @@ class _JournalScreenState extends State<JournalScreen>
                       : const Color(0xFFD1FAE5),
                   width: 1.2,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF059669).withOpacity(0.16),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.18 : 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppDesign.cardShadow,
               ),
               child: const Icon(
                 Icons.insights_rounded,
@@ -405,65 +328,15 @@ class _JournalScreenState extends State<JournalScreen>
               colors: isDark
                   ? [
                       AppDesign.primaryDark.withOpacity(0.9),
-                      const Color(0xFF134E4A).withOpacity(0.85),
-                      const Color(0xFF1E293B),
+                      const Color(0xFF292524)
                     ]
-                  : [
-                      const Color(0xFF047857),
-                      const Color(0xFF059669),
-                      const Color(0xFF10B981),
-                    ],
+                  : [const Color(0xFF047857), const Color(0xFF10B981)],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF059669).withOpacity(0.38),
-                blurRadius: 34,
-                offset: const Offset(0, 18),
-              ),
-              BoxShadow(
-                color: const Color(0xFF10B981).withOpacity(0.22),
-                blurRadius: 60,
-                offset: const Offset(0, 30),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Stack(
             children: [
               // Internal ambient glow orbs
-              Positioned(
-                top: -30,
-                right: -20,
-                child: Container(
-                  width: 130,
-                  height: 130,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        Colors.white.withOpacity(0.22),
-                        Colors.white.withOpacity(0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -40,
-                left: -10,
-                child: Container(
-                  width: 110,
-                  height: 110,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        const Color(0xFF6EE7B7).withOpacity(0.25),
-                        const Color(0xFF6EE7B7).withOpacity(0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
               Row(
                 children: [
                   Container(
@@ -473,13 +346,7 @@ class _JournalScreenState extends State<JournalScreen>
                       color: Colors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: Colors.white.withOpacity(0.28)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.12),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+                      boxShadow: AppDesign.cardShadow,
                     ),
                     child: Center(
                       child: Text(latestMood.emoji,
@@ -493,11 +360,13 @@ class _JournalScreenState extends State<JournalScreen>
                       children: [
                         Text(
                           todayText.toUpperCase(),
-                          style: lang.getTextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white.withOpacity(0.7),
-                          ).copyWith(letterSpacing: 1.4),
+                          style: lang
+                              .getTextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white.withOpacity(0.7),
+                              )
+                              .copyWith(letterSpacing: 1.4),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -541,20 +410,9 @@ class _JournalScreenState extends State<JournalScreen>
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF047857), Color(0xFF059669), Color(0xFF10B981)],
+          colors: [Color(0xFF047857), Color(0xFF10B981)],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF059669).withOpacity(0.5),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-          BoxShadow(
-            color: const Color(0xFF10B981).withOpacity(0.3),
-            blurRadius: 48,
-            offset: const Offset(0, 20),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: FloatingActionButton.extended(
         onPressed: _startWriting,
@@ -599,18 +457,7 @@ class _JournalScreenState extends State<JournalScreen>
                         _selectedMood.color.withOpacity(0.02),
                       ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: _selectedMood.color.withOpacity(isDark ? 0.12 : 0.1),
-                  blurRadius: 30,
-                  offset: const Offset(0, 16),
-                ),
-                BoxShadow(
-                  color: Colors.black.withOpacity(isDark ? 0.25 : 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              boxShadow: AppDesign.cardShadow,
             ),
             child: Container(
               decoration: BoxDecoration(
@@ -634,23 +481,6 @@ class _JournalScreenState extends State<JournalScreen>
                         color: _selectedMood.color.withOpacity(0.12),
                       ),
                     ),
-                    Positioned(
-                      bottom: -20,
-                      right: -20,
-                      child: Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              _selectedMood.color.withOpacity(0.1),
-                              _selectedMood.color.withOpacity(0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
                     Padding(
                       padding: const EdgeInsets.all(20),
                       child: TextField(
@@ -661,19 +491,19 @@ class _JournalScreenState extends State<JournalScreen>
                           fontSize: 16,
                           height: 1.85,
                           color:
-                              isDark ? Colors.white : const Color(0xFF1E293B),
+                              isDark ? Colors.white : const Color(0xFF292524),
                         ),
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: isDark
-                              ? const Color(0xFF0D1B21).withOpacity(0.7)
-                              : const Color(0xFFF8FAFC),
+                              ? const Color(0xFF1C1917).withOpacity(0.7)
+                              : const Color(0xFFFFF7ED),
                           hintText: writeHint,
                           hintStyle: lang.getTextStyle(
                             fontSize: 14,
                             color: isDark
                                 ? Colors.white30
-                                : const Color(0xFF94A3B8),
+                                : const Color(0xFFA8A29E),
                           ),
                           contentPadding: const EdgeInsets.all(18),
                           border: InputBorder.none,
@@ -697,10 +527,11 @@ class _JournalScreenState extends State<JournalScreen>
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withOpacity(0.06)
-                          : const Color(0xFFF1F5F9),
+                          : const Color(0xFFFFF7ED),
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                        color:
+                            isDark ? Colors.white10 : const Color(0xFFEDE3D0),
                       ),
                     ),
                     child: Center(
@@ -709,7 +540,8 @@ class _JournalScreenState extends State<JournalScreen>
                         style: lang.getTextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white60 : const Color(0xFF64748B),
+                          color:
+                              isDark ? Colors.white60 : const Color(0xFF78716C),
                         ),
                       ),
                     ),
@@ -731,13 +563,7 @@ class _JournalScreenState extends State<JournalScreen>
                         ],
                       ),
                       borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _selectedMood.color.withOpacity(0.3),
-                          blurRadius: 16,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                      boxShadow: AppDesign.cardShadow,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -818,7 +644,7 @@ class _JournalScreenState extends State<JournalScreen>
                                   ]
                                 : [
                                     Colors.white,
-                                    const Color(0xFFF8FAFC),
+                                    const Color(0xFFFFF7ED),
                                   ],
                           ),
                     borderRadius: BorderRadius.circular(22),
@@ -827,30 +653,10 @@ class _JournalScreenState extends State<JournalScreen>
                           ? mood.color.withOpacity(0.85)
                           : (isDark
                               ? Colors.white.withOpacity(0.1)
-                              : const Color(0xFFE2E8F0)),
+                              : const Color(0xFFEDE3D0)),
                       width: isSelected ? 2 : 1,
                     ),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: mood.color.withOpacity(0.38),
-                              blurRadius: 18,
-                              offset: const Offset(0, 8),
-                            ),
-                            BoxShadow(
-                              color: mood.color.withOpacity(0.18),
-                              blurRadius: 32,
-                              offset: const Offset(0, 14),
-                            ),
-                          ]
-                        : [
-                            BoxShadow(
-                              color: Colors.black
-                                  .withOpacity(isDark ? 0.2 : 0.04),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -870,7 +676,9 @@ class _JournalScreenState extends State<JournalScreen>
                               isSelected ? FontWeight.w800 : FontWeight.w600,
                           color: isSelected
                               ? mood.color
-                              : (isDark ? Colors.white54 : const Color(0xFF94A3B8)),
+                              : (isDark
+                                  ? Colors.white54
+                                  : const Color(0xFFA8A29E)),
                         ),
                       ),
                     ],
@@ -898,32 +706,11 @@ class _JournalScreenState extends State<JournalScreen>
                 Container(
                   padding: const EdgeInsets.all(34),
                   decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: isDark
-                          ? [
-                              const Color(0xFF10B981).withOpacity(0.22),
-                              Colors.white.withOpacity(0.08),
-                              Colors.white.withOpacity(0.03),
-                            ]
-                          : [
-                              const Color(0xFFD1FAE5),
-                              const Color(0xFFECFDF5),
-                              Colors.white,
-                            ],
-                    ),
+                    color: isDark
+                        ? Colors.white.withOpacity(0.06)
+                        : const Color(0xFFFFEDD5),
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF059669).withOpacity(0.2),
-                        blurRadius: 44,
-                        offset: const Offset(0, 18),
-                      ),
-                      BoxShadow(
-                        color: const Color(0xFF10B981).withOpacity(0.14),
-                        blurRadius: 80,
-                        offset: const Offset(0, 32),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: Container(
                     padding: const EdgeInsets.all(8),
@@ -938,17 +725,11 @@ class _JournalScreenState extends State<JournalScreen>
                               ]
                             : [
                                 Colors.white,
-                                const Color(0xFFECFDF5),
+                                const Color(0xFFFFF7ED),
                               ],
                       ),
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF059669).withOpacity(0.14),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+                      boxShadow: AppDesign.cardShadow,
                     ),
                     child: Icon(
                       Icons.menu_book_rounded,
@@ -965,7 +746,9 @@ class _JournalScreenState extends State<JournalScreen>
                   textAlign: TextAlign.center,
                   style: lang.getTextStyle(
                     fontSize: 14,
-                    color: isDark ? Colors.white.withOpacity(0.5) : const Color(0xFF94A3B8),
+                    color: isDark
+                        ? Colors.white.withOpacity(0.5)
+                        : const Color(0xFFA8A29E),
                     height: 1.7,
                   ),
                 ),
@@ -1051,23 +834,11 @@ class _JournalScreenState extends State<JournalScreen>
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.12)
-              : const Color(0xFFD1FAE5),
+          color:
+              isDark ? Colors.white.withOpacity(0.12) : const Color(0xFFD1FAE5),
           width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF059669).withOpacity(isDark ? 0.1 : 0.12),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.18 : 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Row(
         children: [
@@ -1081,13 +852,7 @@ class _JournalScreenState extends State<JournalScreen>
                 colors: [Color(0xFF047857), Color(0xFF10B981)],
               ),
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF059669).withOpacity(0.32),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              boxShadow: AppDesign.cardShadow,
             ),
             child: const Icon(
               Icons.local_library_rounded,
@@ -1141,9 +906,8 @@ class _JournalScreenState extends State<JournalScreen>
             : Colors.white.withOpacity(0.9),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withOpacity(0.07)
-              : const Color(0xFFD1FAE5),
+          color:
+              isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFD1FAE5),
         ),
       ),
       child: Row(
@@ -1157,19 +921,19 @@ class _JournalScreenState extends State<JournalScreen>
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF0EA5E9).withOpacity(0.2),
-                        const Color(0xFF0EA5E9).withOpacity(0.08),
+                        const Color(0xFFFB923C).withOpacity(0.2),
+                        const Color(0xFFFB923C).withOpacity(0.08),
                       ]
                     : [
-                        const Color(0xFF0EA5E9).withOpacity(0.12),
-                        const Color(0xFF0EA5E9).withOpacity(0.05),
+                        const Color(0xFFFB923C).withOpacity(0.12),
+                        const Color(0xFFFB923C).withOpacity(0.05),
                       ],
               ),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
               Icons.lightbulb_rounded,
-              color: Color(0xFF0EA5E9),
+              color: Color(0xFFFB923C),
               size: 22,
             ),
           ),
@@ -1206,8 +970,8 @@ class _JournalScreenState extends State<JournalScreen>
             end: Alignment.bottomRight,
             colors: isDark
                 ? [
-                    const Color(0xFF102028),
-                    const Color(0xFF0D1B22),
+                    const Color(0xFF1C1917),
+                    const Color(0xFF1C1917),
                   ]
                 : [
                     Colors.white,
@@ -1221,71 +985,14 @@ class _JournalScreenState extends State<JournalScreen>
                 : entry.mood.color.withOpacity(0.14),
             width: 1.2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withOpacity(0.22)
-                  : entry.mood.color.withOpacity(0.12),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withOpacity(0.14)
-                  : Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: Stack(
             children: [
               // Ambient accent glow
-              Positioned(
-                top: -30,
-                right: -30,
-                child: Container(
-                  width: 110,
-                  height: 110,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        entry.mood.color.withOpacity(0.12),
-                        entry.mood.color.withOpacity(0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
               // Top accent line
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 4,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        entry.mood.color,
-                        entry.mood.color.withOpacity(0.4),
-                      ],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: entry.mood.color.withOpacity(0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               // Content
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
@@ -1311,13 +1018,7 @@ class _JournalScreenState extends State<JournalScreen>
                               color: entry.mood.color.withOpacity(0.2),
                               width: 1,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: entry.mood.color.withOpacity(0.12),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            boxShadow: AppDesign.cardShadow,
                           ),
                           child: Center(
                             child: Text(entry.mood.emoji,
@@ -1339,8 +1040,8 @@ class _JournalScreenState extends State<JournalScreen>
                                         Colors.white.withOpacity(0.05),
                                       ]
                                     : [
-                                        const Color(0xFFF1F5F9),
-                                        const Color(0xFFE2E8F0),
+                                        const Color(0xFFFFF7ED),
+                                        const Color(0xFFEDE3D0),
                                       ],
                               ),
                               borderRadius: BorderRadius.circular(10),
@@ -1348,10 +1049,13 @@ class _JournalScreenState extends State<JournalScreen>
                             child: Icon(
                               Icons.more_horiz_rounded,
                               size: 18,
-                              color: isDark ? Colors.white38 : const Color(0xFF94A3B8),
+                              color: isDark
+                                  ? Colors.white38
+                                  : const Color(0xFFA8A29E),
                             ),
                           ),
-                          color: isDark ? const Color(0xFF102028) : Colors.white,
+                          color:
+                              isDark ? const Color(0xFF1C1917) : Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -1363,7 +1067,9 @@ class _JournalScreenState extends State<JournalScreen>
                                 children: [
                                   Icon(Icons.edit_rounded,
                                       size: 18,
-                                      color: isDark ? Colors.white70 : const Color(0xFF059669)),
+                                      color: isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF059669)),
                                   const SizedBox(width: 10),
                                   Text(
                                     lang.currentLanguage == AppLanguage.arabic
@@ -1373,7 +1079,9 @@ class _JournalScreenState extends State<JournalScreen>
                                             ? 'دەستکاری'
                                             : 'Edit',
                                     style: TextStyle(
-                                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                                      color: isDark
+                                          ? Colors.white
+                                          : const Color(0xFF292524),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -1434,7 +1142,8 @@ class _JournalScreenState extends State<JournalScreen>
                         ),
                       ),
                       child: Text(
-                        journalService.formatDate(entry.createdAt, languageCode),
+                        journalService.formatDate(
+                            entry.createdAt, languageCode),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: lang.getTextStyle(
@@ -1452,7 +1161,8 @@ class _JournalScreenState extends State<JournalScreen>
                       style: lang.getTextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white70 : const Color(0xFF475569),
+                        color:
+                            isDark ? Colors.white70 : const Color(0xFF57534E),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1467,7 +1177,7 @@ class _JournalScreenState extends State<JournalScreen>
                           fontWeight: FontWeight.w500,
                           color: isDark
                               ? Colors.white.withOpacity(0.75)
-                              : const Color(0xFF334155),
+                              : const Color(0xFF44403C),
                         ),
                       ),
                     ),
@@ -1524,7 +1234,7 @@ class _JournalScreenState extends State<JournalScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: isDark
-                  ? [const Color(0xFF071A22), const Color(0xFF0E232D)]
+                  ? [const Color(0xFF1C1917), const Color(0xFF1C1917)]
                   : [Colors.white, const Color(0xFFF8FDF9)],
             ),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
@@ -1554,13 +1264,7 @@ class _JournalScreenState extends State<JournalScreen>
                     ],
                   ),
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: entry.mood.color.withOpacity(0.3),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Row(
                   children: [
@@ -1649,7 +1353,7 @@ class _JournalScreenState extends State<JournalScreen>
                         fontWeight: FontWeight.w500,
                         color: isDark
                             ? Colors.white.withOpacity(0.88)
-                            : const Color(0xFF1E293B),
+                            : const Color(0xFF292524),
                       ),
                     ),
                   ),
@@ -1667,7 +1371,7 @@ class _JournalScreenState extends State<JournalScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF102028) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1C1917) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(
           confirmText,
@@ -1687,7 +1391,7 @@ class _JournalScreenState extends State<JournalScreen>
                       ? 'پاشگەزبوونەوە'
                       : 'Cancel',
               style: TextStyle(
-                color: isDark ? Colors.white60 : const Color(0xFF64748B),
+                color: isDark ? Colors.white60 : const Color(0xFF78716C),
               ),
             ),
           ),
@@ -1740,8 +1444,8 @@ class _JournalScreenState extends State<JournalScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: isDark
-                ? [const Color(0xFF102028), const Color(0xFF0E1F28)]
-                : [Colors.white, const Color(0xFFF0FDF9)],
+                ? [const Color(0xFF1C1917), const Color(0xFF1C1917)]
+                : [Colors.white, const Color(0xFFFFF7ED)],
           ),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
@@ -1767,13 +1471,7 @@ class _JournalScreenState extends State<JournalScreen>
                       colors: [Color(0xFF059669), Color(0xFF10B981)],
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF059669).withOpacity(0.3),
-                        blurRadius: 14,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: const Icon(Icons.insights_rounded,
                       color: Colors.white, size: 24),
@@ -1853,17 +1551,9 @@ class _JournalScreenState extends State<JournalScreen>
                                 ? mood.color.withOpacity(0.25)
                                 : (isDark
                                     ? Colors.white.withOpacity(0.06)
-                                    : const Color(0xFFE2E8F0)),
+                                    : const Color(0xFFEDE3D0)),
                           ),
-                          boxShadow: count > 0
-                              ? [
-                                  BoxShadow(
-                                    color: mood.color.withOpacity(0.08),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 5),
-                                  ),
-                                ]
-                              : null,
+                          boxShadow: AppDesign.cardShadow,
                         ),
                         child: Row(
                           children: [
@@ -1937,9 +1627,8 @@ class _JournalScreenState extends State<JournalScreen>
                                       value: percentage,
                                       backgroundColor: isDark
                                           ? Colors.white.withOpacity(0.08)
-                                          : const Color(0xFFE2E8F0),
-                                      valueColor:
-                                          AlwaysStoppedAnimation<Color>(
+                                          : const Color(0xFFEDE3D0),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
                                         count > 0
                                             ? mood.color
                                             : Colors.grey.withOpacity(0.3),
@@ -1956,7 +1645,7 @@ class _JournalScreenState extends State<JournalScreen>
                                         fontWeight: FontWeight.w600,
                                         color: isDark
                                             ? Colors.white38
-                                            : const Color(0xFF94A3B8),
+                                            : const Color(0xFFA8A29E),
                                       ),
                                     ),
                                   ],

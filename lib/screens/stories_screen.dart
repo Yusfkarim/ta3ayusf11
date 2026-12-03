@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/language_service.dart';
@@ -30,17 +31,6 @@ class _StoriesScreenState extends State<StoriesScreen>
     _loadData();
   }
 
-  Widget _buildGlowOrb(Color color, double opacity, double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withOpacity(opacity),
-      ),
-    );
-  }
-
   Widget _buildModernHeader(
       LanguageService lang, bool isDark, String title, String subtitle) {
     return Padding(
@@ -56,11 +46,11 @@ class _StoriesScreenState extends State<StoriesScreen>
                 color: isDark ? Colors.white.withOpacity(0.10) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: isDark ? Colors.white10 : const Color(0xFFE0F2EF)),
+                    color: isDark ? Colors.white10 : const Color(0xFFFFEDD5)),
               ),
               child: Icon(
                 lang.isRTL ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new,
-                color: isDark ? Colors.white : const Color(0xFF12312E),
+                color: isDark ? Colors.white : const Color(0xFF1C1917),
                 size: 20,
               ),
             ),
@@ -75,7 +65,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                   style: lang.getTextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w900,
-                    color: isDark ? Colors.white : const Color(0xFF12312E),
+                    color: isDark ? Colors.white : const Color(0xFF1C1917),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -87,7 +77,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                     fontSize: 12,
                     height: 1.35,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white60 : const Color(0xFF5B756F),
+                    color: isDark ? Colors.white60 : const Color(0xFF78716C),
                   ),
                 ),
               ],
@@ -113,16 +103,10 @@ class _StoriesScreenState extends State<StoriesScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF0F766E), const Color(0xFF1F2937)]
-              : [const Color(0xFF0D9488), const Color(0xFFF59E0B)],
+              ? [const Color(0xFFEA580C), const Color(0xFF292524)]
+              : [const Color(0xFFF97316), const Color(0xFFF59E0B)],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0D9488).withOpacity(0.22),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
       ),
       child: Row(
         children: [
@@ -225,7 +209,7 @@ class _StoriesScreenState extends State<StoriesScreen>
         break;
     }
 
-    const islamicGreen = Color(0xFF0D9488);
+    const islamicGreen = Color(0xFFF97316);
     const islamicGold = Color(0xFFF59E0B);
 
     return Directionality(
@@ -239,30 +223,12 @@ class _StoriesScreenState extends State<StoriesScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isDark
-                  ? [
-                      const Color(0xFF071A22),
-                      const Color(0xFF102A27),
-                      const Color(0xFF111827)
-                    ]
-                  : [
-                      const Color(0xFFF0FDFA),
-                      const Color(0xFFFFFBEB),
-                      const Color(0xFFEFF6FF)
-                    ],
+                  ? [const Color(0xFF1C1917), const Color(0xFF1C1917)]
+                  : [const Color(0xFFFFF7ED), const Color(0xFFEFF6FF)],
             ),
           ),
           child: Stack(
             children: [
-              Positioned(
-                top: -90,
-                right: -70,
-                child: _buildGlowOrb(islamicGold, isDark ? 0.16 : 0.14, 240),
-              ),
-              Positioned(
-                bottom: -100,
-                left: -80,
-                child: _buildGlowOrb(islamicGreen, isDark ? 0.12 : 0.12, 260),
-              ),
               SafeArea(
                 child: Column(
                   children: [
@@ -291,7 +257,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                                             width: double.infinity,
                                             decoration: BoxDecoration(
                                               color: isDark
-                                                  ? const Color(0xFF2a2a3e)
+                                                  ? const Color(0xFF1C1917)
                                                   : const Color(0xFFFAF3E0),
                                               borderRadius:
                                                   BorderRadius.circular(12),
@@ -327,7 +293,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                                                 border: Border.all(
                                                   color: isDark
                                                       ? Colors.white10
-                                                      : const Color(0xFFE0F2EF),
+                                                      : const Color(0xFFFFEDD5),
                                                   width: 1,
                                                 ),
                                               ),
@@ -361,7 +327,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                                                                 .withOpacity(
                                                                     0.92)
                                                             : const Color(
-                                                                0xFF1F2937),
+                                                                0xFF292524),
                                                       ),
                                                     ),
                                                   ),
@@ -384,7 +350,7 @@ class _StoriesScreenState extends State<StoriesScreen>
                                           decoration: BoxDecoration(
                                             gradient: const LinearGradient(
                                               colors: [
-                                                Color(0xFF0D9488),
+                                                Color(0xFFF97316),
                                                 Color(0xFFF59E0B)
                                               ],
                                             ),

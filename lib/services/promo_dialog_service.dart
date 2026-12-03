@@ -56,8 +56,8 @@ class PromoDialogService {
       marketUrl: 'market://details?id=com.yusuf.alkurdi',
       ctaText: 'تثبيت التطبيق الآن مجاناً',
       primary: const Color(0xFF10B981),
-      primaryDark: const Color(0xFF0D9488),
-      softTint: const Color(0xFFECFDF5),
+      primaryDark: const Color(0xFFF97316),
+      softTint: const Color(0xFFFFF7ED),
     ),
     PromoAppInfo(
       name: 'UltraBlock X by LaAbRah',

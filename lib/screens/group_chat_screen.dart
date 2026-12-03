@@ -35,13 +35,13 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   bool _isLoading = false;
   int _currentLimit = 20;
   bool _isLoadingMore = false;
-  
+
   // Reply state
   GroupMessage? _replyToMessage;
-  
+
   // Map of message IDs to their GlobalKeys for scrolling
   final Map<String, GlobalKey> _messageKeys = {};
-  
+
   // List of all messages for lookup
   List<GroupMessage> _allMessages = [];
 
@@ -63,10 +63,11 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     super.initState();
     _groupStream = _groupService.getGroup(widget.groupId);
     _groupRoomsStream = _callRoomService.getGroupRooms(widget.groupId);
-    _messagesStream = _groupService.getGroupMessages(widget.groupId, limit: _currentLimit);
-    
+    _messagesStream =
+        _groupService.getGroupMessages(widget.groupId, limit: _currentLimit);
+
     _itemPositionsListener.itemPositions.addListener(_onScroll);
-    
+
     // Listen to messages to update lookup map
     _messagesStream.listen((messages) {
       _allMessages = messages;
@@ -88,7 +89,9 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         .reduce((max, index) => index > max ? index : max);
 
     // If we are close to the end of the current list (oldest messages)
-    if (lastVisibleIndex >= _allMessages.length - 5 && !_isLoadingMore && _allMessages.length >= _currentLimit) {
+    if (lastVisibleIndex >= _allMessages.length - 5 &&
+        !_isLoadingMore &&
+        _allMessages.length >= _currentLimit) {
       _loadMoreMessages();
     }
   }
@@ -98,9 +101,10 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     setState(() {
       _isLoadingMore = true;
       _currentLimit += 20;
-      _messagesStream = _groupService.getGroupMessages(widget.groupId, limit: _currentLimit);
+      _messagesStream =
+          _groupService.getGroupMessages(widget.groupId, limit: _currentLimit);
     });
-    
+
     // Reset loading flag after a short delay to prevent multiple triggers
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted) setState(() => _isLoadingMore = false);
@@ -169,14 +173,16 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
 
     _messageController.clear();
 
-    _groupService.sendMessage(widget.groupId, text, replyTo: _replyToMessage).catchError((e) {
+    _groupService
+        .sendMessage(widget.groupId, text, replyTo: _replyToMessage)
+        .catchError((e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     });
-    
+
     _cancelReply(); // Clear reply after sending
     Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
   }
@@ -209,12 +215,12 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   Future<void> _stopAndSendRecording() async {
     _recordingTimer?.cancel();
     final duration = _recordingSeconds;
-    
+
     if (duration < 1) {
       _cancelRecording();
       return;
     }
-    
+
     setState(() {
       _isRecording = false;
       _isUploadingAudio = true;
@@ -227,9 +233,11 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         return;
       }
 
-      final fileName = 'group_voice_${DateTime.now().millisecondsSinceEpoch}.webm';
-      final audioUrl = await _cloudStorage.uploadAudioBytes(audioBytes, fileName);
-      
+      final fileName =
+          'group_voice_${DateTime.now().millisecondsSinceEpoch}.webm';
+      final audioUrl =
+          await _cloudStorage.uploadAudioBytes(audioBytes, fileName);
+
       if (audioUrl != null && mounted) {
         await _groupService.sendAudioMessage(
           widget.groupId,
@@ -262,7 +270,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     return '$m:$s';
   }
 
-Widget _buildRecordingState(LanguageService lang, bool isDark) {
+  Widget _buildRecordingState(LanguageService lang, bool isDark) {
     return Row(
       children: [
         // Cancel Button
@@ -270,7 +278,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
           onPressed: _cancelRecording,
           icon: const Icon(Icons.delete_outline, color: Colors.red),
         ),
-        
+
         // Recording Indicator
         Expanded(
           child: Row(
@@ -296,7 +304,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             ],
           ),
         ),
-        
+
         // Send / Uploading Button
         GestureDetector(
           onTap: _isUploadingAudio ? null : _stopAndSendRecording,
@@ -310,7 +318,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2),
                   )
                 : const Icon(Icons.send, color: Colors.white),
           ),
@@ -344,35 +353,41 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             maxLines: 4,
             decoration: InputDecoration(
               hintText: _getTypeMessageText(lang),
-              hintStyle: lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey),
+              hintStyle: lang.getTextStyle(
+                  color: isDark ? Colors.white38 : Colors.grey),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(25),
                 borderSide: BorderSide.none,
               ),
               filled: true,
-              fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              fillColor:
+                  isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white : Colors.black87),
             onSubmitted: (_) => _sendMessage(),
           ),
         ),
         const SizedBox(width: 8),
-        
+
         // Send Button
         GestureDetector(
           onTap: _isLoading ? null : _sendMessage,
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+              gradient: const LinearGradient(
+                  colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
               borderRadius: BorderRadius.circular(25),
             ),
             child: _isLoading
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2),
                   )
                 : const Icon(Icons.send, color: Colors.white),
           ),
@@ -392,14 +407,17 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
       builder: (context, groupSnapshot) {
         if (groupSnapshot.hasError) {
           return Scaffold(
-            backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+            backgroundColor:
+                isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
             body: Center(child: Text('Error: ${groupSnapshot.error}')),
           );
         }
 
-        if (groupSnapshot.connectionState == ConnectionState.waiting && !groupSnapshot.hasData) {
+        if (groupSnapshot.connectionState == ConnectionState.waiting &&
+            !groupSnapshot.hasData) {
           return Scaffold(
-            backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+            backgroundColor:
+                isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -407,19 +425,22 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
         final group = groupSnapshot.data;
         if (group == null) {
           return Scaffold(
-            backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+            backgroundColor:
+                isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
               leading: IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
+                icon: Icon(Icons.arrow_back,
+                    color: isDark ? Colors.white : Colors.black87),
               ),
             ),
             body: Center(
               child: Text(
                 _getGroupNotFoundText(lang),
-                style: lang.getTextStyle(color: isDark ? Colors.white54 : Colors.grey),
+                style: lang.getTextStyle(
+                    color: isDark ? Colors.white54 : Colors.grey),
               ),
             ),
           );
@@ -431,7 +452,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
         return Directionality(
           textDirection: lang.textDirection,
           child: Scaffold(
-            backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+            backgroundColor:
+                isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
             appBar: AppBar(
               backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
               elevation: 1,
@@ -440,11 +462,15 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+                    color: isDark
+                        ? Colors.white.withOpacity(0.1)
+                        : Colors.black.withOpacity(0.05),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    lang.isRTL ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new,
+                    lang.isRTL
+                        ? Icons.arrow_forward_ios
+                        : Icons.arrow_back_ios_new,
                     color: isDark ? Colors.white : Colors.black87,
                     size: 20,
                   ),
@@ -453,7 +479,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               title: GestureDetector(
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => GroupSettingsScreen(groupId: widget.groupId)),
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          GroupSettingsScreen(groupId: widget.groupId)),
                 ),
                 child: Row(
                   children: [
@@ -464,15 +492,22 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: group.isPrivate
-                              ? [const Color(0xFFFF6B6B), const Color(0xFFFF8E8E)]
-                              : [const Color(0xFF0D9488), const Color(0xFF0F766E)],
+                              ? [
+                                  const Color(0xFFFF6B6B),
+                                  const Color(0xFFFF8E8E)
+                                ]
+                              : [
+                                  const Color(0xFFF97316),
+                                  const Color(0xFFEA580C)
+                                ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: group.imageUrl != null
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: Image.network(group.imageUrl!, fit: BoxFit.cover),
+                              child: Image.network(group.imageUrl!,
+                                  fit: BoxFit.cover),
                             )
                           : Icon(
                               group.isPrivate ? Icons.lock : Icons.groups,
@@ -526,7 +561,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                     MaterialPageRoute(
                       builder: (_) => ZegoCallScreen(
                         roomName: group.name,
-                        displayName: _authService.currentUser?.displayName ?? 'User',
+                        displayName:
+                            _authService.currentUser?.displayName ?? 'User',
                         odaID: widget.groupId,
                         isVideoCall: false,
                         roomType: 'group',
@@ -537,10 +573,12 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   icon: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+                      gradient: const LinearGradient(
+                          colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.call, color: Colors.white, size: 18),
+                    child:
+                        const Icon(Icons.call, color: Colors.white, size: 18),
                   ),
                 ),
                 // Video Call Button
@@ -550,7 +588,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                     MaterialPageRoute(
                       builder: (_) => ZegoCallScreen(
                         roomName: group.name,
-                        displayName: _authService.currentUser?.displayName ?? 'User',
+                        displayName:
+                            _authService.currentUser?.displayName ?? 'User',
                         odaID: widget.groupId,
                         isVideoCall: true,
                         roomType: 'group',
@@ -564,14 +603,17 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       gradient: AppDesign.primaryGradient,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.videocam, color: Colors.white, size: 18),
+                    child: const Icon(Icons.videocam,
+                        color: Colors.white, size: 18),
                   ),
                 ),
                 // Settings Button
                 IconButton(
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => GroupSettingsScreen(groupId: widget.groupId)),
+                    MaterialPageRoute(
+                        builder: (_) =>
+                            GroupSettingsScreen(groupId: widget.groupId)),
                   ),
                   icon: Icon(
                     Icons.settings,
@@ -587,19 +629,24 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   GestureDetector(
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => GroupSettingsScreen(groupId: widget.groupId)),
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              GroupSettingsScreen(groupId: widget.groupId)),
                     ),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.orange.withOpacity(0.2),
                         border: Border(
-                          bottom: BorderSide(color: Colors.orange.withOpacity(0.3)),
+                          bottom:
+                              BorderSide(color: Colors.orange.withOpacity(0.3)),
                         ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.pending_actions, color: Colors.orange, size: 20),
+                          const Icon(Icons.pending_actions,
+                              color: Colors.orange, size: 20),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -611,7 +658,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                             ),
                           ),
                           Icon(
-                            lang.isRTL ? Icons.chevron_left : Icons.chevron_right,
+                            lang.isRTL
+                                ? Icons.chevron_left
+                                : Icons.chevron_right,
                             color: Colors.orange,
                           ),
                         ],
@@ -628,19 +677,25 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                     }
                     final activeRooms = snapshot.data!;
                     return Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [AppDesign.primary.withOpacity(0.2), AppDesign.accent.withOpacity(0.2)],
+                          colors: [
+                            AppDesign.primary.withOpacity(0.2),
+                            AppDesign.accent.withOpacity(0.2)
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppDesign.primary.withOpacity(0.5)),
+                        border: Border.all(
+                            color: AppDesign.primary.withOpacity(0.5)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
                             child: Row(
                               children: [
                                 Container(
@@ -649,30 +704,38 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                     gradient: AppDesign.primaryGradient,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.videocam, color: Colors.white, size: 18),
+                                  child: const Icon(Icons.videocam,
+                                      color: Colors.white, size: 18),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        lang.currentLanguage == AppLanguage.arabic 
-                                            ? 'المكالمات النشطة' 
-                                            : lang.currentLanguage == AppLanguage.kurdish 
-                                                ? 'پەیوەندییە چالاکەکان' 
+                                        lang.currentLanguage ==
+                                                AppLanguage.arabic
+                                            ? 'المكالمات النشطة'
+                                            : lang.currentLanguage ==
+                                                    AppLanguage.kurdish
+                                                ? 'پەیوەندییە چالاکەکان'
                                                 : 'Active Calls',
                                         style: lang.getTextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: isDark ? Colors.white : Colors.black87,
+                                          color: isDark
+                                              ? Colors.white
+                                              : Colors.black87,
                                         ),
                                       ),
                                       Text(
                                         '${activeRooms.length} ${lang.currentLanguage == AppLanguage.arabic ? 'مكالمة' : lang.currentLanguage == AppLanguage.kurdish ? 'پەیوەندی' : 'call(s)'}',
                                         style: lang.getTextStyle(
                                           fontSize: 11,
-                                          color: isDark ? Colors.white60 : Colors.black54,
+                                          color: isDark
+                                              ? Colors.white60
+                                              : Colors.black54,
                                         ),
                                       ),
                                     ],
@@ -680,7 +743,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 ),
                                 // Live indicator
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: Colors.red,
                                     borderRadius: BorderRadius.circular(12),
@@ -697,7 +761,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                         ),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Text('LIVE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                      const Text('LIVE',
+                                          style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold)),
                                     ],
                                   ),
                                 ),
@@ -706,101 +774,139 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           ),
                           // List of active rooms
                           ...activeRooms.map((room) => GestureDetector(
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ZegoCallScreen(
-                                  roomName: room.name,
-                                  displayName: _authService.currentUser?.displayName ?? 'User',
-                                  odaID: room.id,
-                                  isVideoCall: room.isVideoCall,
-                                  roomType: room.roomType,
-                                  groupId: room.groupId,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ZegoCallScreen(
+                                      roomName: room.name,
+                                      displayName: _authService
+                                              .currentUser?.displayName ??
+                                          'User',
+                                      odaID: room.id,
+                                      isVideoCall: room.isVideoCall,
+                                      roomType: room.roomType,
+                                      groupId: room.groupId,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              decoration: BoxDecoration(
-                                border: Border(top: BorderSide(color: AppDesign.primary.withOpacity(0.3))),
-                              ),
-                              child: Row(
-                                children: [
-                                  // Participants avatars
-                                  SizedBox(
-                                    width: 60,
-                                    height: 30,
-                                    child: Stack(
-                                      children: [
-                                        for (int i = 0; i < room.participants.length.clamp(0, 3); i++)
-                                          Positioned(
-                                            left: i * 18.0,
-                                            child: CircleAvatar(
-                                              radius: 15,
-                                              backgroundColor: [Colors.blue, Colors.green, Colors.teal][i % 3],
-                                              child: Text(
-                                                room.participants[i].name.isNotEmpty 
-                                                    ? room.participants[i].name[0].toUpperCase() 
-                                                    : '?',
-                                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                        top: BorderSide(
+                                            color: AppDesign.primary
+                                                .withOpacity(0.3))),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      // Participants avatars
+                                      SizedBox(
+                                        width: 60,
+                                        height: 30,
+                                        child: Stack(
+                                          children: [
+                                            for (int i = 0;
+                                                i <
+                                                    room.participants.length
+                                                        .clamp(0, 3);
+                                                i++)
+                                              Positioned(
+                                                left: i * 18.0,
+                                                child: CircleAvatar(
+                                                  radius: 15,
+                                                  backgroundColor: [
+                                                    AppDesign.primary,
+                                                    Colors.green,
+                                                    AppDesign.primary
+                                                  ][i % 3],
+                                                  child: Text(
+                                                    room.participants[i].name
+                                                            .isNotEmpty
+                                                        ? room.participants[i]
+                                                            .name[0]
+                                                            .toUpperCase()
+                                                        : '?',
+                                                    style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 10,
+                                                        fontWeight:
+                                                            FontWeight.bold),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              room.name,
+                                              style: lang.getTextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : Colors.black87,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            Text(
+                                              '${room.participantCount} ${lang.currentLanguage == AppLanguage.arabic ? 'مشارك' : lang.currentLanguage == AppLanguage.kurdish ? 'بەشداربوو' : 'participants'}',
+                                              style: lang.getTextStyle(
+                                                fontSize: 11,
+                                                color: isDark
+                                                    ? Colors.white54
+                                                    : Colors.black45,
                                               ),
                                             ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          room.name,
-                                          style: lang.getTextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            color: isDark ? Colors.white : Colors.black87,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                          ],
                                         ),
-                                        Text(
-                                          '${room.participantCount} ${lang.currentLanguage == AppLanguage.arabic ? 'مشارك' : lang.currentLanguage == AppLanguage.kurdish ? 'بەشداربوو' : 'participants'}',
-                                          style: lang.getTextStyle(
-                                            fontSize: 11,
-                                            color: isDark ? Colors.white54 : Colors.black45,
-                                          ),
+                                      ),
+                                      // Join button
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          gradient: AppDesign.primaryGradient,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  // Join button
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      gradient: AppDesign.primaryGradient,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(room.isVideoCall ? Icons.videocam : Icons.call, color: Colors.white, size: 14),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          lang.currentLanguage == AppLanguage.arabic 
-                                              ? 'انضم' 
-                                              : lang.currentLanguage == AppLanguage.kurdish 
-                                                  ? 'داخڵبە' 
-                                                  : 'Join',
-                                          style: lang.getTextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                                room.isVideoCall
+                                                    ? Icons.videocam
+                                                    : Icons.call,
+                                                color: Colors.white,
+                                                size: 14),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              lang.currentLanguage ==
+                                                      AppLanguage.arabic
+                                                  ? 'انضم'
+                                                  : lang.currentLanguage ==
+                                                          AppLanguage.kurdish
+                                                      ? 'داخڵبە'
+                                                      : 'Join',
+                                              style: lang.getTextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          )),
+                                ),
+                              )),
                         ],
                       ),
                     );
@@ -821,7 +927,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                         );
                       }
 
-                      if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                      if (snapshot.connectionState == ConnectionState.waiting &&
+                          !snapshot.hasData) {
                         return const Center(child: CircularProgressIndicator());
                       }
 
@@ -833,7 +940,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                               Icon(
                                 Icons.chat_bubble_outline,
                                 size: 80,
-                                color: isDark ? Colors.white24 : Colors.grey[300],
+                                color:
+                                    isDark ? Colors.white24 : Colors.grey[300],
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -847,7 +955,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                               Text(
                                 _getStartConversationText(lang),
                                 style: lang.getTextStyle(
-                                  color: isDark ? Colors.white24 : Colors.grey[400],
+                                  color: isDark
+                                      ? Colors.white24
+                                      : Colors.grey[400],
                                   fontSize: 14,
                                 ),
                               ),
@@ -858,37 +968,44 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
 
                       final List<GroupMessage> messages = snapshot.data!;
                       _allMessages = messages; // Store for lookup
-                      
+
                       // Create keys for each message
                       for (final msg in messages) {
                         _messageKeys.putIfAbsent(msg.id, () => GlobalKey());
                       }
 
                       // Find pinned message (if any)
-                      final pinnedMessage = messages.where((m) => m.isPinned).toList();
+                      final pinnedMessage =
+                          messages.where((m) => m.isPinned).toList();
 
                       return Column(
                         children: [
                           // Pinned message banner (clickable to scroll)
                           if (pinnedMessage.isNotEmpty)
                             GestureDetector(
-                              onTap: () => _scrollToMessage(pinnedMessage.first.id),
+                              onTap: () =>
+                                  _scrollToMessage(pinnedMessage.first.id),
                               child: Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 10),
                                 decoration: BoxDecoration(
                                   color: AppDesign.primary.withOpacity(0.15),
                                   border: Border(
-                                    bottom: BorderSide(color: AppDesign.primary.withOpacity(0.3)),
+                                    bottom: BorderSide(
+                                        color:
+                                            AppDesign.primary.withOpacity(0.3)),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.push_pin, color: AppDesign.primary, size: 18),
+                                    const Icon(Icons.push_pin,
+                                        color: AppDesign.primary, size: 18),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             pinnedMessage.first.senderName,
@@ -899,13 +1016,16 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                             ),
                                           ),
                                           ConstrainedBox(
-                                            constraints: const BoxConstraints(maxHeight: 40),
+                                            constraints: const BoxConstraints(
+                                                maxHeight: 40),
                                             child: SingleChildScrollView(
                                               child: Text(
                                                 pinnedMessage.first.text,
                                                 style: lang.getTextStyle(
                                                   fontSize: 13,
-                                                  color: isDark ? Colors.white70 : Colors.black87,
+                                                  color: isDark
+                                                      ? Colors.white70
+                                                      : Colors.black87,
                                                 ),
                                               ),
                                             ),
@@ -915,13 +1035,20 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                     ),
                                     if (isAdmin || isOwner)
                                       GestureDetector(
-                                        onTap: () => _groupService.unpinMessage(widget.groupId, pinnedMessage.first.id),
+                                        onTap: () => _groupService.unpinMessage(
+                                            widget.groupId,
+                                            pinnedMessage.first.id),
                                         child: const Padding(
-                                          padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                          child: Icon(Icons.close, color: Colors.red, size: 20),
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 8.0),
+                                          child: Icon(Icons.close,
+                                              color: Colors.red, size: 20),
                                         ),
                                       ),
-                                    Icon(Icons.keyboard_arrow_up, color: isDark ? Colors.white54 : Colors.grey),
+                                    Icon(Icons.keyboard_arrow_up,
+                                        color: isDark
+                                            ? Colors.white54
+                                            : Colors.grey),
                                   ],
                                 ),
                               ),
@@ -932,7 +1059,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                               itemPositionsListener: _itemPositionsListener,
                               reverse: true,
                               padding: const EdgeInsets.all(16),
-                              itemCount: messages.length + (_isLoadingMore ? 1 : 0),
+                              itemCount:
+                                  messages.length + (_isLoadingMore ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index == messages.length) {
                                   return const Center(
@@ -943,16 +1071,19 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                   );
                                 }
                                 final message = messages[index];
-                                final isOwnMessage = message.senderId == currentUserId;
-                                final senderRole = group.getUserRole(message.senderId);
-                                final isHighlighted = _highlightedMessageId == message.id;
+                                final isOwnMessage =
+                                    message.senderId == currentUserId;
+                                final senderRole =
+                                    group.getUserRole(message.senderId);
+                                final isHighlighted =
+                                    _highlightedMessageId == message.id;
 
                                 return AnimatedContainer(
                                   duration: const Duration(milliseconds: 500),
                                   key: _messageKeys[message.id],
                                   decoration: BoxDecoration(
-                                    color: isHighlighted 
-                                        ? Colors.yellow.withOpacity(0.3) 
+                                    color: isHighlighted
+                                        ? Colors.yellow.withOpacity(0.3)
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(16),
                                   ),
@@ -977,11 +1108,13 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 // Reply Preview Bar
                 if (_replyToMessage != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: isDark ? AppDesign.darkSurface : Colors.grey[100],
                       border: Border(
-                        top: BorderSide(color: AppDesign.primary.withOpacity(0.5)),
+                        top: BorderSide(
+                            color: AppDesign.primary.withOpacity(0.5)),
                       ),
                     ),
                     child: Row(
@@ -1012,7 +1145,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 _replyToMessage!.text,
                                 style: lang.getTextStyle(
                                   fontSize: 13,
-                                  color: isDark ? Colors.white70 : Colors.black54,
+                                  color:
+                                      isDark ? Colors.white70 : Colors.black54,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1022,7 +1156,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                         ),
                         IconButton(
                           onPressed: _cancelReply,
-                          icon: Icon(Icons.close, color: isDark ? Colors.white54 : Colors.grey, size: 20),
+                          icon: Icon(Icons.close,
+                              color: isDark ? Colors.white54 : Colors.grey,
+                              size: 20),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                         ),
@@ -1035,13 +1171,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: isDark ? AppDesign.darkSurface : Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: SafeArea(
                     child: _isRecording || _isUploadingAudio
@@ -1069,11 +1199,13 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     final isAdmin = senderRole == GroupMemberRole.admin;
 
     return GestureDetector(
-      onLongPress: () => _showMessageOptions(message, isOwnMessage, canDelete, lang, isDark),
+      onLongPress: () =>
+          _showMessageOptions(message, isOwnMessage, canDelete, lang, isDark),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(
-          mainAxisAlignment: isOwnMessage ? MainAxisAlignment.end : MainAxisAlignment.start,
+          mainAxisAlignment:
+              isOwnMessage ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (!isOwnMessage) ...[
@@ -1083,35 +1215,43 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 storedPhotoUrl: message.senderPhotoUrl,
                 radius: 16,
                 fontSize: 12,
-                backgroundColor: isOwner ? Colors.amber : isAdmin ? Colors.blue : Colors.grey,
-                textColor: isOwner ? Colors.amber : isAdmin ? Colors.blue : Colors.grey,
+                backgroundColor: isOwner
+                    ? Colors.amber
+                    : isAdmin
+                        ? AppDesign.primary
+                        : Colors.grey,
+                textColor: isOwner
+                    ? Colors.amber
+                    : isAdmin
+                        ? AppDesign.primary
+                        : Colors.grey,
               ),
               const SizedBox(width: 8),
             ],
             Flexible(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: isOwnMessage
-                      ? const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)])
+                      ? const LinearGradient(
+                          colors: [Color(0xFFF97316), Color(0xFFEA580C)])
                       : null,
-                  color: isOwnMessage ? null : (isDark ? AppDesign.darkSurface : Colors.white),
+                  color: isOwnMessage
+                      ? null
+                      : (isDark ? AppDesign.darkSurface : Colors.white),
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(20),
                     topRight: const Radius.circular(20),
                     bottomLeft: Radius.circular(isOwnMessage ? 20 : 4),
                     bottomRight: Radius.circular(isOwnMessage ? 4 : 20),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Column(
-                  crossAxisAlignment: isOwnMessage ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment: isOwnMessage
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
                   children: [
                     if (!isOwnMessage)
                       Row(
@@ -1125,35 +1265,45 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                               color: isOwner
                                   ? Colors.amber
                                   : isAdmin
-                                      ? Colors.blue
-                                      : (isDark ? Colors.white70 : Colors.grey[600]!),
+                                      ? AppDesign.primary
+                                      : (isDark
+                                          ? Colors.white70
+                                          : Colors.grey[600]!),
                             ),
                           ),
                           if (isOwner) ...[
                             const SizedBox(width: 4),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color: Colors.amber.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 _getOwnerBadgeText(lang),
-                                style: const TextStyle(color: Colors.amber, fontSize: 9, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    color: Colors.amber,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
                           if (isAdmin && !isOwner) ...[
                             const SizedBox(width: 4),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.blue.withOpacity(0.2),
+                                color: AppDesign.primary.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 _getAdminBadgeText(lang),
-                                style: const TextStyle(color: Colors.blue, fontSize: 9, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    color: AppDesign.primary,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -1168,9 +1318,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: isOwnMessage 
+                            color: isOwnMessage
                                 ? Colors.white.withOpacity(0.15)
-                                : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey.withOpacity(0.15)),
+                                : (isDark
+                                    ? Colors.white.withOpacity(0.1)
+                                    : Colors.grey.withOpacity(0.15)),
                             borderRadius: BorderRadius.circular(8),
                             border: Border(
                               left: BorderSide(
@@ -1194,7 +1346,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                 message.replyToText ?? '',
                                 style: lang.getTextStyle(
                                   fontSize: 12,
-                                  color: isOwnMessage ? Colors.white70 : (isDark ? Colors.white60 : Colors.black54),
+                                  color: isOwnMessage
+                                      ? Colors.white70
+                                      : (isDark
+                                          ? Colors.white60
+                                          : Colors.black54),
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -1207,15 +1363,22 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       WebAudioPlayerWidget(
                         audioUrl: message.audioUrl!,
                         durationSeconds: message.audioDuration ?? 0,
-                        activeColor: isOwnMessage ? Colors.white : (isDark ? AppDesign.primary : const Color(0xFF0D9488)),
-                        inactiveColor: isOwnMessage ? Colors.white38 : Colors.grey,
+                        activeColor: isOwnMessage
+                            ? Colors.white
+                            : (isDark
+                                ? AppDesign.primary
+                                : const Color(0xFFF97316)),
+                        inactiveColor:
+                            isOwnMessage ? Colors.white38 : Colors.grey,
                       )
                     else
                       Text(
                         message.text,
                         style: lang.getTextStyle(
                           fontSize: 14,
-                          color: isOwnMessage ? Colors.white : (isDark ? Colors.white : Colors.black87),
+                          color: isOwnMessage
+                              ? Colors.white
+                              : (isDark ? Colors.white : Colors.black87),
                         ),
                       ),
                     const SizedBox(height: 4),
@@ -1226,7 +1389,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           _formatTime(message.createdAt),
                           style: TextStyle(
                             fontSize: 10,
-                            color: isOwnMessage ? Colors.white70 : (isDark ? Colors.white38 : Colors.grey),
+                            color: isOwnMessage
+                                ? Colors.white70
+                                : (isDark ? Colors.white38 : Colors.grey),
                           ),
                         ),
                         if (message.isEdited) ...[
@@ -1236,7 +1401,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                             style: TextStyle(
                               fontSize: 9,
                               fontStyle: FontStyle.italic,
-                              color: isOwnMessage ? Colors.white60 : (isDark ? Colors.white30 : Colors.grey[400]),
+                              color: isOwnMessage
+                                  ? Colors.white60
+                                  : (isDark
+                                      ? Colors.white30
+                                      : Colors.grey[400]),
                             ),
                           ),
                         ],
@@ -1248,7 +1417,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       isOwnMessage: isOwnMessage,
                       isDark: isDark,
                       onReactionTap: (emoji, hasReacted) {
-                        _groupService.toggleReaction(widget.groupId, message.id, emoji, hasReacted);
+                        _groupService.toggleReaction(
+                            widget.groupId, message.id, emoji, hasReacted);
                       },
                     ),
                   ],
@@ -1261,7 +1431,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     );
   }
 
-  void _showMessageOptions(GroupMessage message, bool isOwnMessage, bool canDelete, LanguageService lang, bool isDark) {
+  void _showMessageOptions(GroupMessage message, bool isOwnMessage,
+      bool canDelete, LanguageService lang, bool isDark) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -1285,27 +1456,32 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Reaction Picker Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: availableReactions.map((emoji) {
                   final currentUserId = _authService.currentUser?.uid ?? '';
-                  final hasReacted = message.reactions[emoji]?.contains(currentUserId) ?? false;
+                  final hasReacted =
+                      message.reactions[emoji]?.contains(currentUserId) ??
+                          false;
                   return GestureDetector(
                     onTap: () {
                       Navigator.pop(context);
-                      _groupService.toggleReaction(widget.groupId, message.id, emoji, hasReacted);
+                      _groupService.toggleReaction(
+                          widget.groupId, message.id, emoji, hasReacted);
                     },
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: hasReacted 
-                            ? const Color(0xFF0D9488).withOpacity(0.3) 
-                            : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey.withOpacity(0.1)),
+                        color: hasReacted
+                            ? const Color(0xFFF97316).withOpacity(0.3)
+                            : (isDark
+                                ? Colors.white.withOpacity(0.1)
+                                : Colors.grey.withOpacity(0.1)),
                         borderRadius: BorderRadius.circular(12),
-                        border: hasReacted 
-                            ? Border.all(color: const Color(0xFF0D9488))
+                        border: hasReacted
+                            ? Border.all(color: const Color(0xFFF97316))
                             : null,
                       ),
                       child: Text(emoji, style: getEmojiStyle(24)),
@@ -1321,7 +1497,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               _buildOptionItem(
                 icon: Icons.copy,
                 title: _getCopyText(lang),
-                color: Colors.teal,
+                color: AppDesign.primary,
                 isDark: isDark,
                 lang: lang,
                 onTap: () {
@@ -1330,7 +1506,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(_getCopiedText(lang)),
-                      backgroundColor: Colors.teal,
+                      backgroundColor: AppDesign.primary,
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -1353,8 +1529,12 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               // Pin/Unpin message (admins only)
               if (canDelete)
                 _buildOptionItem(
-                  icon: message.isPinned ? Icons.push_pin_outlined : Icons.push_pin,
-                  title: message.isPinned ? _getUnpinText(lang) : _getPinText(lang),
+                  icon: message.isPinned
+                      ? Icons.push_pin_outlined
+                      : Icons.push_pin,
+                  title: message.isPinned
+                      ? _getUnpinText(lang)
+                      : _getPinText(lang),
                   color: Colors.orange,
                   isDark: isDark,
                   lang: lang,
@@ -1373,7 +1553,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 _buildOptionItem(
                   icon: Icons.edit,
                   title: _getEditText(lang),
-                  color: Colors.blue,
+                  color: AppDesign.primary,
                   isDark: isDark,
                   lang: lang,
                   onTap: () {
@@ -1421,12 +1601,15 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
         ),
         child: Icon(icon, color: color, size: 20),
       ),
-      title: Text(title, style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87)),
+      title: Text(title,
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87)),
       onTap: onTap,
     );
   }
 
-  void _showEditDialog(GroupMessage message, LanguageService lang, bool isDark) {
+  void _showEditDialog(
+      GroupMessage message, LanguageService lang, bool isDark) {
     final controller = TextEditingController(text: message.text);
 
     showDialog(
@@ -1435,32 +1618,41 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
         textDirection: lang.textDirection,
         child: AlertDialog(
           backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getEditMessageText(lang),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white : Colors.black,
+                fontWeight: FontWeight.bold),
           ),
           content: TextField(
             controller: controller,
             textDirection: lang.textDirection,
             maxLines: 3,
             decoration: InputDecoration(
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               filled: true,
-              fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
+              fillColor:
+                  isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
             ),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black),
+            style:
+                lang.getTextStyle(color: isDark ? Colors.white : Colors.black),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(lang.cancel, style: lang.getTextStyle(color: Colors.grey)),
+              child: Text(lang.cancel,
+                  style: lang.getTextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D9488)),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF97316)),
               onPressed: () async {
                 if (controller.text.trim().isNotEmpty) {
-                  await _groupService.editMessage(widget.groupId, message.id, controller.text.trim());
+                  await _groupService.editMessage(
+                      widget.groupId, message.id, controller.text.trim());
                   if (mounted) Navigator.pop(context);
                 }
               },
@@ -1482,19 +1674,24 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
         textDirection: lang.textDirection,
         child: AlertDialog(
           backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _getDeleteMessageText(lang),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white : Colors.black,
+                fontWeight: FontWeight.bold),
           ),
           content: Text(
             _getAreYouSureText(lang),
-            style: lang.getTextStyle(color: isDark ? Colors.white70 : Colors.black54),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white70 : Colors.black54),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(lang.cancel, style: lang.getTextStyle(color: Colors.grey)),
+              child: Text(lang.cancel,
+                  style: lang.getTextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -1518,8 +1715,10 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     final hour = dateTime.hour.toString().padLeft(2, '0');
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final timeStr = '$hour:$minute';
-    
-    if (dateTime.year == now.year && dateTime.month == now.month && dateTime.day == now.day) {
+
+    if (dateTime.year == now.year &&
+        dateTime.month == now.month &&
+        dateTime.day == now.day) {
       return timeStr;
     }
     return '${dateTime.year}/${dateTime.month}/${dateTime.day} $timeStr';
@@ -1528,161 +1727,221 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
   // Localization helpers
   String _getGroupNotFoundText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'المجموعة غير موجودة';
-      case AppLanguage.kurdish: return 'گروپەکە نەدۆزرایەوە';
-      case AppLanguage.english: return 'Group not found';
+      case AppLanguage.arabic:
+        return 'المجموعة غير موجودة';
+      case AppLanguage.kurdish:
+        return 'گروپەکە نەدۆزرایەوە';
+      case AppLanguage.english:
+        return 'Group not found';
     }
   }
 
   String _getMembersText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'أعضاء';
-      case AppLanguage.kurdish: return 'ئەندام';
-      case AppLanguage.english: return 'members';
+      case AppLanguage.arabic:
+        return 'أعضاء';
+      case AppLanguage.kurdish:
+        return 'ئەندام';
+      case AppLanguage.english:
+        return 'members';
     }
   }
 
   String _getPendingRequestsText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'طلبات انضمام';
-      case AppLanguage.kurdish: return 'داواکاری چوونە ناو';
-      case AppLanguage.english: return 'join requests';
+      case AppLanguage.arabic:
+        return 'طلبات انضمام';
+      case AppLanguage.kurdish:
+        return 'داواکاری چوونە ناو';
+      case AppLanguage.english:
+        return 'join requests';
     }
   }
 
   String _getNoMessagesText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لا توجد رسائل بعد';
-      case AppLanguage.kurdish: return 'هێشتا هیچ نامەیەک نییە';
-      case AppLanguage.english: return 'No messages yet';
+      case AppLanguage.arabic:
+        return 'لا توجد رسائل بعد';
+      case AppLanguage.kurdish:
+        return 'هێشتا هیچ نامەیەک نییە';
+      case AppLanguage.english:
+        return 'No messages yet';
     }
   }
 
   String _getStartConversationText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'ابدأ المحادثة!';
-      case AppLanguage.kurdish: return 'دەست بە گفتوگۆ بکە!';
-      case AppLanguage.english: return 'Start the conversation!';
+      case AppLanguage.arabic:
+        return 'ابدأ المحادثة!';
+      case AppLanguage.kurdish:
+        return 'دەست بە گفتوگۆ بکە!';
+      case AppLanguage.english:
+        return 'Start the conversation!';
     }
   }
 
   String _getTypeMessageText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'اكتب رسالة...';
-      case AppLanguage.kurdish: return 'نامەیەک بنووسە...';
-      case AppLanguage.english: return 'Type a message...';
+      case AppLanguage.arabic:
+        return 'اكتب رسالة...';
+      case AppLanguage.kurdish:
+        return 'نامەیەک بنووسە...';
+      case AppLanguage.english:
+        return 'Type a message...';
     }
   }
 
   String _getOwnerBadgeText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'مالك';
-      case AppLanguage.kurdish: return 'خاوەن';
-      case AppLanguage.english: return 'Owner';
+      case AppLanguage.arabic:
+        return 'مالك';
+      case AppLanguage.kurdish:
+        return 'خاوەن';
+      case AppLanguage.english:
+        return 'Owner';
     }
   }
 
   String _getAdminBadgeText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'مشرف';
-      case AppLanguage.kurdish: return 'ئەدمین';
-      case AppLanguage.english: return 'Admin';
+      case AppLanguage.arabic:
+        return 'مشرف';
+      case AppLanguage.kurdish:
+        return 'ئەدمین';
+      case AppLanguage.english:
+        return 'Admin';
     }
   }
 
   String _getEditedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return '(معدل)';
-      case AppLanguage.kurdish: return '(دەستکاریکراو)';
-      case AppLanguage.english: return '(edited)';
+      case AppLanguage.arabic:
+        return '(معدل)';
+      case AppLanguage.kurdish:
+        return '(دەستکاریکراو)';
+      case AppLanguage.english:
+        return '(edited)';
     }
   }
 
   String _getEditText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تعديل';
-      case AppLanguage.kurdish: return 'دەستکاری';
-      case AppLanguage.english: return 'Edit';
+      case AppLanguage.arabic:
+        return 'تعديل';
+      case AppLanguage.kurdish:
+        return 'دەستکاری';
+      case AppLanguage.english:
+        return 'Edit';
     }
   }
 
   String _getDeleteText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف';
-      case AppLanguage.kurdish: return 'سڕینەوە';
-      case AppLanguage.english: return 'Delete';
+      case AppLanguage.arabic:
+        return 'حذف';
+      case AppLanguage.kurdish:
+        return 'سڕینەوە';
+      case AppLanguage.english:
+        return 'Delete';
     }
   }
 
   String _getEditMessageText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تعديل الرسالة';
-      case AppLanguage.kurdish: return 'دەستکاریکردنی نامە';
-      case AppLanguage.english: return 'Edit Message';
+      case AppLanguage.arabic:
+        return 'تعديل الرسالة';
+      case AppLanguage.kurdish:
+        return 'دەستکاریکردنی نامە';
+      case AppLanguage.english:
+        return 'Edit Message';
     }
   }
 
   String _getSaveText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حفظ';
-      case AppLanguage.kurdish: return 'پاشەکەوتکردن';
-      case AppLanguage.english: return 'Save';
+      case AppLanguage.arabic:
+        return 'حفظ';
+      case AppLanguage.kurdish:
+        return 'پاشەکەوتکردن';
+      case AppLanguage.english:
+        return 'Save';
     }
   }
 
   String _getDeleteMessageText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف الرسالة';
-      case AppLanguage.kurdish: return 'سڕینەوەی نامە';
-      case AppLanguage.english: return 'Delete Message';
+      case AppLanguage.arabic:
+        return 'حذف الرسالة';
+      case AppLanguage.kurdish:
+        return 'سڕینەوەی نامە';
+      case AppLanguage.english:
+        return 'Delete Message';
     }
   }
 
   String _getAreYouSureText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'هل أنت متأكد؟';
-      case AppLanguage.kurdish: return 'دڵنیایت؟';
-      case AppLanguage.english: return 'Are you sure?';
+      case AppLanguage.arabic:
+        return 'هل أنت متأكد؟';
+      case AppLanguage.kurdish:
+        return 'دڵنیایت؟';
+      case AppLanguage.english:
+        return 'Are you sure?';
     }
   }
 
   String _getCopyText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'نسخ الرسالة';
-      case AppLanguage.kurdish: return 'کۆپیکردنی نامە';
-      case AppLanguage.english: return 'Copy Message';
+      case AppLanguage.arabic:
+        return 'نسخ الرسالة';
+      case AppLanguage.kurdish:
+        return 'کۆپیکردنی نامە';
+      case AppLanguage.english:
+        return 'Copy Message';
     }
   }
 
   String _getCopiedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم النسخ';
-      case AppLanguage.kurdish: return 'کۆپی کرا';
-      case AppLanguage.english: return 'Copied';
+      case AppLanguage.arabic:
+        return 'تم النسخ';
+      case AppLanguage.kurdish:
+        return 'کۆپی کرا';
+      case AppLanguage.english:
+        return 'Copied';
     }
   }
 
   String _getReplyText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'رد';
-      case AppLanguage.kurdish: return 'وەڵام';
-      case AppLanguage.english: return 'Reply';
+      case AppLanguage.arabic:
+        return 'رد';
+      case AppLanguage.kurdish:
+        return 'وەڵام';
+      case AppLanguage.english:
+        return 'Reply';
     }
   }
 
   String _getPinText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تثبيت';
-      case AppLanguage.kurdish: return 'سنجاق';
-      case AppLanguage.english: return 'Pin';
+      case AppLanguage.arabic:
+        return 'تثبيت';
+      case AppLanguage.kurdish:
+        return 'سنجاق';
+      case AppLanguage.english:
+        return 'Pin';
     }
   }
 
   String _getUnpinText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء التثبيت';
-      case AppLanguage.kurdish: return 'لابردنی سنجاق';
-      case AppLanguage.english: return 'Unpin';
+      case AppLanguage.arabic:
+        return 'إلغاء التثبيت';
+      case AppLanguage.kurdish:
+        return 'لابردنی سنجاق';
+      case AppLanguage.english:
+        return 'Unpin';
     }
   }
 }

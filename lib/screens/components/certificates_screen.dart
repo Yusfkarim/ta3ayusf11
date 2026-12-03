@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/language_service.dart';
@@ -29,10 +30,10 @@ class CertificatesScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor:
-          isDark ? const Color(0xFF101C2B) : const Color(0xFFF6FAF9),
+          isDark ? const Color(0xFF1C1917) : const Color(0xFFFFF7ED),
       appBar: AppBar(
         backgroundColor:
-            isDark ? const Color(0xFF101C2B) : const Color(0xFFF6FAF9),
+            isDark ? const Color(0xFF1C1917) : const Color(0xFFFFF7ED),
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new,
@@ -45,7 +46,7 @@ class CertificatesScreen extends StatelessWidget {
               padding: const EdgeInsets.all(6),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                    colors: [Color(0xFF14B8A6), Color(0xFF4CAF50)]),
+                    colors: [Color(0xFFFB923C), Color(0xFF4CAF50)]),
                 shape: BoxShape.circle,
               ),
               child: Image.asset('assets/images/graduation_cap.png',
@@ -131,12 +132,7 @@ class CertificatesScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 24),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withOpacity(isDark ? .18 : .06),
-                blurRadius: 14,
-                offset: const Offset(0, 6))
-          ],
+          boxShadow: AppDesign.cardShadow,
         ),
         child: Container(
           decoration: BoxDecoration(
@@ -144,11 +140,7 @@ class CertificatesScreen extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isUnlocked
-                  ? [
-                      const Color(0xFFFFFCF2),
-                      const Color(0xFFF5E6C8),
-                      const Color(0xFFFFF8E1)
-                    ]
+                  ? [const Color(0xFFFFFCF2), const Color(0xFFFFF8E1)]
                   : [Colors.grey.shade200, Colors.grey.shade300],
             ),
             borderRadius: BorderRadius.circular(16),
@@ -205,13 +197,7 @@ class CertificatesScreen extends StatelessWidget {
                           ],
                         ),
                         borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: displayColor.withOpacity(0.3),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        boxShadow: AppDesign.cardShadow,
                       ),
                       child: Text(
                         certTitle,
@@ -237,13 +223,7 @@ class CertificatesScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: gold.withOpacity(0.1),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: gold.withOpacity(0.2),
-                                  blurRadius: 20,
-                                  spreadRadius: 5,
-                                ),
-                              ],
+                              boxShadow: AppDesign.cardShadow,
                             ),
                           ),
                         _buildBadgeArtwork(badge, isUnlocked ? 82 : 70),
@@ -552,18 +532,7 @@ class CertificatesScreen extends StatelessWidget {
         gradient: const RadialGradient(
           colors: [Color(0xFF8B0000), Color(0xFF5C0000)],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: gold.withOpacity(0.3),
-            blurRadius: 12,
-            spreadRadius: 1,
-          ),
-        ],
+        boxShadow: AppDesign.cardShadow,
         border: Border.all(color: gold.withOpacity(0.4), width: 2),
       ),
       child: Center(
@@ -896,9 +865,7 @@ class CertificatesScreen extends StatelessWidget {
             gradient: RadialGradient(
                 colors: [color.withOpacity(.35), color.withOpacity(.08)]),
             border: Border.all(color: color, width: 2.5),
-            boxShadow: [
-              BoxShadow(color: color.withOpacity(.28), blurRadius: 14)
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
         ),
         Icon(badge.icon, color: color, size: size * .38),

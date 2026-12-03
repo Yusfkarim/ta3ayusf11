@@ -6,7 +6,7 @@ import '../services/language_service.dart';
 class AppLockScreen extends StatefulWidget {
   final Widget child;
   final bool isSetupMode;
-  
+
   const AppLockScreen({
     super.key,
     required this.child,
@@ -23,7 +23,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
   bool _isConfirmStep = false;
   String? _errorMessage;
   bool _isLoading = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -31,29 +31,29 @@ class _AppLockScreenState extends State<AppLockScreen> {
       _tryBiometric();
     });
   }
-  
+
   Future<void> _tryBiometric() async {
     if (widget.isSetupMode) return;
-    
+
     final lockService = Provider.of<AppLockService>(context, listen: false);
     if (lockService.isBiometricEnabled) {
       await lockService.authenticateWithBiometric();
     }
   }
-  
+
   void _onNumberPressed(String number) {
     if (_enteredPin.length < 4) {
       setState(() {
         _enteredPin += number;
         _errorMessage = null;
       });
-      
+
       if (_enteredPin.length == 4) {
         _checkPin();
       }
     }
   }
-  
+
   void _onBackspace() {
     if (_enteredPin.isNotEmpty) {
       setState(() {
@@ -62,10 +62,10 @@ class _AppLockScreenState extends State<AppLockScreen> {
       });
     }
   }
-  
+
   Future<void> _checkPin() async {
     final lockService = Provider.of<AppLockService>(context, listen: false);
-    
+
     if (widget.isSetupMode) {
       if (!_isConfirmStep) {
         // First entry - store and ask for confirmation
@@ -107,7 +107,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
       }
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AppLockService>(
@@ -115,32 +115,32 @@ class _AppLockScreenState extends State<AppLockScreen> {
         if (!widget.isSetupMode && !lockService.isAppLocked) {
           return widget.child;
         }
-        
+
         return _buildLockScreen(lockService);
       },
     );
   }
-  
+
   Widget _buildLockScreen(AppLockService lockService) {
     final lang = Provider.of<LanguageService>(context);
-    
+
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0a1628),
+        backgroundColor: const Color(0xFF1C1917),
         body: SafeArea(
           child: Column(
             children: [
               const Spacer(),
-              
+
               // Lock Icon
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF0D9488).withOpacity(0.3),
-                      const Color(0xFF0F766E).withOpacity(0.3),
+                      const Color(0xFFF97316).withOpacity(0.3),
+                      const Color(0xFFEA580C).withOpacity(0.3),
                     ],
                   ),
                   shape: BoxShape.circle,
@@ -152,7 +152,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 ),
               ),
               const SizedBox(height: 32),
-              
+
               // Title
               Text(
                 _getTitle(lang),
@@ -163,7 +163,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              
+
               // Subtitle
               Text(
                 _getSubtitle(lang),
@@ -173,7 +173,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 ),
               ),
               const SizedBox(height: 40),
-              
+
               // PIN Dots
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -185,11 +185,11 @@ class _AppLockScreenState extends State<AppLockScreen> {
                     height: 20,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isFilled 
-                          ? const Color(0xFF0D9488) 
+                      color: isFilled
+                          ? const Color(0xFFF97316)
                           : Colors.transparent,
                       border: Border.all(
-                        color: const Color(0xFF0D9488),
+                        color: const Color(0xFFF97316),
                         width: 2,
                       ),
                     ),
@@ -197,7 +197,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 }),
               ),
               const SizedBox(height: 20),
-              
+
               // Error Message
               if (_errorMessage != null)
                 Padding(
@@ -211,24 +211,25 @@ class _AppLockScreenState extends State<AppLockScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-              
+
               const Spacer(),
-              
+
               // Number Pad
               _buildNumberPad(lang),
               const SizedBox(height: 20),
-              
+
               // Biometric Button (if available and not setup mode)
               if (!widget.isSetupMode && lockService.isBiometricEnabled)
                 TextButton.icon(
                   onPressed: _tryBiometric,
-                  icon: const Icon(Icons.fingerprint, color: Color(0xFF0D9488), size: 32),
+                  icon: const Icon(Icons.fingerprint,
+                      color: Color(0xFFF97316), size: 32),
                   label: Text(
                     _getBiometricText(lang),
-                    style: lang.getTextStyle(color: const Color(0xFF0D9488)),
+                    style: lang.getTextStyle(color: const Color(0xFFF97316)),
                   ),
                 ),
-              
+
               const SizedBox(height: 40),
             ],
           ),
@@ -236,7 +237,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
       ),
     );
   }
-  
+
   Widget _buildNumberPad(LanguageService lang) {
     return Column(
       children: [
@@ -257,14 +258,14 @@ class _AppLockScreenState extends State<AppLockScreen> {
       ],
     );
   }
-  
+
   Widget _buildNumberRow(List<String> numbers) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: numbers.map((n) => _buildNumberButton(n)).toList(),
     );
   }
-  
+
   Widget _buildNumberButton(String number) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -291,7 +292,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
       ),
     );
   }
-  
+
   Widget _buildBackspaceButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -314,88 +315,118 @@ class _AppLockScreenState extends State<AppLockScreen> {
       ),
     );
   }
-  
+
   Widget _buildEmptyButton() {
     return const SizedBox(width: 102);
   }
-  
+
   // === Localization ===
   String _getTitle(LanguageService lang) {
     if (widget.isSetupMode) {
       if (_isConfirmStep) {
         switch (lang.currentLanguage) {
-          case AppLanguage.arabic: return 'تأكيد رمز PIN';
-          case AppLanguage.kurdish: return 'دووبارەکردنەوەی PIN';
-          default: return 'Confirm PIN';
+          case AppLanguage.arabic:
+            return 'تأكيد رمز PIN';
+          case AppLanguage.kurdish:
+            return 'دووبارەکردنەوەی PIN';
+          default:
+            return 'Confirm PIN';
         }
       }
       switch (lang.currentLanguage) {
-        case AppLanguage.arabic: return 'إنشاء رمز PIN';
-        case AppLanguage.kurdish: return 'دروستکردنی PIN';
-        default: return 'Create PIN';
+        case AppLanguage.arabic:
+          return 'إنشاء رمز PIN';
+        case AppLanguage.kurdish:
+          return 'دروستکردنی PIN';
+        default:
+          return 'Create PIN';
       }
     }
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'أدخل رمز PIN';
-      case AppLanguage.kurdish: return 'PIN بنووسە';
-      default: return 'Enter PIN';
+      case AppLanguage.arabic:
+        return 'أدخل رمز PIN';
+      case AppLanguage.kurdish:
+        return 'PIN بنووسە';
+      default:
+        return 'Enter PIN';
     }
   }
-  
+
   String _getSubtitle(LanguageService lang) {
     if (widget.isSetupMode) {
       if (_isConfirmStep) {
         switch (lang.currentLanguage) {
-          case AppLanguage.arabic: return 'أعد إدخال الرمز للتأكيد';
-          case AppLanguage.kurdish: return 'دووبارە بنووسە بۆ دڵنیابوونەوە';
-          default: return 'Re-enter PIN to confirm';
+          case AppLanguage.arabic:
+            return 'أعد إدخال الرمز للتأكيد';
+          case AppLanguage.kurdish:
+            return 'دووبارە بنووسە بۆ دڵنیابوونەوە';
+          default:
+            return 'Re-enter PIN to confirm';
         }
       }
       switch (lang.currentLanguage) {
-        case AppLanguage.arabic: return 'أدخل رمز PIN مكون من 4 أرقام';
-        case AppLanguage.kurdish: return 'PIN ی 4 ژمارەیی بنووسە';
-        default: return 'Enter a 4-digit PIN';
+        case AppLanguage.arabic:
+          return 'أدخل رمز PIN مكون من 4 أرقام';
+        case AppLanguage.kurdish:
+          return 'PIN ی 4 ژمارەیی بنووسە';
+        default:
+          return 'Enter a 4-digit PIN';
       }
     }
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'أدخل الرمز لفتح التطبيق';
-      case AppLanguage.kurdish: return 'PIN بنووسە بۆ کردنەوەی ئەپ';
-      default: return 'Enter PIN to unlock';
+      case AppLanguage.arabic:
+        return 'أدخل الرمز لفتح التطبيق';
+      case AppLanguage.kurdish:
+        return 'PIN بنووسە بۆ کردنەوەی ئەپ';
+      default:
+        return 'Enter PIN to unlock';
     }
   }
-  
+
   String _getBiometricText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'استخدم البصمة';
-      case AppLanguage.kurdish: return 'پەنجەمۆر بەکاربێنە';
-      default: return 'Use Fingerprint';
+      case AppLanguage.arabic:
+        return 'استخدم البصمة';
+      case AppLanguage.kurdish:
+        return 'پەنجەمۆر بەکاربێنە';
+      default:
+        return 'Use Fingerprint';
     }
   }
-  
+
   String _getWrongPinError() {
     final lang = Provider.of<LanguageService>(context, listen: false);
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'رمز PIN غير صحيح';
-      case AppLanguage.kurdish: return 'PIN هەڵەیە';
-      default: return 'Wrong PIN';
+      case AppLanguage.arabic:
+        return 'رمز PIN غير صحيح';
+      case AppLanguage.kurdish:
+        return 'PIN هەڵەیە';
+      default:
+        return 'Wrong PIN';
     }
   }
-  
+
   String _getPinMismatchError() {
     final lang = Provider.of<LanguageService>(context, listen: false);
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'الرمز غير متطابق، حاول مرة أخرى';
-      case AppLanguage.kurdish: return 'PIN یەک نین، دووبارە هەوڵ بدەوە';
-      default: return 'PINs don\'t match, try again';
+      case AppLanguage.arabic:
+        return 'الرمز غير متطابق، حاول مرة أخرى';
+      case AppLanguage.kurdish:
+        return 'PIN یەک نین، دووبارە هەوڵ بدەوە';
+      default:
+        return 'PINs don\'t match, try again';
     }
   }
-  
+
   String _getPinSetupError() {
     final lang = Provider.of<LanguageService>(context, listen: false);
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حدث خطأ، حاول مرة أخرى';
-      case AppLanguage.kurdish: return 'هەڵەیەک ڕوویدا';
-      default: return 'Error occurred, try again';
+      case AppLanguage.arabic:
+        return 'حدث خطأ، حاول مرة أخرى';
+      case AppLanguage.kurdish:
+        return 'هەڵەیەک ڕوویدا';
+      default:
+        return 'Error occurred, try again';
     }
   }
 }

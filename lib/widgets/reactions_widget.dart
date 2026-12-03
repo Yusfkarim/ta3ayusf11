@@ -38,14 +38,13 @@ class ReactionsDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (reactions.isEmpty) return const SizedBox.shrink();
-    
+
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    
+
     // Filter out empty reaction lists
-    final activeReactions = reactions.entries
-        .where((e) => e.value.isNotEmpty)
-        .toList();
-    
+    final activeReactions =
+        reactions.entries.where((e) => e.value.isNotEmpty).toList();
+
     if (activeReactions.isEmpty) return const SizedBox.shrink();
 
     return Padding(
@@ -59,18 +58,21 @@ class ReactionsDisplay extends StatelessWidget {
           final userIds = entry.value;
           final count = userIds.length;
           final hasUserReacted = userIds.contains(currentUserId);
-          
+
           return GestureDetector(
             onTap: () => onReactionTap(emoji, hasUserReacted),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: hasUserReacted 
-                    ? const Color(0xFF0D9488).withOpacity(0.3)
-                    : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey.withOpacity(0.15)),
+                color: hasUserReacted
+                    ? const Color(0xFFF97316).withOpacity(0.3)
+                    : (isDark
+                        ? Colors.white.withOpacity(0.1)
+                        : Colors.grey.withOpacity(0.15)),
                 borderRadius: BorderRadius.circular(12),
-                border: hasUserReacted 
-                    ? Border.all(color: const Color(0xFF0D9488).withOpacity(0.5))
+                border: hasUserReacted
+                    ? Border.all(
+                        color: const Color(0xFFF97316).withOpacity(0.5))
                     : null,
               ),
               child: Row(
@@ -110,7 +112,7 @@ void showReactionPicker({
     builder: (context) => Container(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1a2a4a) : Colors.white,
+        color: isDark ? const Color(0xFF292524) : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
@@ -137,8 +139,8 @@ void showReactionPicker({
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark 
-                          ? Colors.white.withOpacity(0.1) 
+                      color: isDark
+                          ? Colors.white.withOpacity(0.1)
                           : Colors.grey.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
                     ),

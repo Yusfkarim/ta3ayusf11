@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
@@ -50,50 +51,53 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
 
   // ZEGOCLOUD credentials - Get these from https://console.zegocloud.com/
   // Free tier includes 10,000 minutes per month
-  static const int appID = 0; // TODO: Replace with your AppID from ZEGOCLOUD console
+  static const int appID =
+      0; // TODO: Replace with your AppID from ZEGOCLOUD console
   static const String serverSecret = ''; // TODO: Replace with your ServerSecret
 
   @override
   void initState() {
     super.initState();
     _viewId = 'zego-call-${DateTime.now().millisecondsSinceEpoch}';
-    
+
     // Use odaID directly if it's already a sanitized room ID (joining existing room)
     // Otherwise sanitize it (creating new room)
-    final roomId = widget.odaID.startsWith('laabrah_') 
-        ? widget.odaID 
+    final roomId = widget.odaID.startsWith('laabrah_')
+        ? widget.odaID
         : _sanitizeRoomName(widget.odaID);
     _roomId = roomId;
     final userName = Uri.encodeComponent(widget.displayName);
-    
+
     // Get Firebase UID for consistent user identity across sessions
-    final userId = FirebaseAuth.instance.currentUser?.uid ?? DateTime.now().millisecondsSinceEpoch.toString();
-    
+    final userId = FirebaseAuth.instance.currentUser?.uid ??
+        DateTime.now().millisecondsSinceEpoch.toString();
+
     // Using ZEGOCLOUD's prebuilt solution via web component
     // This URL pattern works with their web demo/prebuilt UI
-    _zegoUrl = 'https://zegocloud.github.io/zego_uikit_prebuilt_web/video_conference/index.html?roomID=$roomId&userID=$userId&userName=$userName';
-    
+    _zegoUrl =
+        'https://zegocloud.github.io/zego_uikit_prebuilt_web/video_conference/index.html?roomID=$roomId&userID=$userId&userName=$userName';
+
     if (kIsWeb) {
       // Check if running inside a WebView (APK wrapper)
       _checkIfWebView();
-      
+
       // Only register Zego view if not in WebView
       if (!_isWebView) {
         _registerZegoView();
       } else {
         // Auto-open in external browser if in WebView
         Future.delayed(Duration.zero, () {
-           html.window.open(_zegoUrl, '_blank');
+          html.window.open(_zegoUrl, '_blank');
         });
       }
     } else {
       // Mobile platforms - request permissions first, then load InAppWebView
       _requestPermissionsAndLoad();
     }
-    
+
     // Join the call room in Firebase
     _joinCallRoom();
-    
+
     // Start heartbeat timer
     _heartbeatTimer = Timer.periodic(const Duration(seconds: 15), (timer) {
       if (_roomId != null) {
@@ -108,7 +112,7 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
       // Request microphone permission
       final micStatus = await Permission.microphone.request();
       debugPrint('Microphone permission: $micStatus');
-      
+
       // Request camera permission if video call
       if (widget.isVideoCall) {
         final camStatus = await Permission.camera.request();
@@ -117,7 +121,7 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
     } catch (e) {
       debugPrint('Permission request error: $e');
     }
-    
+
     // Load the webview regardless of permission result
     if (mounted) {
       setState(() {
@@ -132,11 +136,11 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
         final userAgent = html.window.navigator.userAgent.toLowerCase();
         // Detect Android WebView or iOS WebView
         _isWebView = userAgent.contains('wv') || // Android WebView
-                     userAgent.contains('webview') ||
-                     (userAgent.contains('android') && userAgent.contains('version/')) ||
-                     userAgent.contains('fbav') || // Facebook In-App Browser
-                     userAgent.contains('instagram'); // Instagram In-App Browser
-        
+            userAgent.contains('webview') ||
+            (userAgent.contains('android') && userAgent.contains('version/')) ||
+            userAgent.contains('fbav') || // Facebook In-App Browser
+            userAgent.contains('instagram'); // Instagram In-App Browser
+
         if (_isWebView) {
           setState(() {
             _isLoading = false;
@@ -194,9 +198,10 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
           ..style.border = 'none'
           ..style.width = '100%'
           ..style.height = '100%'
-          ..allow = 'camera; microphone; fullscreen; display-capture; autoplay; clipboard-write'
+          ..allow =
+              'camera; microphone; fullscreen; display-capture; autoplay; clipboard-write'
           ..allowFullscreen = true;
-        
+
         iframe.onLoad.listen((_) {
           if (mounted) {
             setState(() {
@@ -204,11 +209,11 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
             });
           }
         });
-        
+
         return iframe;
       },
     );
-    
+
     // Set loading to false after a timeout as backup
     Future.delayed(const Duration(seconds: 5), () {
       if (mounted && _isLoading) {
@@ -239,7 +244,9 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                lang.isRTL ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+                lang.isRTL
+                    ? Icons.arrow_forward_rounded
+                    : Icons.arrow_back_rounded,
                 color: Colors.white,
                 size: 20,
               ),
@@ -252,9 +259,9 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: widget.isVideoCall 
-                        ? [const Color(0xFF4facfe), const Color(0xFF00f2fe)]
-                        : [const Color(0xFF0D9488), const Color(0xFF0F766E)],
+                    colors: widget.isVideoCall
+                        ? [const Color(0xFFFB923C), const Color(0xFFF97316)]
+                        : [const Color(0xFFF97316), const Color(0xFFEA580C)],
                   ),
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -297,18 +304,19 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.2),
+                color: AppDesign.primary.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.videocam, color: Colors.blue, size: 14),
+                  const Icon(Icons.videocam,
+                      color: AppDesign.primary, size: 14),
                   const SizedBox(width: 4),
                   Text(
                     'ZEGO',
                     style: TextStyle(
-                      color: Colors.blue,
+                      color: AppDesign.primary,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                     ),
@@ -320,7 +328,8 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(20),
@@ -335,10 +344,10 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      lang.currentLanguage == AppLanguage.arabic 
-                          ? 'العودة للرئيسية' 
-                          : lang.currentLanguage == AppLanguage.kurdish 
-                              ? 'گەڕانەوە بۆ سەرەکی' 
+                      lang.currentLanguage == AppLanguage.arabic
+                          ? 'العودة للرئيسية'
+                          : lang.currentLanguage == AppLanguage.kurdish
+                              ? 'گەڕانەوە بۆ سەرەکی'
                               : 'Back to Main',
                       style: lang.getTextStyle(
                         fontSize: 12,
@@ -355,85 +364,93 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
         body: SafeArea(
           child: Stack(
             children: [
-            // ZEGOCLOUD content
-            _buildCallBody(),
-            
-            // Loading overlay
-            if (_isLoading)
-              Container(
-                color: Colors.black,
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: widget.isVideoCall 
-                                ? [const Color(0xFF4facfe), const Color(0xFF00f2fe)]
-                                : [const Color(0xFF0D9488), const Color(0xFF0F766E)],
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          widget.isVideoCall ? Icons.videocam : Icons.call,
-                          color: Colors.white,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        _getConnectingText(lang),
-                        style: lang.getTextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        widget.roomName,
-                        style: lang.getTextStyle(
-                          fontSize: 14,
-                          color: Colors.white70,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      // ZEGOCLOUD branding
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.cloud, color: Colors.blue, size: 16),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Powered by ZEGOCLOUD',
-                              style: TextStyle(
-                                color: Colors.blue,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
+              // ZEGOCLOUD content
+              _buildCallBody(),
+
+              // Loading overlay
+              if (_isLoading)
+                Container(
+                  color: Colors.black,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: widget.isVideoCall
+                                  ? [
+                                      const Color(0xFFFB923C),
+                                      const Color(0xFFF97316)
+                                    ]
+                                  : [
+                                      const Color(0xFFF97316),
+                                      const Color(0xFFEA580C)
+                                    ],
                             ),
-                          ],
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            widget.isVideoCall ? Icons.videocam : Icons.call,
+                            color: Colors.white,
+                            size: 40,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+                        const CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _getConnectingText(lang),
+                          style: lang.getTextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          widget.roomName,
+                          style: lang.getTextStyle(
+                            fontSize: 14,
+                            color: Colors.white70,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        // ZEGOCLOUD branding
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppDesign.primary.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.cloud,
+                                  color: AppDesign.primary, size: 16),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Powered by ZEGOCLOUD',
+                                style: TextStyle(
+                                  color: AppDesign.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -441,12 +458,12 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
 
   Widget _buildCallBody() {
     final lang = Provider.of<LanguageService>(context, listen: false);
-    
+
     // Show message if running inside a WebView (APK wrapper)
     if (kIsWeb && _isWebView) {
       return _buildWebViewMessage(lang);
     }
-    
+
     if (kIsWeb) {
       return HtmlElementView(viewType: _viewId);
     } else {
@@ -466,7 +483,12 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
         ),
         shouldOverrideUrlLoading: (controller, navigationAction) async {
           var uri = navigationAction.request.url;
-          if (uri != null && uri.scheme != "http" && uri.scheme != "https" && uri.scheme != "about" && uri.scheme != "data" && uri.scheme != "blob") {
+          if (uri != null &&
+              uri.scheme != "http" &&
+              uri.scheme != "https" &&
+              uri.scheme != "about" &&
+              uri.scheme != "data" &&
+              uri.scheme != "blob") {
             return NavigationActionPolicy.CANCEL;
           }
           return NavigationActionPolicy.ALLOW;
@@ -474,7 +496,7 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
         onPermissionRequest: (controller, request) async {
           // Grant all requested permissions (camera, microphone, etc.)
           final resources = <PermissionResourceType>[];
-          
+
           for (final resource in request.resources) {
             if (resource == PermissionResourceType.MICROPHONE) {
               final status = await Permission.microphone.request();
@@ -491,14 +513,14 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
               resources.add(resource);
             }
           }
-          
+
           if (resources.isNotEmpty) {
             return PermissionResponse(
               resources: resources,
               action: PermissionResponseAction.GRANT,
             );
           }
-          
+
           return PermissionResponse(
             resources: request.resources,
             action: PermissionResponseAction.DENY,
@@ -591,9 +613,9 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: widget.isVideoCall 
-                      ? [const Color(0xFF4facfe), const Color(0xFF00f2fe)]
-                      : [const Color(0xFF0D9488), const Color(0xFF0F766E)],
+                  colors: widget.isVideoCall
+                      ? [const Color(0xFFFB923C), const Color(0xFFF97316)]
+                      : [const Color(0xFFF97316), const Color(0xFFEA580C)],
                 ),
                 shape: BoxShape.circle,
               ),
@@ -605,9 +627,9 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
             ),
             const SizedBox(height: 32),
             Text(
-              lang.currentLanguage == AppLanguage.arabic 
+              lang.currentLanguage == AppLanguage.arabic
                   ? 'المكالمات في التطبيق'
-                  : lang.currentLanguage == AppLanguage.kurdish 
+                  : lang.currentLanguage == AppLanguage.kurdish
                       ? 'پەیوەندی لە ناو ئەپ'
                       : 'Calls in App',
               style: lang.getTextStyle(
@@ -619,9 +641,9 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              lang.currentLanguage == AppLanguage.arabic 
+              lang.currentLanguage == AppLanguage.arabic
                   ? 'اضغط الزر أدناه لفتح المكالمة\nفي متصفح خارجي'
-                  : lang.currentLanguage == AppLanguage.kurdish 
+                  : lang.currentLanguage == AppLanguage.kurdish
                       ? 'کلیکی لەسەر دوگمەی خوارەوە بکە\nبۆ کردنەوەی کۆڵ لە براوزەر'
                       : 'Tap the button below to open\nthe call in an external browser',
               style: lang.getTextStyle(
@@ -644,29 +666,25 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
                 }
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF4facfe), Color(0xFF00f2fe)],
+                    colors: [Color(0xFFFB923C), Color(0xFFF97316)],
                   ),
                   borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF4facfe).withOpacity(0.4),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.open_in_new, color: Colors.white, size: 24),
+                    const Icon(Icons.open_in_new,
+                        color: Colors.white, size: 24),
                     const SizedBox(width: 12),
                     Text(
-                      lang.currentLanguage == AppLanguage.arabic 
+                      lang.currentLanguage == AppLanguage.arabic
                           ? 'فتح المكالمة في المتصفح'
-                          : lang.currentLanguage == AppLanguage.kurdish 
+                          : lang.currentLanguage == AppLanguage.kurdish
                               ? 'کردنەوەی کۆڵ لە براوزەر'
                               : 'Open Call in Browser',
                       style: lang.getTextStyle(
@@ -690,9 +708,9 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
               child: Column(
                 children: [
                   Text(
-                    lang.currentLanguage == AppLanguage.arabic 
+                    lang.currentLanguage == AppLanguage.arabic
                         ? 'غرفة:'
-                        : lang.currentLanguage == AppLanguage.kurdish 
+                        : lang.currentLanguage == AppLanguage.kurdish
                             ? 'ژوور:'
                             : 'Room:',
                     style: lang.getTextStyle(
@@ -721,24 +739,33 @@ class _ZegoCallScreenState extends State<ZegoCallScreen> {
   String _getCallTypeText(LanguageService lang) {
     if (widget.isVideoCall) {
       switch (lang.currentLanguage) {
-        case AppLanguage.arabic: return 'مكالمة فيديو';
-        case AppLanguage.kurdish: return 'پەیوەندی ڤیدیۆیی';
-        case AppLanguage.english: return 'Video Call';
+        case AppLanguage.arabic:
+          return 'مكالمة فيديو';
+        case AppLanguage.kurdish:
+          return 'پەیوەندی ڤیدیۆیی';
+        case AppLanguage.english:
+          return 'Video Call';
       }
     } else {
       switch (lang.currentLanguage) {
-        case AppLanguage.arabic: return 'مكالمة صوتية';
-        case AppLanguage.kurdish: return 'پەیوەندی دەنگی';
-        case AppLanguage.english: return 'Voice Call';
+        case AppLanguage.arabic:
+          return 'مكالمة صوتية';
+        case AppLanguage.kurdish:
+          return 'پەیوەندی دەنگی';
+        case AppLanguage.english:
+          return 'Voice Call';
       }
     }
   }
 
   String _getConnectingText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'جاري الاتصال...';
-      case AppLanguage.kurdish: return 'پەیوەستدەبێت...';
-      case AppLanguage.english: return 'Connecting...';
+      case AppLanguage.arabic:
+        return 'جاري الاتصال...';
+      case AppLanguage.kurdish:
+        return 'پەیوەستدەبێت...';
+      case AppLanguage.english:
+        return 'Connecting...';
     }
   }
 }

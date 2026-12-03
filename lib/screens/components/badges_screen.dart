@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../../services/badges_service.dart';
 import '../../services/language_service.dart';
@@ -16,9 +17,9 @@ class BadgesScreen extends StatelessWidget {
     final next = BadgesService.getNextBadge(userDays);
     final highest = BadgesService.getHighestBadge(userDays);
     final background =
-        isDark ? const Color(0xFF101C2B) : const Color(0xFFF6FAF9);
-    final surface = isDark ? const Color(0xFF17283A) : Colors.white;
-    final primary = const Color(0xFF0D9488);
+        isDark ? const Color(0xFF1C1917) : const Color(0xFFFFF7ED);
+    final surface = isDark ? const Color(0xFF1C1917) : Colors.white;
+    final primary = const Color(0xFFF97316);
 
     return Directionality(
       textDirection: lang.textDirection,
@@ -79,7 +80,7 @@ class BadgesScreen extends StatelessWidget {
                                         fontSize: 13,
                                         color: isDark
                                             ? Colors.white60
-                                            : const Color(0xFF64748B))),
+                                            : const Color(0xFF78716C))),
                               ])),
                           if (highest != null) _badgeArtwork(highest, 48),
                         ]),
@@ -98,8 +99,7 @@ class BadgesScreen extends StatelessWidget {
                                       .clamp(0.0, 1.0),
                                   minHeight: 8,
                                   backgroundColor: primary.withOpacity(.12),
-                                  valueColor:
-                                      AlwaysStoppedAnimation(primary))),
+                                  valueColor: AlwaysStoppedAnimation(primary))),
                           const SizedBox(height: 6),
                           Text(
                               '${next.daysRequired - userDays} ${_remainingLabel(lang)}',
@@ -107,7 +107,7 @@ class BadgesScreen extends StatelessWidget {
                                   fontSize: 12,
                                   color: isDark
                                       ? Colors.white54
-                                      : const Color(0xFF64748B))),
+                                      : const Color(0xFF78716C))),
                         ],
                       ]),
                 ),
@@ -141,7 +141,7 @@ class BadgesScreen extends StatelessWidget {
     final progress = (userDays / badge.daysRequired).clamp(0.0, 1.0);
     final color = unlocked
         ? badge.color
-        : (isDark ? Colors.white38 : const Color(0xFF94A3B8));
+        : (isDark ? Colors.white38 : const Color(0xFFA8A29E));
     return Opacity(
       opacity: unlocked ? 1 : .58,
       child: Container(
@@ -194,7 +194,7 @@ class BadgesScreen extends StatelessWidget {
                   : '${badge.daysRequired - userDays} ${_remainingLabel(lang)}',
               style: lang.getTextStyle(
                   fontSize: 10,
-                  color: isDark ? Colors.white54 : const Color(0xFF64748B))),
+                  color: isDark ? Colors.white54 : const Color(0xFF78716C))),
         ]),
       ),
     );
@@ -244,9 +244,7 @@ class BadgesScreen extends StatelessWidget {
               gradient: RadialGradient(
                   colors: [color.withOpacity(.32), color.withOpacity(.08)]),
               border: Border.all(color: color, width: 2),
-              boxShadow: [
-                BoxShadow(color: color.withOpacity(.28), blurRadius: size * .22)
-              ],
+              boxShadow: AppDesign.cardShadow,
             ),
           ),
           Icon(badge.icon, color: color, size: size * .43),

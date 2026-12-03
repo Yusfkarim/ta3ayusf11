@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
 import '../services/language_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/clay_widgets.dart';
 import 'register_screen.dart';
 import 'home_screen.dart';
 
@@ -14,7 +15,8 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -41,7 +43,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.08),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
+    ).animate(CurvedAnimation(
+        parent: _animationController, curve: Curves.easeOutCubic));
     _animationController.forward();
   }
 
@@ -55,23 +58,37 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   Future<void> _signIn() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
 
     try {
       await _authService.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
+      if (mounted)
+        Navigator.pushReplacement(
+            context, MaterialPageRoute(builder: (_) => const HomeScreen()));
     } catch (e) {
-      if (mounted) setState(() { _errorMessage = e.toString(); });
+      if (mounted)
+        setState(() {
+          _errorMessage = e.toString();
+        });
     } finally {
-      if (mounted) setState(() { _isLoading = false; });
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+        });
     }
   }
 
   Future<void> _signInAsGuest() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       // Add a timeout and continue even if Firebase fails on web
       try {
@@ -84,24 +101,43 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       if (mounted) {
         // Give a tiny delay for localStorage to update
         await Future.delayed(const Duration(milliseconds: 100));
-        if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
+        if (mounted)
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (_) => const HomeScreen()));
       }
     } catch (e) {
-      if (mounted) setState(() { _errorMessage = e.toString(); });
+      if (mounted)
+        setState(() {
+          _errorMessage = e.toString();
+        });
     } finally {
-      if (mounted) setState(() { _isLoading = false; });
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+        });
     }
   }
 
   Future<void> _signInWithGoogle() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       await _authService.signInWithGoogle();
-      if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
+      if (mounted)
+        Navigator.pushReplacement(
+            context, MaterialPageRoute(builder: (_) => const HomeScreen()));
     } catch (e) {
-      if (mounted) setState(() { _errorMessage = e.toString(); });
+      if (mounted)
+        setState(() {
+          _errorMessage = e.toString();
+        });
     } finally {
-      if (mounted) setState(() { _isLoading = false; });
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+        });
     }
   }
 
@@ -119,9 +155,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppDesign.border, borderRadius: BorderRadius.circular(2))),
+            Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: AppDesign.border,
+                    borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 20),
-            Text(langService.language, style: langService.getTextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppDesign.textPrimary)),
+            Text(langService.language,
+                style: langService.getTextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppDesign.textPrimary)),
             const SizedBox(height: 16),
             _buildLanguageOption(AppLanguage.arabic, 'العربية'),
             _buildLanguageOption(AppLanguage.kurdish, 'کوردی'),
@@ -137,22 +182,37 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     final langService = Provider.of<LanguageService>(context);
     final isSelected = langService.currentLanguage == language;
     return GestureDetector(
-      onTap: () { langService.setLanguage(language); Navigator.pop(context); },
+      onTap: () {
+        langService.setLanguage(language);
+        Navigator.pop(context);
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? AppDesign.primarySoft : const Color(0xFFF8FAFA),
+          color: isSelected ? AppDesign.primarySoft : const Color(0xFFFFF7ED),
           borderRadius: BorderRadius.circular(AppDesign.radiusMd),
-          border: Border.all(color: isSelected ? AppDesign.primary : AppDesign.border),
+          border: Border.all(
+              color: isSelected ? AppDesign.primary : AppDesign.border),
         ),
         child: Row(
           children: [
-            Icon(Icons.translate_rounded, size: 20, color: isSelected ? AppDesign.primary : AppDesign.textSecondary),
+            Icon(Icons.translate_rounded,
+                size: 20,
+                color:
+                    isSelected ? AppDesign.primary : AppDesign.textSecondary),
             const SizedBox(width: 12),
-            Text(name, style: langService.getTextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isSelected ? AppDesign.primaryDark : AppDesign.textPrimary)),
+            Text(name,
+                style: langService.getTextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected
+                        ? AppDesign.primaryDark
+                        : AppDesign.textPrimary)),
             const Spacer(),
-            if (isSelected) const Icon(Icons.check_circle_rounded, color: AppDesign.primary, size: 20),
+            if (isSelected)
+              const Icon(Icons.check_circle_rounded,
+                  color: AppDesign.primary, size: 20),
           ],
         ),
       ),
@@ -172,7 +232,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           textDirection: lang.textDirection,
           child: AlertDialog(
             backgroundColor: AppDesign.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDesign.radiusLg)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDesign.radiusLg)),
             title: Row(
               children: [
                 Container(
@@ -181,10 +242,16 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     color: AppDesign.primarySoft,
                     borderRadius: BorderRadius.circular(AppDesign.radiusSm),
                   ),
-                  child: const Icon(Icons.lock_reset_rounded, color: AppDesign.primary, size: 20),
+                  child: const Icon(Icons.lock_reset_rounded,
+                      color: AppDesign.primary, size: 20),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text('استعادة كلمة السر', style: lang.getTextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: AppDesign.textPrimary))),
+                Expanded(
+                    child: Text('استعادة كلمة السر',
+                        style: lang.getTextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                            color: AppDesign.textPrimary))),
               ],
             ),
             content: Column(
@@ -192,7 +259,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               children: [
                 Text(
                   'أدخل بريدك الإلكتروني وسنرسل لك رابط لإعادة تعيين كلمة السر',
-                  style: lang.getTextStyle(color: AppDesign.textSecondary, fontSize: 14),
+                  style: lang.getTextStyle(
+                      color: AppDesign.textSecondary, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
@@ -202,8 +270,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(
                     labelText: 'البريد الإلكتروني',
-                    labelStyle: lang.getTextStyle(color: AppDesign.textSecondary),
-                    prefixIcon: const Icon(Icons.email_outlined, color: AppDesign.primary, size: 20),
+                    labelStyle:
+                        lang.getTextStyle(color: AppDesign.textSecondary),
+                    prefixIcon: const Icon(Icons.email_outlined,
+                        color: AppDesign.primary, size: 20),
                   ),
                 ),
                 if (message != null) ...[
@@ -213,17 +283,29 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     decoration: BoxDecoration(
                       color: isSuccess ? AppDesign.primarySoft : Colors.red[50],
                       borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-                      border: Border.all(color: isSuccess ? AppDesign.primary : Colors.red[200]!),
+                      border: Border.all(
+                          color:
+                              isSuccess ? AppDesign.primary : Colors.red[200]!),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          isSuccess ? Icons.check_circle_outline : Icons.error_outline,
-                          color: isSuccess ? AppDesign.primaryDark : Colors.red[700],
+                          isSuccess
+                              ? Icons.check_circle_outline
+                              : Icons.error_outline,
+                          color: isSuccess
+                              ? AppDesign.primaryDark
+                              : Colors.red[700],
                           size: 20,
                         ),
                         const SizedBox(width: 8),
-                        Expanded(child: Text(message!, style: lang.getTextStyle(color: isSuccess ? AppDesign.primaryDark : Colors.red[700], fontSize: 13))),
+                        Expanded(
+                            child: Text(message!,
+                                style: lang.getTextStyle(
+                                    color: isSuccess
+                                        ? AppDesign.primaryDark
+                                        : Colors.red[700],
+                                    fontSize: 13))),
                       ],
                     ),
                   ),
@@ -233,40 +315,53 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text('إلغاء', style: lang.getTextStyle(color: AppDesign.textSecondary)),
+                child: Text('إلغاء',
+                    style: lang.getTextStyle(color: AppDesign.textSecondary)),
               ),
               ElevatedButton(
-                onPressed: isLoading ? null : () async {
-                  if (emailController.text.trim().isEmpty) {
-                    setDialogState(() {
-                      message = 'الرجاء إدخال البريد الإلكتروني';
-                      isSuccess = false;
-                    });
-                    return;
-                  }
+                onPressed: isLoading
+                    ? null
+                    : () async {
+                        if (emailController.text.trim().isEmpty) {
+                          setDialogState(() {
+                            message = 'الرجاء إدخال البريد الإلكتروني';
+                            isSuccess = false;
+                          });
+                          return;
+                        }
 
-                  setDialogState(() { isLoading = true; message = null; });
+                        setDialogState(() {
+                          isLoading = true;
+                          message = null;
+                        });
 
-                  try {
-                    await _authService.sendPasswordResetEmail(emailController.text.trim());
-                    setDialogState(() {
-                      message = _getPasswordResetSuccessMessage(lang);
-                      isSuccess = true;
-                      isLoading = false;
-                    });
-                    await Future.delayed(const Duration(seconds: 4));
-                    if (context.mounted) Navigator.pop(context);
-                  } catch (e) {
-                    setDialogState(() {
-                      message = e.toString();
-                      isSuccess = false;
-                      isLoading = false;
-                    });
-                  }
-                },
+                        try {
+                          await _authService.sendPasswordResetEmail(
+                              emailController.text.trim());
+                          setDialogState(() {
+                            message = _getPasswordResetSuccessMessage(lang);
+                            isSuccess = true;
+                            isLoading = false;
+                          });
+                          await Future.delayed(const Duration(seconds: 4));
+                          if (context.mounted) Navigator.pop(context);
+                        } catch (e) {
+                          setDialogState(() {
+                            message = e.toString();
+                            isSuccess = false;
+                            isLoading = false;
+                          });
+                        }
+                      },
                 child: isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text('إرسال', style: lang.getTextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2))
+                    : Text('إرسال',
+                        style: lang.getTextStyle(
+                            color: Colors.white, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -288,13 +383,16 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             children: [
               // Language selector
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Align(
-                  alignment: lang.isRTL ? Alignment.centerLeft : Alignment.centerRight,
+                  alignment:
+                      lang.isRTL ? Alignment.centerLeft : Alignment.centerRight,
                   child: GestureDetector(
                     onTap: _showLanguageDialog,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: AppDesign.surface,
                         borderRadius: BorderRadius.circular(20),
@@ -303,9 +401,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.language_rounded, color: AppDesign.primary, size: 18),
+                          const Icon(Icons.language_rounded,
+                              color: AppDesign.primary, size: 18),
                           const SizedBox(width: 6),
-                          Text(lang.languageName, style: lang.getTextStyle(color: AppDesign.textPrimary, fontWeight: FontWeight.w600, fontSize: 13)),
+                          Text(lang.languageName,
+                              style: lang.getTextStyle(
+                                  color: AppDesign.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13)),
                         ],
                       ),
                     ),
@@ -315,7 +418,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 24),
                     child: FadeTransition(
                       opacity: _fadeAnimation,
                       child: SlideTransition(
@@ -332,28 +436,28 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 decoration: BoxDecoration(
                                   gradient: AppDesign.primaryGradient,
                                   borderRadius: BorderRadius.circular(24),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppDesign.primary.withOpacity(0.25),
-                                      blurRadius: 24,
-                                      offset: const Offset(0, 8),
-                                    ),
-                                  ],
+                                  boxShadow: AppDesign.cardShadow,
                                 ),
-                                child: const Icon(Icons.spa_rounded, size: 44, color: Colors.white),
+                                child: const Icon(Icons.spa_rounded,
+                                    size: 44, color: Colors.white),
                               ),
                               const SizedBox(height: 24),
 
                               // App Title
                               Text(
                                 lang.appName,
-                                style: lang.getTextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppDesign.textPrimary),
+                                style: lang.getTextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppDesign.textPrimary),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 lang.appSlogan,
-                                style: lang.getTextStyle(fontSize: 14, color: AppDesign.textSecondary),
+                                style: lang.getTextStyle(
+                                    fontSize: 14,
+                                    color: AppDesign.textSecondary),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 36),
@@ -363,18 +467,23 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 padding: const EdgeInsets.all(24),
                                 decoration: BoxDecoration(
                                   color: AppDesign.surface,
-                                  borderRadius: BorderRadius.circular(AppDesign.radiusLg),
+                                  borderRadius:
+                                      BorderRadius.circular(AppDesign.radiusLg),
                                   border: Border.all(color: AppDesign.border),
                                   boxShadow: AppDesign.cardShadow,
                                 ),
                                 child: Form(
                                   key: _formKey,
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
                                         lang.login,
-                                        style: lang.getTextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppDesign.textPrimary),
+                                        style: lang.getTextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppDesign.textPrimary),
                                         textAlign: TextAlign.center,
                                       ),
                                       const SizedBox(height: 24),
@@ -382,17 +491,25 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       // Email Field
                                       TextFormField(
                                         controller: _emailController,
-                                        keyboardType: TextInputType.emailAddress,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
                                         textDirection: TextDirection.ltr,
                                         style: const TextStyle(fontSize: 15),
                                         decoration: InputDecoration(
                                           labelText: lang.email,
-                                          labelStyle: lang.getTextStyle(color: AppDesign.textSecondary, fontSize: 14),
-                                          prefixIcon: const Icon(Icons.email_outlined, color: AppDesign.primary, size: 20),
+                                          labelStyle: lang.getTextStyle(
+                                              color: AppDesign.textSecondary,
+                                              fontSize: 14),
+                                          prefixIcon: const Icon(
+                                              Icons.email_outlined,
+                                              color: AppDesign.primary,
+                                              size: 20),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.isEmpty) return lang.enterEmail;
-                                          if (!value.contains('@')) return lang.invalidEmail;
+                                          if (value == null || value.isEmpty)
+                                            return lang.enterEmail;
+                                          if (!value.contains('@'))
+                                            return lang.invalidEmail;
                                           return null;
                                         },
                                       ),
@@ -406,30 +523,47 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                         style: const TextStyle(fontSize: 15),
                                         decoration: InputDecoration(
                                           labelText: lang.password,
-                                          labelStyle: lang.getTextStyle(color: AppDesign.textSecondary, fontSize: 14),
-                                          prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppDesign.primary, size: 20),
+                                          labelStyle: lang.getTextStyle(
+                                              color: AppDesign.textSecondary,
+                                              fontSize: 14),
+                                          prefixIcon: const Icon(
+                                              Icons.lock_outline_rounded,
+                                              color: AppDesign.primary,
+                                              size: 20),
                                           suffixIcon: IconButton(
                                             icon: Icon(
-                                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                                              _obscurePassword
+                                                  ? Icons.visibility_off_rounded
+                                                  : Icons.visibility_rounded,
                                               color: AppDesign.textSecondary,
                                               size: 20,
                                             ),
-                                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                            onPressed: () => setState(() =>
+                                                _obscurePassword =
+                                                    !_obscurePassword),
                                           ),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.isEmpty) return lang.enterPassword;
-                                          if (value.length < 6) return lang.passwordTooShort;
+                                          if (value == null || value.isEmpty)
+                                            return lang.enterPassword;
+                                          if (value.length < 6)
+                                            return lang.passwordTooShort;
                                           return null;
                                         },
                                       ),
 
                                       // Forgot Password Link
                                       Align(
-                                        alignment: lang.isRTL ? Alignment.centerRight : Alignment.centerLeft,
+                                        alignment: lang.isRTL
+                                            ? Alignment.centerRight
+                                            : Alignment.centerLeft,
                                         child: TextButton(
-                                          onPressed: () => _showForgotPasswordDialog(lang),
-                                          style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 8)),
+                                          onPressed: () =>
+                                              _showForgotPasswordDialog(lang),
+                                          style: TextButton.styleFrom(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 8)),
                                           child: Text(
                                             'نسيت كلمة السر؟',
                                             style: lang.getTextStyle(
@@ -446,14 +580,23 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                           padding: const EdgeInsets.all(12),
                                           decoration: BoxDecoration(
                                             color: Colors.red[50],
-                                            borderRadius: BorderRadius.circular(AppDesign.radiusSm),
-                                            border: Border.all(color: Colors.red[200]!),
+                                            borderRadius: BorderRadius.circular(
+                                                AppDesign.radiusSm),
+                                            border: Border.all(
+                                                color: Colors.red[200]!),
                                           ),
                                           child: Row(
                                             children: [
-                                              Icon(Icons.error_outline_rounded, color: Colors.red[700], size: 20),
+                                              Icon(Icons.error_outline_rounded,
+                                                  color: Colors.red[700],
+                                                  size: 20),
                                               const SizedBox(width: 8),
-                                              Expanded(child: Text(_errorMessage!, style: lang.getTextStyle(color: Colors.red[700], fontSize: 13))),
+                                              Expanded(
+                                                  child: Text(_errorMessage!,
+                                                      style: lang.getTextStyle(
+                                                          color:
+                                                              Colors.red[700],
+                                                          fontSize: 13))),
                                             ],
                                           ),
                                         ),
@@ -462,25 +605,43 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                       const SizedBox(height: 8),
 
                                       // Login Button
-                                      SizedBox(
-                                        height: 52,
-                                        child: ElevatedButton(
-                                          onPressed: _isLoading ? null : _signIn,
-                                          child: _isLoading
-                                              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                                              : Text(lang.login, style: lang.getTextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
-                                        ),
+                                      RaisedPillButton(
+                                        label: lang.login,
+                                        onPressed:
+                                            _isLoading ? null : _signIn,
+                                        isLoading: _isLoading,
+                                        textStyle: lang.getTextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white),
+                                        height: 56,
+                                        width: double.infinity,
                                       ),
                                       const SizedBox(height: 12),
 
                                       // Create Account Link
                                       TextButton(
-                                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
+                                        onPressed: () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const RegisterScreen())),
                                         child: RichText(
                                           text: TextSpan(
                                             children: [
-                                              TextSpan(text: '${lang.noAccount} ', style: lang.getTextStyle(color: AppDesign.textSecondary, fontSize: 14)),
-                                              TextSpan(text: lang.createAccount, style: lang.getTextStyle(color: AppDesign.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+                                              TextSpan(
+                                                  text: '${lang.noAccount} ',
+                                                  style: lang.getTextStyle(
+                                                      color: AppDesign
+                                                          .textSecondary,
+                                                      fontSize: 14)),
+                                              TextSpan(
+                                                  text: lang.createAccount,
+                                                  style: lang.getTextStyle(
+                                                      color: AppDesign.primary,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 14)),
                                             ],
                                           ),
                                         ),
@@ -494,81 +655,89 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               // Or divider
                               Row(
                                 children: [
-                                  const Expanded(child: Divider(color: AppDesign.border)),
+                                  const Expanded(
+                                      child: Divider(color: AppDesign.border)),
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                                    child: Text(lang.or, style: lang.getTextStyle(color: AppDesign.textSecondary, fontSize: 13)),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16),
+                                    child: Text(lang.or,
+                                        style: lang.getTextStyle(
+                                            color: AppDesign.textSecondary,
+                                            fontSize: 13)),
                                   ),
-                                  const Expanded(child: Divider(color: AppDesign.border)),
+                                  const Expanded(
+                                      child: Divider(color: AppDesign.border)),
                                 ],
                               ),
                               const SizedBox(height: 24),
 
                               // Google Sign-In Button (Web only)
-                              if (kIsWeb) Container(
-                                width: double.infinity,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFFE0E0E0), width: 1.5),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.06),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    onTap: _isLoading ? null : _signInWithGoogle,
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          // Google "G" Logo
-                                          Container(
-                                            width: 28,
-                                            height: 28,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white,
-                                            ),
-                                            child: const Center(
-                                              child: Text(
-                                                'G',
-                                                style: TextStyle(
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF4285F4),
-                                                  fontFamily: 'Google Sans',
+                              if (kIsWeb)
+                                Container(
+                                  width: double.infinity,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(
+                                        AppDesign.radiusMd),
+                                    border: Border.all(
+                                        color: AppDesign.border, width: 1.5),
+                                    boxShadow: AppDesign.buttonShadow,
+                                  ),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      onTap:
+                                          _isLoading ? null : _signInWithGoogle,
+                                      borderRadius: BorderRadius.circular(
+                                          AppDesign.radiusMd),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            // Google "G" Logo
+                                            Container(
+                                              width: 28,
+                                              height: 28,
+                                              decoration: const BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: Colors.white,
+                                              ),
+                                              child: const Center(
+                                                child: Text(
+                                                  'G',
+                                                  style: TextStyle(
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Color(0xFF4285F4),
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 14),
-                                          Text(
-                                            lang.currentLanguage == AppLanguage.kurdish
-                                                ? 'بە جییمێڵ چوونەتەوە'
-                                                : lang.currentLanguage == AppLanguage.arabic
-                                                    ? 'تسجيل الدخول بحساب Google'
-                                                    : 'Sign in with Google',
-                                            style: lang.getTextStyle(
-                                              fontSize: 15.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF3C4043),
+                                            const SizedBox(width: 14),
+                                            Text(
+                                              lang.currentLanguage ==
+                                                      AppLanguage.kurdish
+                                                  ? 'بە جییمێڵ چوونەتەوە'
+                                                  : lang.currentLanguage ==
+                                                          AppLanguage.arabic
+                                                      ? 'تسجيل الدخول بحساب Google'
+                                                      : 'Sign in with Google',
+                                              style: lang.getTextStyle(
+                                                fontSize: 15.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppDesign.textPrimary,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
                               const SizedBox(height: 16),
 
                               // Guest Login Button
@@ -577,25 +746,24 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 height: 56,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFFE0E0E0), width: 1.5),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.06),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                                  borderRadius:
+                                      BorderRadius.circular(AppDesign.radiusMd),
+                                  border: Border.all(
+                                      color: AppDesign.border, width: 1.5),
+                                  boxShadow: AppDesign.buttonShadow,
                                 ),
                                 child: Material(
                                   color: Colors.transparent,
                                   child: InkWell(
                                     onTap: _isLoading ? null : _signInAsGuest,
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(
+                                        AppDesign.radiusMd),
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 20),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Container(
                                             width: 28,
@@ -603,7 +771,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
                                               gradient: LinearGradient(
-                                                colors: [AppDesign.primary, AppDesign.primary.withOpacity(0.7)],
+                                                colors: [
+                                                  AppDesign.primary,
+                                                  AppDesign.primary
+                                                      .withOpacity(0.7)
+                                                ],
                                                 begin: Alignment.topLeft,
                                                 end: Alignment.bottomRight,
                                               ),
@@ -620,7 +792,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                             style: lang.getTextStyle(
                                               fontSize: 15.5,
                                               fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF3C4043),
+                                              color: AppDesign.textPrimary,
                                             ),
                                           ),
                                         ],

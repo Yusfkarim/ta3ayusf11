@@ -1,4 +1,6 @@
+import '../theme/app_theme.dart';
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/timer_service.dart';
@@ -24,6 +26,27 @@ class RecoveryTimerWidget extends StatefulWidget {
 
 class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
   Timer? _timer;
+
+  // Background image bytes, decoded once per path. Previously the
+  // base64 background was decoded on EVERY 1-second tick.
+  String? _bgPath;
+  Uint8List? _bgBytes;
+
+  Uint8List? _backgroundBytes() {
+    final path = widget.timerService.backgroundImagePath;
+    if (path == _bgPath) return _bgBytes;
+    _bgPath = path;
+    if (path.startsWith('data:')) {
+      try {
+        _bgBytes = base64Decode(path.split(',').last);
+      } catch (_) {
+        _bgBytes = null;
+      }
+    } else {
+      _bgBytes = null;
+    }
+    return _bgBytes;
+  }
 
   @override
   void initState() {
@@ -56,51 +79,31 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.45 : 0.15),
-                blurRadius: 24,
-                offset: const Offset(0, 12),
-              ),
-              if (!isDark)
-                BoxShadow(
-                  color: const Color(0xFF0D9488).withOpacity(0.12),
-                  blurRadius: 40,
-                  offset: const Offset(0, 6),
-                ),
-              BoxShadow(
-                color: const Color(0xFF14B8A6).withOpacity(isDark ? 0.1 : 0.06),
-                blurRadius: 50,
-                spreadRadius: -5,
-                offset: const Offset(0, 0),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(32),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // Background image
+                // Background image (bytes decoded once, see _backgroundBytes)
                 Builder(
                   builder: (context) {
-                    final bgPath = timerService.backgroundImagePath;
-                    if (bgPath.startsWith('data:')) {
-                      final dataStr = bgPath.split(',').last;
+                    final bgBytes = _backgroundBytes();
+                    if (bgBytes != null) {
                       return Image.memory(
-                        base64Decode(dataStr),
+                        bgBytes,
                         fit: BoxFit.cover,
                         width: double.infinity,
                         height: double.infinity,
                         filterQuality: FilterQuality.low,
                       );
-                    } else {
-                      return Image.asset(
-                        bgPath,
-                        fit: BoxFit.cover,
-                        filterQuality: FilterQuality.low,
-                      );
                     }
+                    return Image.asset(
+                      timerService.backgroundImagePath,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.low,
+                    );
                   },
                 ),
                 // Multi-layer gradient overlay for dramatic depth
@@ -110,11 +113,9 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Colors.black.withOpacity(0.25),
-                        Colors.black.withOpacity(0.05),
-                        Colors.black.withOpacity(0.35),
+                        Colors.black.withOpacity(0.20),
+                        Colors.black.withOpacity(0.30),
                       ],
-                      stops: const [0.0, 0.4, 1.0],
                     ),
                   ),
                 ),
@@ -125,7 +126,7 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                       center: Alignment.topCenter,
                       radius: 1.2,
                       colors: [
-                        const Color(0xFF14B8A6).withOpacity(0.08),
+                        const Color(0xFFFB923C).withOpacity(0.08),
                         Colors.transparent,
                       ],
                     ),
@@ -157,13 +158,7 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                                 color: Colors.white.withOpacity(0.25),
                                 width: 1,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.15),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              boxShadow: AppDesign.cardShadow,
                             ),
                             child: GestureDetector(
                               onTap: widget.onSettingsTap,
@@ -215,19 +210,7 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                                   color: Colors.white.withOpacity(0.3),
                                   width: 2,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 28,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                  BoxShadow(
-                                    color: const Color(0xFF14B8A6)
-                                        .withOpacity(0.2),
-                                    blurRadius: 30,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
+                                boxShadow: AppDesign.cardShadow,
                               ),
                               child: const Icon(
                                 Icons.play_arrow_rounded,
@@ -243,28 +226,16 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    Color(0xFF4facfe),
-                                    Color(0xFF00f2fe),
+                                    Color(0xFFFB923C),
+                                    Color(0xFFF97316),
                                   ],
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF4facfe)
-                                        .withOpacity(0.5),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                  BoxShadow(
-                                    color: const Color(0xFF00f2fe)
-                                        .withOpacity(0.3),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
+                                boxShadow: AppDesign.cardShadow,
                               ),
                               child: ElevatedButton(
-                                onPressed: () =>
-                                    timerService.resetTimer().then((_) => setState(() {})),
+                                onPressed: () => timerService
+                                    .resetTimer()
+                                    .then((_) => setState(() {})),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.transparent,
                                   foregroundColor: Colors.white,
@@ -294,26 +265,14 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                _buildTimeUnit(
-                                    timerService.months,
-                                    lang.months,
-                                    lang,
-                                    const Color(0xFF4facfe),
-                                    12),
+                                _buildTimeUnit(timerService.months, lang.months,
+                                    lang, const Color(0xFFFB923C), 12),
                                 _buildTimeSeparator(),
-                                _buildTimeUnit(
-                                    timerService.days,
-                                    lang.days,
-                                    lang,
-                                    const Color(0xFF00f2fe),
-                                    30),
+                                _buildTimeUnit(timerService.days, lang.days,
+                                    lang, const Color(0xFFF97316), 30),
                                 _buildTimeSeparator(),
-                                _buildTimeUnit(
-                                    timerService.hours,
-                                    lang.hours,
-                                    lang,
-                                    const Color(0xFF43e97b),
-                                    24),
+                                _buildTimeUnit(timerService.hours, lang.hours,
+                                    lang, const Color(0xFF43e97b), 24),
                               ],
                             ),
                             const SizedBox(height: 14),
@@ -368,13 +327,7 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
               ],
             ),
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.white.withOpacity(0.4),
-                blurRadius: 6,
-                spreadRadius: 1,
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
         ),
         const SizedBox(height: 12),
@@ -389,13 +342,7 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
               ],
             ),
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.white.withOpacity(0.4),
-                blurRadius: 6,
-                spreadRadius: 1,
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
         ),
       ],
@@ -431,23 +378,7 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
               color: Colors.white.withOpacity(0.35),
               width: 1.5,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: accentColor.withOpacity(0.2),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.15),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-              BoxShadow(
-                color: Colors.white.withOpacity(0.05),
-                blurRadius: 4,
-                offset: const Offset(0, -1),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
@@ -468,22 +399,14 @@ class _RecoveryTimerWidgetState extends State<RecoveryTimerWidget> {
                           end: Alignment.bottomCenter,
                           colors: [
                             accentColor.withOpacity(0.95),
-                            accentColor.withOpacity(0.7),
-                            accentColor.withOpacity(0.55),
+                            accentColor.withOpacity(0.55)
                           ],
-                          stops: const [0.0, 0.5, 1.0],
                         ),
                         borderRadius: const BorderRadius.only(
                           bottomLeft: Radius.circular(22),
                           bottomRight: Radius.circular(22),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: accentColor.withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, -2),
-                          ),
-                        ],
+                        boxShadow: AppDesign.cardShadow,
                       ),
                     ),
                   ),

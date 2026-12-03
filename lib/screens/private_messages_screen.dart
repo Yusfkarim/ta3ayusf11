@@ -23,7 +23,8 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+        backgroundColor:
+            isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -32,7 +33,9 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+                color: isDark
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.black.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -47,10 +50,12 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+                  gradient: const LinearGradient(
+                      colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.mail_rounded, color: Colors.white, size: 20),
+                child: const Icon(Icons.mail_rounded,
+                    color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
               Text(
@@ -93,11 +98,15 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.mail_outline, size: 80, color: isDark ? Colors.white24 : Colors.grey[300]),
+                    Icon(Icons.mail_outline,
+                        size: 80,
+                        color: isDark ? Colors.white24 : Colors.grey[300]),
                     const SizedBox(height: 16),
                     Text(
                       _getNoMessagesText(lang),
-                      style: lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey, fontSize: 16),
+                      style: lang.getTextStyle(
+                          color: isDark ? Colors.white38 : Colors.grey,
+                          fontSize: 16),
                     ),
                   ],
                 ),
@@ -107,7 +116,8 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
             final conversations = snapshot.data!;
 
             return ListView.builder(
-              padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 120),
+              padding: const EdgeInsets.only(
+                  left: 16, right: 16, top: 16, bottom: 120),
               itemCount: conversations.length,
               itemBuilder: (context, index) {
                 final conv = conversations[index];
@@ -120,7 +130,8 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
     );
   }
 
-  Widget _buildConversationTile(Conversation conv, LanguageService lang, bool isDark) {
+  Widget _buildConversationTile(
+      Conversation conv, LanguageService lang, bool isDark) {
     return Dismissible(
       key: Key('conv_${conv.odirUserId}'),
       direction: DismissDirection.endToStart,
@@ -143,13 +154,7 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
           decoration: BoxDecoration(
             color: isDark ? AppDesign.darkSurface : Colors.white,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            boxShadow: AppDesign.cardShadow,
           ),
           child: Row(
             children: [
@@ -158,13 +163,15 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                 children: [
                   CircleAvatar(
                     radius: 25,
-                    backgroundColor: conv.isBlocked 
-                        ? Colors.red.withOpacity(0.2) 
-                        : Colors.teal.withOpacity(0.2),
+                    backgroundColor: conv.isBlocked
+                        ? Colors.red.withOpacity(0.2)
+                        : AppDesign.primary.withOpacity(0.2),
                     child: Text(
-                      conv.otherUserName.isNotEmpty ? conv.otherUserName[0].toUpperCase() : '?',
+                      conv.otherUserName.isNotEmpty
+                          ? conv.otherUserName[0].toUpperCase()
+                          : '?',
                       style: TextStyle(
-                        color: conv.isBlocked ? Colors.red : Colors.teal,
+                        color: conv.isBlocked ? Colors.red : AppDesign.primary,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),
@@ -206,7 +213,9 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                             conv.otherUserName,
                             style: lang.getTextStyle(
                               fontSize: 16,
-                              fontWeight: conv.unreadCount > 0 ? FontWeight.bold : FontWeight.w500,
+                              fontWeight: conv.unreadCount > 0
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
                               color: isDark ? Colors.white : Colors.black87,
                             ),
                             maxLines: 1,
@@ -217,8 +226,8 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                           _formatTime(conv.lastMessageTime, lang),
                           style: TextStyle(
                             fontSize: 12,
-                            color: conv.unreadCount > 0 
-                                ? Colors.blue 
+                            color: conv.unreadCount > 0
+                                ? AppDesign.primary
                                 : (isDark ? Colors.white38 : Colors.grey),
                           ),
                         ),
@@ -228,17 +237,22 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                     Row(
                       children: [
                         if (conv.isBlocked) ...[
-                          Icon(Icons.block, size: 14, color: Colors.red.withOpacity(0.7)),
+                          Icon(Icons.block,
+                              size: 14, color: Colors.red.withOpacity(0.7)),
                           const SizedBox(width: 4),
                         ],
                         Expanded(
                           child: Text(
-                            conv.isBlocked ? _getBlockedText(lang) : conv.lastMessage,
+                            conv.isBlocked
+                                ? _getBlockedText(lang)
+                                : conv.lastMessage,
                             style: lang.getTextStyle(
                               fontSize: 13,
-                              color: conv.isBlocked 
+                              color: conv.isBlocked
                                   ? Colors.red.withOpacity(0.7)
-                                  : (isDark ? Colors.white54 : Colors.grey[600]),
+                                  : (isDark
+                                      ? Colors.white54
+                                      : Colors.grey[600]),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -273,18 +287,21 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
     );
   }
 
-  Future<bool> _confirmDelete(Conversation conv, LanguageService lang, bool isDark) async {
+  Future<bool> _confirmDelete(
+      Conversation conv, LanguageService lang, bool isDark) async {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
         title: Text(
           _getDeleteConvTitle(lang),
-          style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
         ),
         content: Text(
           _getDeleteConvDesc(lang),
-          style: lang.getTextStyle(color: isDark ? Colors.white70 : Colors.black54),
+          style: lang.getTextStyle(
+              color: isDark ? Colors.white70 : Colors.black54),
         ),
         actions: [
           TextButton(
@@ -293,7 +310,8 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(_getDeleteText(lang), style: const TextStyle(color: Colors.red)),
+            child: Text(_getDeleteText(lang),
+                style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -330,13 +348,14 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              
+
               // Delete conversation
               ListTile(
                 leading: const Icon(Icons.delete, color: Colors.red),
                 title: Text(
                   _getDeleteConvTitle(lang),
-                  style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                  style: lang.getTextStyle(
+                      color: isDark ? Colors.white : Colors.black87),
                 ),
                 onTap: () async {
                   Navigator.pop(context);
@@ -344,7 +363,7 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                   setState(() {});
                 },
               ),
-              
+
               // Block/Unblock user
               ListTile(
                 leading: Icon(
@@ -353,7 +372,8 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
                 ),
                 title: Text(
                   conv.isBlocked ? _getUnblockText(lang) : _getBlockText(lang),
-                  style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                  style: lang.getTextStyle(
+                      color: isDark ? Colors.white : Colors.black87),
                 ),
                 onTap: () async {
                   Navigator.pop(context);
@@ -379,9 +399,11 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
     if (diff.inDays == 0) {
       return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
     } else if (diff.inDays == 1) {
-      return lang.currentLanguage == AppLanguage.arabic ? 'أمس' 
-          : lang.currentLanguage == AppLanguage.kurdish ? 'دوێنێ' 
-          : 'Yesterday';
+      return lang.currentLanguage == AppLanguage.arabic
+          ? 'أمس'
+          : lang.currentLanguage == AppLanguage.kurdish
+              ? 'دوێنێ'
+              : 'Yesterday';
     } else if (diff.inDays < 7) {
       return '${diff.inDays}d';
     } else {
@@ -392,73 +414,100 @@ class _PrivateMessagesScreenState extends State<PrivateMessagesScreen> {
   // Translations
   String _getTitle(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'الرسائل الخاصة';
-      case AppLanguage.kurdish: return 'نامە تایبەتەکان';
-      case AppLanguage.english: return 'Private Messages';
+      case AppLanguage.arabic:
+        return 'الرسائل الخاصة';
+      case AppLanguage.kurdish:
+        return 'نامە تایبەتەکان';
+      case AppLanguage.english:
+        return 'Private Messages';
     }
   }
 
   String _getNoMessagesText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لا توجد رسائل خاصة';
-      case AppLanguage.kurdish: return 'هیچ نامەیەکی تایبەت نییە';
-      case AppLanguage.english: return 'No private messages';
+      case AppLanguage.arabic:
+        return 'لا توجد رسائل خاصة';
+      case AppLanguage.kurdish:
+        return 'هیچ نامەیەکی تایبەت نییە';
+      case AppLanguage.english:
+        return 'No private messages';
     }
   }
 
   String _getBlockedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم حظر هذا المستخدم';
-      case AppLanguage.kurdish: return 'ئەم بەکارهێنەرە بلۆک کراوە';
-      case AppLanguage.english: return 'This user is blocked';
+      case AppLanguage.arabic:
+        return 'تم حظر هذا المستخدم';
+      case AppLanguage.kurdish:
+        return 'ئەم بەکارهێنەرە بلۆک کراوە';
+      case AppLanguage.english:
+        return 'This user is blocked';
     }
   }
 
   String _getDeleteConvTitle(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف المحادثة';
-      case AppLanguage.kurdish: return 'سڕینەوەی گفتوگۆ';
-      case AppLanguage.english: return 'Delete Conversation';
+      case AppLanguage.arabic:
+        return 'حذف المحادثة';
+      case AppLanguage.kurdish:
+        return 'سڕینەوەی گفتوگۆ';
+      case AppLanguage.english:
+        return 'Delete Conversation';
     }
   }
 
   String _getDeleteConvDesc(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'هل تريد حذف هذه المحادثة؟';
-      case AppLanguage.kurdish: return 'ئایا دەتەوێت ئەم گفتوگۆیە بسڕیتەوە؟';
-      case AppLanguage.english: return 'Do you want to delete this conversation?';
+      case AppLanguage.arabic:
+        return 'هل تريد حذف هذه المحادثة؟';
+      case AppLanguage.kurdish:
+        return 'ئایا دەتەوێت ئەم گفتوگۆیە بسڕیتەوە؟';
+      case AppLanguage.english:
+        return 'Do you want to delete this conversation?';
     }
   }
 
   String _getCancelText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء';
-      case AppLanguage.kurdish: return 'پەشیمانبوونەوە';
-      case AppLanguage.english: return 'Cancel';
+      case AppLanguage.arabic:
+        return 'إلغاء';
+      case AppLanguage.kurdish:
+        return 'پەشیمانبوونەوە';
+      case AppLanguage.english:
+        return 'Cancel';
     }
   }
 
   String _getDeleteText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف';
-      case AppLanguage.kurdish: return 'سڕینەوە';
-      case AppLanguage.english: return 'Delete';
+      case AppLanguage.arabic:
+        return 'حذف';
+      case AppLanguage.kurdish:
+        return 'سڕینەوە';
+      case AppLanguage.english:
+        return 'Delete';
     }
   }
 
   String _getBlockText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حظر المستخدم';
-      case AppLanguage.kurdish: return 'بلۆک کردنی بەکارهێنەر';
-      case AppLanguage.english: return 'Block User';
+      case AppLanguage.arabic:
+        return 'حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بلۆک کردنی بەکارهێنەر';
+      case AppLanguage.english:
+        return 'Block User';
     }
   }
 
   String _getUnblockText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء الحظر';
-      case AppLanguage.kurdish: return 'لابردنی بلۆک';
-      case AppLanguage.english: return 'Unblock User';
+      case AppLanguage.arabic:
+        return 'إلغاء الحظر';
+      case AppLanguage.kurdish:
+        return 'لابردنی بلۆک';
+      case AppLanguage.english:
+        return 'Unblock User';
     }
   }
 }

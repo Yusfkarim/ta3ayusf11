@@ -58,8 +58,9 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
   void initState() {
     super.initState();
     _roomsStream = _callRoomService.getGroupRooms(_getChatId());
-    _messagesStream = _messageService.getMessages(widget.otherUserId, limit: _currentLimit);
-    
+    _messagesStream =
+        _messageService.getMessages(widget.otherUserId, limit: _currentLimit);
+
     _scrollController.addListener(_onScroll);
     _checkBlockStatus();
     _markMessagesAsRead();
@@ -74,7 +75,8 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
           .get();
       if (doc.exists && mounted) {
         setState(() {
-          _otherUserPhotoUrl = doc.data()?['photoURL'] ?? doc.data()?['photoUrl'];
+          _otherUserPhotoUrl =
+              doc.data()?['photoURL'] ?? doc.data()?['photoUrl'];
         });
       }
     } catch (e) {
@@ -95,7 +97,7 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
     if (_scrollController.hasClients) {
       final maxScroll = _scrollController.position.maxScrollExtent;
       final currentScroll = _scrollController.offset;
-      
+
       // Show scroll to bottom button
       final shouldShow = (maxScroll - currentScroll) > 200;
       if (shouldShow != _showScrollToBottom) {
@@ -103,7 +105,9 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
       }
 
       // Lazy loading: Check if near the end of the list (top)
-      if (currentScroll >= maxScroll - 200 && !_isLoadingMore && _currentMessages.length >= _currentLimit) {
+      if (currentScroll >= maxScroll - 200 &&
+          !_isLoadingMore &&
+          _currentMessages.length >= _currentLimit) {
         _loadMoreMessages();
       }
     }
@@ -114,9 +118,10 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
     setState(() {
       _isLoadingMore = true;
       _currentLimit += 20;
-      _messagesStream = _messageService.getMessages(widget.otherUserId, limit: _currentLimit);
+      _messagesStream =
+          _messageService.getMessages(widget.otherUserId, limit: _currentLimit);
     });
-    
+
     // Reset loading flag after a short delay
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted) setState(() => _isLoadingMore = false);
@@ -153,16 +158,18 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
     if (text.isEmpty || _isBlocked) return;
 
     _messageController.clear();
-    
+
     // Fire and forget, no loading state
-    _messageService.sendMessage(widget.otherUserId, widget.otherUserName, text).catchError((e) {
+    _messageService
+        .sendMessage(widget.otherUserId, widget.otherUserName, text)
+        .catchError((e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     });
-    
+
     Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
   }
 
@@ -194,12 +201,12 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
   Future<void> _stopAndSendRecording() async {
     _recordingTimer?.cancel();
     final duration = _recordingSeconds;
-    
+
     if (duration < 1) {
       _cancelRecording();
       return;
     }
-    
+
     setState(() {
       _isRecording = false;
       _isUploadingAudio = true;
@@ -212,9 +219,11 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
         return;
       }
 
-      final fileName = 'private_voice_${DateTime.now().millisecondsSinceEpoch}.webm';
-      final audioUrl = await _cloudStorage.uploadAudioBytes(audioBytes, fileName);
-      
+      final fileName =
+          'private_voice_${DateTime.now().millisecondsSinceEpoch}.webm';
+      final audioUrl =
+          await _cloudStorage.uploadAudioBytes(audioBytes, fileName);
+
       if (audioUrl != null && mounted) {
         await _messageService.sendAudioMessage(
           widget.otherUserId,
@@ -246,7 +255,7 @@ class _PrivateChatScreenState extends State<PrivateChatScreen> {
     return '$m:$s';
   }
 
-Widget _buildRecordingState(LanguageService lang, bool isDark) {
+  Widget _buildRecordingState(LanguageService lang, bool isDark) {
     return Row(
       children: [
         // Cancel Button
@@ -254,7 +263,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
           onPressed: _cancelRecording,
           icon: const Icon(Icons.delete_outline, color: Colors.red),
         ),
-        
+
         // Recording Indicator
         Expanded(
           child: Row(
@@ -280,7 +289,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             ],
           ),
         ),
-        
+
         // Send / Uploading Button
         GestureDetector(
           onTap: _isUploadingAudio ? null : _stopAndSendRecording,
@@ -294,7 +303,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2),
                   )
                 : const Icon(Icons.send, color: Colors.white),
           ),
@@ -331,46 +341,52 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             decoration: InputDecoration(
               hintText: _isBlocked
                   ? _getBlockedStatusText(lang)
-                  : lang.currentLanguage == AppLanguage.arabic 
-                      ? 'اكتب رسالة...' 
-                      : lang.currentLanguage == AppLanguage.kurdish 
-                          ? 'نامەیەک بنووسە...' 
+                  : lang.currentLanguage == AppLanguage.arabic
+                      ? 'اكتب رسالة...'
+                      : lang.currentLanguage == AppLanguage.kurdish
+                          ? 'نامەیەک بنووسە...'
                           : 'Type a message...',
               hintStyle: lang.getTextStyle(
-                color: _isBlocked ? Colors.orange : (isDark ? Colors.white38 : Colors.grey),
+                color: _isBlocked
+                    ? Colors.orange
+                    : (isDark ? Colors.white38 : Colors.grey),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(25),
                 borderSide: BorderSide.none,
               ),
               filled: true,
-              fillColor: _isBlocked 
-                  ? Colors.orange.withOpacity(0.1) 
+              fillColor: _isBlocked
+                  ? Colors.orange.withOpacity(0.1)
                   : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100]),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
-            style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+            style: lang.getTextStyle(
+                color: isDark ? Colors.white : Colors.black87),
             onSubmitted: (_) => _sendMessage(),
           ),
         ),
         const SizedBox(width: 8),
-        
+
         // Send Button
         GestureDetector(
           onTap: (_isLoading || _isBlocked) ? null : _sendMessage,
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              gradient: _isBlocked 
+              gradient: _isBlocked
                   ? const LinearGradient(colors: [Colors.grey, Colors.grey])
-                  : const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+                  : const LinearGradient(
+                      colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
               borderRadius: BorderRadius.circular(25),
             ),
             child: _isLoading
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2),
                   )
                 : Icon(
                     _isBlocked ? Icons.block : Icons.send,
@@ -391,7 +407,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     return Directionality(
       textDirection: lang.textDirection,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0a1628) : const Color(0xFFF5F5F5),
+        backgroundColor:
+            isDark ? const Color(0xFF1C1917) : const Color(0xFFF7F0E3),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -400,7 +417,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+                color: isDark
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.black.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -414,15 +433,23 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: _isBlocked ? Colors.red.withOpacity(0.2) : Colors.teal.withOpacity(0.2),
-                backgroundImage: !_isBlocked && _otherUserPhotoUrl != null && _otherUserPhotoUrl!.isNotEmpty
+                backgroundColor: _isBlocked
+                    ? Colors.red.withOpacity(0.2)
+                    : AppDesign.primary.withOpacity(0.2),
+                backgroundImage: !_isBlocked &&
+                        _otherUserPhotoUrl != null &&
+                        _otherUserPhotoUrl!.isNotEmpty
                     ? NetworkImage(_otherUserPhotoUrl!)
                     : null,
-                child: (_isBlocked || _otherUserPhotoUrl == null || _otherUserPhotoUrl!.isEmpty)
+                child: (_isBlocked ||
+                        _otherUserPhotoUrl == null ||
+                        _otherUserPhotoUrl!.isEmpty)
                     ? Text(
-                        widget.otherUserName.isNotEmpty ? widget.otherUserName[0].toUpperCase() : '?',
+                        widget.otherUserName.isNotEmpty
+                            ? widget.otherUserName[0].toUpperCase()
+                            : '?',
                         style: TextStyle(
-                          color: _isBlocked ? Colors.red : Colors.teal,
+                          color: _isBlocked ? Colors.red : AppDesign.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       )
@@ -456,25 +483,29 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
           actions: [
             // Video Call Button
             IconButton(
-              onPressed: _isBlocked ? null : () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ZegoCallScreen(
-                    roomName: 'Chat: ${widget.otherUserName}',
-                    displayName: _authService.currentUser?.displayName ?? 'User',
-                    odaID: 'private_${_getChatId()}',
-                    isVideoCall: true,
-                    roomType: 'private',
-                    groupId: _getChatId(),
-                  ),
-                ),
-              ),
+              onPressed: _isBlocked
+                  ? null
+                  : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ZegoCallScreen(
+                            roomName: 'Chat: ${widget.otherUserName}',
+                            displayName:
+                                _authService.currentUser?.displayName ?? 'User',
+                            odaID: 'private_${_getChatId()}',
+                            isVideoCall: true,
+                            roomType: 'private',
+                            groupId: _getChatId(),
+                          ),
+                        ),
+                      ),
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  gradient: _isBlocked 
-                      ? null 
-                      : LinearGradient(colors: [AppDesign.primary, AppDesign.accent]),
+                  gradient: _isBlocked
+                      ? null
+                      : LinearGradient(
+                          colors: [AppDesign.primary, AppDesign.accent]),
                   color: _isBlocked ? Colors.grey.withOpacity(0.3) : null,
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -487,25 +518,29 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             ),
             // Voice Call Button
             IconButton(
-              onPressed: _isBlocked ? null : () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ZegoCallScreen(
-                    roomName: 'Chat: ${widget.otherUserName}',
-                    displayName: _authService.currentUser?.displayName ?? 'User',
-                    odaID: 'private_${_getChatId()}',
-                    isVideoCall: false,
-                    roomType: 'private',
-                    groupId: _getChatId(),
-                  ),
-                ),
-              ),
+              onPressed: _isBlocked
+                  ? null
+                  : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ZegoCallScreen(
+                            roomName: 'Chat: ${widget.otherUserName}',
+                            displayName:
+                                _authService.currentUser?.displayName ?? 'User',
+                            odaID: 'private_${_getChatId()}',
+                            isVideoCall: false,
+                            roomType: 'private',
+                            groupId: _getChatId(),
+                          ),
+                        ),
+                      ),
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  gradient: _isBlocked 
-                      ? null 
-                      : const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)]),
+                  gradient: _isBlocked
+                      ? null
+                      : const LinearGradient(
+                          colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                   color: _isBlocked ? Colors.grey.withOpacity(0.3) : null,
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -517,7 +552,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               ),
             ),
             PopupMenuButton<String>(
-              icon: Icon(Icons.more_vert, color: isDark ? Colors.white : Colors.black87),
+              icon: Icon(Icons.more_vert,
+                  color: isDark ? Colors.white : Colors.black87),
               color: isDark ? AppDesign.darkSurface : Colors.white,
               onSelected: (value) => _handleMenuAction(value, lang, isDark),
               itemBuilder: (context) => [
@@ -532,8 +568,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        _isBlocked ? _getUnblockText(lang) : _getBlockText(lang),
-                        style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                        _isBlocked
+                            ? _getUnblockText(lang)
+                            : _getBlockText(lang),
+                        style: lang.getTextStyle(
+                            color: isDark ? Colors.white : Colors.black87),
                       ),
                     ],
                   ),
@@ -546,7 +585,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       const SizedBox(width: 12),
                       Text(
                         _getDeleteConvText(lang),
-                        style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                        style: lang.getTextStyle(
+                            color: isDark ? Colors.white : Colors.black87),
                       ),
                     ],
                   ),
@@ -562,10 +602,13 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 // Blocked banner
                 if (_isBlocked)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: Colors.red.withOpacity(0.2),
-                      border: Border(bottom: BorderSide(color: Colors.red.withOpacity(0.3))),
+                      border: Border(
+                          bottom:
+                              BorderSide(color: Colors.red.withOpacity(0.3))),
                     ),
                     child: Row(
                       children: [
@@ -574,15 +617,18 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                         Expanded(
                           child: Text(
                             _getBlockedBannerText(lang),
-                            style: lang.getTextStyle(color: Colors.red, fontSize: 12),
+                            style: lang.getTextStyle(
+                                color: Colors.red, fontSize: 12),
                           ),
                         ),
                         TextButton(
                           onPressed: () async {
-                            await _messageService.unblockUser(widget.otherUserId);
+                            await _messageService
+                                .unblockUser(widget.otherUserId);
                             _checkBlockStatus();
                           },
-                          child: Text(_getUnblockText(lang), style: const TextStyle(color: Colors.red)),
+                          child: Text(_getUnblockText(lang),
+                              style: const TextStyle(color: Colors.red)),
                         ),
                       ],
                     ),
@@ -592,7 +638,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 StreamBuilder<List<CallRoom>>(
                   stream: _roomsStream,
                   builder: (context, snapshot) {
-                    if (!snapshot.hasData || snapshot.data!.isEmpty) return const SizedBox.shrink();
+                    if (!snapshot.hasData || snapshot.data!.isEmpty)
+                      return const SizedBox.shrink();
 
                     return Container(
                       height: 50,
@@ -604,19 +651,14 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           final room = snapshot.data![index];
                           return Container(
                             margin: const EdgeInsets.only(right: 12),
-                            padding: const EdgeInsets.only(left: 12, right: 12, top: 6, bottom: 120),
+                            padding: const EdgeInsets.only(
+                                left: 12, right: 12, top: 6, bottom: 120),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
+                                colors: [Color(0xFFF97316), Color(0xFFEA580C)],
                               ),
                               borderRadius: BorderRadius.circular(20),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.tealAccent,
-                                  blurRadius: 4,
-                                  spreadRadius: 1,
-                                ),
-                              ],
+                              boxShadow: AppDesign.cardShadow,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -652,8 +694,10 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                             radius: 12,
                                             backgroundColor: Colors.white,
                                             child: Text(
-                                              room.participants[i].name.isNotEmpty 
-                                                  ? room.participants[i].name[0].toUpperCase() 
+                                              room.participants[i].name
+                                                      .isNotEmpty
+                                                  ? room.participants[i].name[0]
+                                                      .toUpperCase()
                                                   : '?',
                                               style: const TextStyle(
                                                 fontSize: 10,
@@ -672,7 +716,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                     MaterialPageRoute(
                                       builder: (_) => ZegoCallScreen(
                                         roomName: room.name,
-                                        displayName: _authService.currentUser?.displayName ?? 'User',
+                                        displayName: _authService
+                                                .currentUser?.displayName ??
+                                            'User',
                                         odaID: room.id,
                                         isVideoCall: room.isVideoCall,
                                         roomType: room.roomType,
@@ -682,16 +728,19 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.white,
-                                    foregroundColor: Colors.teal,
+                                    foregroundColor: AppDesign.primary,
                                     minimumSize: const Size(50, 24),
-                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
                                   child: Text(
                                     room.isVideoCall ? 'Video' : 'Voice',
-                                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -717,7 +766,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                         );
                       }
 
-                      if (snapshot.connectionState == ConnectionState.waiting && _currentMessages.isEmpty) {
+                      if (snapshot.connectionState == ConnectionState.waiting &&
+                          _currentMessages.isEmpty) {
                         return const Center(child: CircularProgressIndicator());
                       }
 
@@ -726,20 +776,28 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.chat_bubble_outline, size: 60, color: isDark ? Colors.white24 : Colors.grey[300]),
+                              Icon(Icons.chat_bubble_outline,
+                                  size: 60,
+                                  color: isDark
+                                      ? Colors.white24
+                                      : Colors.grey[300]),
                               const SizedBox(height: 16),
                               Text(
                                 _getNoMessagesText(lang),
-                                style: lang.getTextStyle(color: isDark ? Colors.white38 : Colors.grey, fontSize: 14),
+                                style: lang.getTextStyle(
+                                    color:
+                                        isDark ? Colors.white38 : Colors.grey,
+                                    fontSize: 14),
                               ),
                             ],
                           ),
                         );
                       }
 
-                      final List<PrivateMessage> messages = snapshot.data!.reversed.toList();
+                      final List<PrivateMessage> messages =
+                          snapshot.data!.reversed.toList();
                       _currentMessages = messages;
-                      
+
                       // Mark as read
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         _markMessagesAsRead();
@@ -748,7 +806,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       return ListView.builder(
                         controller: _scrollController,
                         reverse: true,
-                        padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 120),
+                        padding: const EdgeInsets.only(
+                            left: 16, right: 16, top: 16, bottom: 120),
                         itemCount: messages.length + (_isLoadingMore ? 1 : 0),
                         itemBuilder: (context, index) {
                           if (index == messages.length) {
@@ -761,7 +820,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           }
                           final message = messages[index];
                           final isOwn = message.senderId == currentUserId;
-                          return _buildMessageBubble(message, isOwn, lang, isDark);
+                          return _buildMessageBubble(
+                              message, isOwn, lang, isDark);
                         },
                       );
                     },
@@ -773,13 +833,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: isDark ? AppDesign.darkSurface : Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
+                    boxShadow: AppDesign.cardShadow,
                   ),
                   child: SafeArea(
                     child: _isRecording || _isUploadingAudio
@@ -802,13 +856,7 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                     decoration: BoxDecoration(
                       color: isDark ? AppDesign.darkSurface : Colors.white,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      boxShadow: AppDesign.cardShadow,
                     ),
                     child: Icon(
                       Icons.keyboard_arrow_down,
@@ -823,65 +871,74 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     );
   }
 
-  Widget _buildMessageBubble(PrivateMessage message, bool isOwn, LanguageService lang, bool isDark) {
+  Widget _buildMessageBubble(
+      PrivateMessage message, bool isOwn, LanguageService lang, bool isDark) {
     return GestureDetector(
       onLongPress: () => _showMessageOptions(message, isOwn, lang, isDark),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(
-          mainAxisAlignment: isOwn ? MainAxisAlignment.end : MainAxisAlignment.start,
+          mainAxisAlignment:
+              isOwn ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (!isOwn) ...[
               CircleAvatar(
                 radius: 14,
-                backgroundColor: Colors.teal.withOpacity(0.2),
-                backgroundImage: _otherUserPhotoUrl != null && _otherUserPhotoUrl!.isNotEmpty
-                    ? NetworkImage(_otherUserPhotoUrl!)
-                    : null,
-                child: (_otherUserPhotoUrl == null || _otherUserPhotoUrl!.isEmpty)
-                    ? Text(
-                        widget.otherUserName.isNotEmpty ? widget.otherUserName[0].toUpperCase() : '?',
-                        style: const TextStyle(
-                          color: Colors.teal,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                      )
-                    : null,
+                backgroundColor: AppDesign.primary.withOpacity(0.2),
+                backgroundImage:
+                    _otherUserPhotoUrl != null && _otherUserPhotoUrl!.isNotEmpty
+                        ? NetworkImage(_otherUserPhotoUrl!)
+                        : null,
+                child:
+                    (_otherUserPhotoUrl == null || _otherUserPhotoUrl!.isEmpty)
+                        ? Text(
+                            widget.otherUserName.isNotEmpty
+                                ? widget.otherUserName[0].toUpperCase()
+                                : '?',
+                            style: const TextStyle(
+                              color: AppDesign.primary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          )
+                        : null,
               ),
               const SizedBox(width: 8),
             ],
             Flexible(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: isOwn
-                      ? const LinearGradient(colors: [Color(0xFF0D9488), Color(0xFF0F766E)])
+                      ? const LinearGradient(
+                          colors: [Color(0xFFF97316), Color(0xFFEA580C)])
                       : null,
-                  color: isOwn ? null : (isDark ? AppDesign.darkSurface : Colors.white),
+                  color: isOwn
+                      ? null
+                      : (isDark ? AppDesign.darkSurface : Colors.white),
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(20),
                     topRight: const Radius.circular(20),
                     bottomLeft: Radius.circular(isOwn ? 20 : 4),
                     bottomRight: Radius.circular(isOwn ? 4 : 20),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: AppDesign.cardShadow,
                 ),
                 child: Column(
-                  crossAxisAlignment: isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                      isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                   children: [
                     if (message.isAudio)
                       WebAudioPlayerWidget(
                         audioUrl: message.audioUrl!,
                         durationSeconds: message.audioDuration ?? 0,
-                        activeColor: isOwn ? Colors.white : (isDark ? AppDesign.primary : const Color(0xFF0D9488)),
+                        activeColor: isOwn
+                            ? Colors.white
+                            : (isDark
+                                ? AppDesign.primary
+                                : const Color(0xFFF97316)),
                         inactiveColor: isOwn ? Colors.white38 : Colors.grey,
                       )
                     else
@@ -889,7 +946,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                         message.text,
                         style: lang.getTextStyle(
                           fontSize: 14,
-                          color: isOwn ? Colors.white : (isDark ? Colors.white : Colors.black87),
+                          color: isOwn
+                              ? Colors.white
+                              : (isDark ? Colors.white : Colors.black87),
                         ),
                       ),
                     const SizedBox(height: 4),
@@ -900,7 +959,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           _formatTime(message.createdAt),
                           style: TextStyle(
                             fontSize: 10,
-                            color: isOwn ? Colors.white70 : (isDark ? Colors.white38 : Colors.grey),
+                            color: isOwn
+                                ? Colors.white70
+                                : (isDark ? Colors.white38 : Colors.grey),
                           ),
                         ),
                         if (message.isEdited) ...[
@@ -910,7 +971,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                             style: TextStyle(
                               fontSize: 9,
                               fontStyle: FontStyle.italic,
-                              color: isOwn ? Colors.white60 : (isDark ? Colors.white30 : Colors.grey[400]),
+                              color: isOwn
+                                  ? Colors.white60
+                                  : (isDark
+                                      ? Colors.white30
+                                      : Colors.grey[400]),
                             ),
                           ),
                         ],
@@ -919,7 +984,9 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                           Icon(
                             message.isRead ? Icons.done_all : Icons.done,
                             size: 14,
-                            color: message.isRead ? Colors.lightBlue : Colors.white60,
+                            color: message.isRead
+                                ? AppDesign.primary
+                                : Colors.white60,
                           ),
                         ],
                       ],
@@ -930,7 +997,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                       isOwnMessage: isOwn,
                       isDark: isDark,
                       onReactionTap: (emoji, hasReacted) {
-                        _messageService.toggleReaction(message.id, emoji, hasReacted);
+                        _messageService.toggleReaction(
+                            message.id, emoji, hasReacted);
                       },
                     ),
                   ],
@@ -943,7 +1011,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     );
   }
 
-  void _showMessageOptions(PrivateMessage message, bool isOwn, LanguageService lang, bool isDark) {
+  void _showMessageOptions(
+      PrivateMessage message, bool isOwn, LanguageService lang, bool isDark) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -967,27 +1036,32 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Reaction Picker Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: availableReactions.map((emoji) {
                   final currentUserId = _authService.currentUser?.uid ?? '';
-                  final hasReacted = message.reactions[emoji]?.contains(currentUserId) ?? false;
+                  final hasReacted =
+                      message.reactions[emoji]?.contains(currentUserId) ??
+                          false;
                   return GestureDetector(
                     onTap: () {
                       Navigator.pop(context);
-                      _messageService.toggleReaction(message.id, emoji, hasReacted);
+                      _messageService.toggleReaction(
+                          message.id, emoji, hasReacted);
                     },
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: hasReacted 
-                            ? const Color(0xFF0D9488).withOpacity(0.3) 
-                            : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey.withOpacity(0.1)),
+                        color: hasReacted
+                            ? const Color(0xFFF97316).withOpacity(0.3)
+                            : (isDark
+                                ? Colors.white.withOpacity(0.1)
+                                : Colors.grey.withOpacity(0.1)),
                         borderRadius: BorderRadius.circular(12),
-                        border: hasReacted 
-                            ? Border.all(color: const Color(0xFF0D9488))
+                        border: hasReacted
+                            ? Border.all(color: const Color(0xFFF97316))
                             : null,
                       ),
                       child: Text(emoji, style: getEmojiStyle(24)),
@@ -998,13 +1072,14 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               const SizedBox(height: 16),
               Divider(color: isDark ? Colors.white12 : Colors.grey[300]),
               const SizedBox(height: 8),
-              
+
               // Copy message
               ListTile(
-                leading: const Icon(Icons.copy, color: Colors.teal),
+                leading: const Icon(Icons.copy, color: AppDesign.primary),
                 title: Text(
                   _getCopyText(lang),
-                  style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                  style: lang.getTextStyle(
+                      color: isDark ? Colors.white : Colors.black87),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -1012,47 +1087,50 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(_getCopiedText(lang)),
-                      backgroundColor: Colors.teal,
+                      backgroundColor: AppDesign.primary,
                       duration: const Duration(seconds: 1),
                     ),
                   );
                 },
               ),
-              
+
               // Edit (own messages only)
               if (isOwn)
                 ListTile(
-                  leading: const Icon(Icons.edit, color: Colors.blue),
+                  leading: const Icon(Icons.edit, color: AppDesign.primary),
                   title: Text(
                     _getEditText(lang),
-                    style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                    style: lang.getTextStyle(
+                        color: isDark ? Colors.white : Colors.black87),
                   ),
                   onTap: () {
                     Navigator.pop(context);
                     _showEditDialog(message, lang, isDark);
                   },
                 ),
-              
+
               // Delete
               ListTile(
                 leading: const Icon(Icons.delete, color: Colors.red),
                 title: Text(
                   _getDeleteMsgText(lang),
-                  style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                  style: lang.getTextStyle(
+                      color: isDark ? Colors.white : Colors.black87),
                 ),
                 onTap: () async {
                   Navigator.pop(context);
                   await _messageService.deleteMessage(message.id);
                 },
               ),
-              
+
               // Block sender (if not own message)
               if (!isOwn)
                 ListTile(
                   leading: const Icon(Icons.block, color: Colors.orange),
                   title: Text(
                     _getBlockText(lang),
-                    style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+                    style: lang.getTextStyle(
+                        color: isDark ? Colors.white : Colors.black87),
                   ),
                   onTap: () async {
                     Navigator.pop(context);
@@ -1067,16 +1145,18 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     );
   }
 
-  void _showEditDialog(PrivateMessage message, LanguageService lang, bool isDark) {
+  void _showEditDialog(
+      PrivateMessage message, LanguageService lang, bool isDark) {
     final controller = TextEditingController(text: message.text);
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
         title: Text(
           _getEditText(lang),
-          style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
         ),
         content: TextField(
           controller: controller,
@@ -1085,9 +1165,11 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
           decoration: InputDecoration(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             filled: true,
-            fillColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
+            fillColor:
+                isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
           ),
-          style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+          style:
+              lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
         ),
         actions: [
           TextButton(
@@ -1106,7 +1188,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
     );
   }
 
-  void _handleMenuAction(String action, LanguageService lang, bool isDark) async {
+  void _handleMenuAction(
+      String action, LanguageService lang, bool isDark) async {
     switch (action) {
       case 'block':
         await _messageService.blockUser(widget.otherUserId);
@@ -1123,11 +1206,13 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
             backgroundColor: isDark ? AppDesign.darkSurface : Colors.white,
             title: Text(
               _getDeleteConvText(lang),
-              style: lang.getTextStyle(color: isDark ? Colors.white : Colors.black87),
+              style: lang.getTextStyle(
+                  color: isDark ? Colors.white : Colors.black87),
             ),
             content: Text(
               _getDeleteConvDescText(lang),
-              style: lang.getTextStyle(color: isDark ? Colors.white70 : Colors.black54),
+              style: lang.getTextStyle(
+                  color: isDark ? Colors.white70 : Colors.black54),
             ),
             actions: [
               TextButton(
@@ -1136,7 +1221,8 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(_getDeleteConfirmText(lang), style: const TextStyle(color: Colors.red)),
+                child: Text(_getDeleteConfirmText(lang),
+                    style: const TextStyle(color: Colors.red)),
               ),
             ],
           ),
@@ -1156,137 +1242,188 @@ Widget _buildRecordingState(LanguageService lang, bool isDark) {
   // Translations
   String _getBlockedStatusText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'محظور';
-      case AppLanguage.kurdish: return 'بلۆک کراوە';
-      case AppLanguage.english: return 'Blocked';
+      case AppLanguage.arabic:
+        return 'محظور';
+      case AppLanguage.kurdish:
+        return 'بلۆک کراوە';
+      case AppLanguage.english:
+        return 'Blocked';
     }
   }
 
   String _getBlockedBannerText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'لقد قمت بحظر هذا المستخدم. لا يمكنك إرسال رسائل.';
-      case AppLanguage.kurdish: return 'تۆ ئەم بەکارهێنەرەت بلۆک کردووە. ناتوانیت نامە بنێریت.';
-      case AppLanguage.english: return 'You blocked this user. You cannot send messages.';
+      case AppLanguage.arabic:
+        return 'لقد قمت بحظر هذا المستخدم. لا يمكنك إرسال رسائل.';
+      case AppLanguage.kurdish:
+        return 'تۆ ئەم بەکارهێنەرەت بلۆک کردووە. ناتوانیت نامە بنێریت.';
+      case AppLanguage.english:
+        return 'You blocked this user. You cannot send messages.';
     }
   }
 
   String _getBlockedHintText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'المستخدم محظور';
-      case AppLanguage.kurdish: return 'بەکارهێنەر بلۆک کراوە';
-      case AppLanguage.english: return 'User is blocked';
+      case AppLanguage.arabic:
+        return 'المستخدم محظور';
+      case AppLanguage.kurdish:
+        return 'بەکارهێنەر بلۆک کراوە';
+      case AppLanguage.english:
+        return 'User is blocked';
     }
   }
 
   String _getNoMessagesText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'ابدأ المحادثة';
-      case AppLanguage.kurdish: return 'گفتوگۆ دەست پێ بکە';
-      case AppLanguage.english: return 'Start a conversation';
+      case AppLanguage.arabic:
+        return 'ابدأ المحادثة';
+      case AppLanguage.kurdish:
+        return 'گفتوگۆ دەست پێ بکە';
+      case AppLanguage.english:
+        return 'Start a conversation';
     }
   }
 
   String _getMessageHint(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'اكتب رسالة...';
-      case AppLanguage.kurdish: return 'نامەیەک بنووسە...';
-      case AppLanguage.english: return 'Type a message...';
+      case AppLanguage.arabic:
+        return 'اكتب رسالة...';
+      case AppLanguage.kurdish:
+        return 'نامەیەک بنووسە...';
+      case AppLanguage.english:
+        return 'Type a message...';
     }
   }
 
   String _getEditedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return '(معدل)';
-      case AppLanguage.kurdish: return '(دەستکاریکراو)';
-      case AppLanguage.english: return '(edited)';
+      case AppLanguage.arabic:
+        return '(معدل)';
+      case AppLanguage.kurdish:
+        return '(دەستکاریکراو)';
+      case AppLanguage.english:
+        return '(edited)';
     }
   }
 
   String _getEditText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تعديل';
-      case AppLanguage.kurdish: return 'دەستکاری';
-      case AppLanguage.english: return 'Edit';
+      case AppLanguage.arabic:
+        return 'تعديل';
+      case AppLanguage.kurdish:
+        return 'دەستکاری';
+      case AppLanguage.english:
+        return 'Edit';
     }
   }
 
   String _getDeleteMsgText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف الرسالة';
-      case AppLanguage.kurdish: return 'سڕینەوەی نامە';
-      case AppLanguage.english: return 'Delete Message';
+      case AppLanguage.arabic:
+        return 'حذف الرسالة';
+      case AppLanguage.kurdish:
+        return 'سڕینەوەی نامە';
+      case AppLanguage.english:
+        return 'Delete Message';
     }
   }
 
   String _getBlockText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حظر المستخدم';
-      case AppLanguage.kurdish: return 'بلۆک کردنی بەکارهێنەر';
-      case AppLanguage.english: return 'Block User';
+      case AppLanguage.arabic:
+        return 'حظر المستخدم';
+      case AppLanguage.kurdish:
+        return 'بلۆک کردنی بەکارهێنەر';
+      case AppLanguage.english:
+        return 'Block User';
     }
   }
 
   String _getUnblockText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء الحظر';
-      case AppLanguage.kurdish: return 'لابردنی بلۆک';
-      case AppLanguage.english: return 'Unblock';
+      case AppLanguage.arabic:
+        return 'إلغاء الحظر';
+      case AppLanguage.kurdish:
+        return 'لابردنی بلۆک';
+      case AppLanguage.english:
+        return 'Unblock';
     }
   }
 
   String _getDeleteConvText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف المحادثة';
-      case AppLanguage.kurdish: return 'سڕینەوەی گفتوگۆ';
-      case AppLanguage.english: return 'Delete Conversation';
+      case AppLanguage.arabic:
+        return 'حذف المحادثة';
+      case AppLanguage.kurdish:
+        return 'سڕینەوەی گفتوگۆ';
+      case AppLanguage.english:
+        return 'Delete Conversation';
     }
   }
 
   String _getDeleteConvDescText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'هل تريد حذف جميع الرسائل مع هذا المستخدم؟';
-      case AppLanguage.kurdish: return 'ئایا دەتەوێت هەموو نامەکان لەگەڵ ئەم بەکارهێنەرە بسڕیتەوە؟';
-      case AppLanguage.english: return 'Delete all messages with this user?';
+      case AppLanguage.arabic:
+        return 'هل تريد حذف جميع الرسائل مع هذا المستخدم؟';
+      case AppLanguage.kurdish:
+        return 'ئایا دەتەوێت هەموو نامەکان لەگەڵ ئەم بەکارهێنەرە بسڕیتەوە؟';
+      case AppLanguage.english:
+        return 'Delete all messages with this user?';
     }
   }
 
   String _getCancelText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'إلغاء';
-      case AppLanguage.kurdish: return 'پەشیمانبوونەوە';
-      case AppLanguage.english: return 'Cancel';
+      case AppLanguage.arabic:
+        return 'إلغاء';
+      case AppLanguage.kurdish:
+        return 'پەشیمانبوونەوە';
+      case AppLanguage.english:
+        return 'Cancel';
     }
   }
 
   String _getSaveText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حفظ';
-      case AppLanguage.kurdish: return 'پاشەکەوت';
-      case AppLanguage.english: return 'Save';
+      case AppLanguage.arabic:
+        return 'حفظ';
+      case AppLanguage.kurdish:
+        return 'پاشەکەوت';
+      case AppLanguage.english:
+        return 'Save';
     }
   }
 
   String _getDeleteConfirmText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'حذف';
-      case AppLanguage.kurdish: return 'سڕینەوە';
-      case AppLanguage.english: return 'Delete';
+      case AppLanguage.arabic:
+        return 'حذف';
+      case AppLanguage.kurdish:
+        return 'سڕینەوە';
+      case AppLanguage.english:
+        return 'Delete';
     }
   }
 
   String _getCopyText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'نسخ الرسالة';
-      case AppLanguage.kurdish: return 'کۆپیکردنی نامە';
-      case AppLanguage.english: return 'Copy Message';
+      case AppLanguage.arabic:
+        return 'نسخ الرسالة';
+      case AppLanguage.kurdish:
+        return 'کۆپیکردنی نامە';
+      case AppLanguage.english:
+        return 'Copy Message';
     }
   }
 
   String _getCopiedText(LanguageService lang) {
     switch (lang.currentLanguage) {
-      case AppLanguage.arabic: return 'تم النسخ';
-      case AppLanguage.kurdish: return 'کۆپی کرا';
-      case AppLanguage.english: return 'Copied';
+      case AppLanguage.arabic:
+        return 'تم النسخ';
+      case AppLanguage.kurdish:
+        return 'کۆپی کرا';
+      case AppLanguage.english:
+        return 'Copied';
     }
   }
 }
